@@ -1,15 +1,20 @@
 package middleware
 
 import (
+	"crypto/subtle"
 	"log"
 	"net/http"
-	"strings"
 )
 
 // APIKeyAuth validates the X-API-Key header against the configured API key.
-// This provides client authentication to prevent unauthorized access and DDoS attacks.
-// In development mode, authentication is skipped for the GraphQL playground only.
+// The comparison is exact (case-sensitive) and constant-time.
+//
+// GET /health is always open. In development mode, GET / (the GraphQL
+// playground page) is also open; every other request, including /query,
+// requires the key in both modes so local runs behave like production.
 func APIKeyAuth(apiKey string, isDevelopment bool) func(http.Handler) http.Handler {
+	expected := []byte(apiKey)
+
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			// Allow health check without authentication
@@ -18,14 +23,13 @@ func APIKeyAuth(apiKey string, isDevelopment bool) func(http.Handler) http.Handl
 				return
 			}
 
-			// In development mode, skip API key auth for GraphQL playground
-			// but still require it for actual GraphQL queries (POST to /query)
-			if isDevelopment {
+			// In development, serve the playground page without a key. The
+			// playground's own requests to /query still need X-API-Key.
+			if isDevelopment && r.Method == http.MethodGet && r.URL.Path == "/" {
 				next.ServeHTTP(w, r)
 				return
 			}
 
-			// Get API key from header
 			providedKey := r.Header.Get("X-API-Key")
 			if providedKey == "" {
 				log.Printf("[API Key Auth] Missing X-API-Key header for %s %s", r.Method, r.URL.Path)
@@ -33,14 +37,12 @@ func APIKeyAuth(apiKey string, isDevelopment bool) func(http.Handler) http.Handl
 				return
 			}
 
-			// Validate API key
-			if !strings.EqualFold(providedKey, apiKey) {
+			if len(expected) == 0 || subtle.ConstantTimeCompare([]byte(providedKey), expected) != 1 {
 				log.Printf("[API Key Auth] Invalid API key for %s %s", r.Method, r.URL.Path)
 				http.Error(w, `{"error":"Invalid API key"}`, http.StatusUnauthorized)
 				return
 			}
 
-			// API key is valid, continue
 			next.ServeHTTP(w, r)
 		})
 	}

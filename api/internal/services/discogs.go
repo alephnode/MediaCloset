@@ -79,7 +79,7 @@ func (s *DiscogsService) SearchByBarcode(ctx context.Context, barcode string) (*
 	// Execute request
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, upstreamError("discogs", fmt.Errorf("failed to execute request: %w", err))
 	}
 	defer resp.Body.Close()
 
@@ -91,7 +91,7 @@ func (s *DiscogsService) SearchByBarcode(ctx context.Context, barcode string) (*
 
 	// Check HTTP status
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status code: %d, body: %s", resp.StatusCode, string(body))
+		return nil, upstreamStatusError("discogs", resp.StatusCode, body)
 	}
 
 	// Parse JSON
