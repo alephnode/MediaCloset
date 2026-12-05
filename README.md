@@ -109,13 +109,13 @@ Images are fetched from the network only on first view; subsequent loads use the
 ```bash
 cd ios
 
-# 1. Set up secrets
-cp Configs/Secrets.xcconfig Configs/Local.secrets.xcconfig
+# 1. Set up API settings for Debug builds (gitignored)
+cp Configs/Local.secrets.xcconfig.example Configs/Local.secrets.xcconfig
 
-# 2. Edit Local.secrets.xcconfig with your keys:
-# MEDIACLOSET_API_ENDPOINT = http://localhost:8080/query
-# MEDIACLOSET_API_KEY = your-secure-api-key-here
-# Note: All data access now goes through the Go API proxy
+# 2. Edit Configs/Local.secrets.xcconfig:
+# MEDIACLOSET_API_ENDPOINT = http:/$()/localhost:8080/query   ("//" starts a comment in xcconfig)
+# MEDIACLOSET_API_KEY = your-api-key
+# Release builds read Configs/Production.secrets.xcconfig instead. See SECRETS_SETUP.md.
 
 # 3. Open in Xcode
 open MediaCloset.xcodeproj
@@ -144,8 +144,8 @@ open MediaCloset.xcodeproj
 2. **Configure iOS app:**
    ```bash
    cd ios
-   cp Configs/Secrets.xcconfig Configs/Local.secrets.xcconfig
-   # Edit Local.secrets.xcconfig with your keys
+   cp Configs/Local.secrets.xcconfig.example Configs/Local.secrets.xcconfig
+   # Edit Local.secrets.xcconfig with your endpoint and API key (see SECRETS_SETUP.md)
    ```
 
 3. **Run iOS app in Xcode:**

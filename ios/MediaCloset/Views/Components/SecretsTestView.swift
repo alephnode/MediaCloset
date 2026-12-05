@@ -63,15 +63,19 @@ struct SecretsTestView: View {
                     }
                 }
 
-                Section("Sources Status") {
+                Section("Build Configuration") {
                     ForEach(Array(secretsStatus.keys.sorted()), id: \.self) { key in
                         HStack {
-                            Text(key.replacingOccurrences(of: "_", with: " ").capitalized)
+                            Text(key)
                             Spacer()
                             Image(systemName: secretsStatus[key] == true ? "checkmark.circle.fill" : "xmark.circle.fill")
                                 .foregroundColor(secretsStatus[key] == true ? .green : .red)
                         }
                     }
+
+                    Text(SecretsManager.shared.configurationHelp)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
 
                 Section("Actions") {
@@ -82,15 +86,10 @@ struct SecretsTestView: View {
                     Button("Test API Connection") {
                         testAPIConnection()
                     }
-
-                    Button("Clear Keychain Secrets") {
-                        clearKeychain()
-                    }
-                    .foregroundColor(.red)
                 }
 
                 Section {
-                    Text("Note: All data access now goes through the MediaCloset Go API proxy. Direct Hasura access has been removed for security.")
+                    Text("Values come from the build configuration (Configs/*.xcconfig). To switch servers, edit Local.secrets.xcconfig and rebuild. See SECRETS_SETUP.md.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -121,12 +120,6 @@ struct SecretsTestView: View {
         } else {
             apiKeyPreview = "Not available"
         }
-    }
-
-    private func clearKeychain() {
-        SecretsManager.shared.clearKeychainSecrets()
-        print("✅ Cleared all secrets from keychain")
-        refreshStatus()
     }
 
     private func testAPIConnection() {

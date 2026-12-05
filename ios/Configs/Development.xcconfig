@@ -2,11 +2,18 @@
 //  Development.xcconfig
 //  MediaCloset
 //
-//  Development environment configuration
+//  Build settings for the Debug configuration (Xcode Run, simulator, CI).
+//  Real values come from Local.secrets.xcconfig, which is gitignored and optional.
+//  Without it, the app builds with empty API settings (fine for CI).
+//  See SECRETS_SETUP.md.
 //
 
-#include "Local.secrets.xcconfig"
+// Separate app on the device from Release builds.
+PRODUCT_BUNDLE_IDENTIFIER = com.alephnode.MediaCloset.dev
+INFOPLIST_KEY_CFBundleDisplayName = MediaCloset Dev
 
-// Development-specific overrides
-PRODUCT_NAME = MediaCloset-Dev
-BUNDLE_IDENTIFIER = com.alephnode.MediaCloset.dev
+// Placeholders, overridden by Local.secrets.xcconfig.
+MEDIACLOSET_API_ENDPOINT =
+MEDIACLOSET_API_KEY =
+
+#include? "Local.secrets.xcconfig"

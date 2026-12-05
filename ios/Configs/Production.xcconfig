@@ -2,11 +2,17 @@
 //  Production.xcconfig
 //  MediaCloset
 //
-//  Production environment configuration
+//  Build settings for the Release configuration (Archive, TestFlight, App Store).
+//  Real values come from Production.secrets.xcconfig, which is gitignored.
+//  The "Check API configuration" build phase fails Release builds if they're missing.
+//  See SECRETS_SETUP.md.
 //
 
-#include "Production.secrets.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.alephnode.MediaCloset
+INFOPLIST_KEY_CFBundleDisplayName = MediaCloset
 
-// Production-specific overrides
-PRODUCT_NAME = MediaCloset
-BUNDLE_IDENTIFIER = com.alephnode.MediaCloset
+// Placeholders, overridden by Production.secrets.xcconfig.
+MEDIACLOSET_API_ENDPOINT =
+MEDIACLOSET_API_KEY =
+
+#include? "Production.secrets.xcconfig"

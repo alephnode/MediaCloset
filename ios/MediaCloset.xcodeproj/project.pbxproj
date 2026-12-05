@@ -14,15 +14,6 @@
 		42D72CC62E9AF79F00EA0F43 /* MediaClosetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D72CC52E9AF79F00EA0F43 /* MediaClosetTests.swift */; };
 		42D72CD02E9AF79F00EA0F43 /* MediaClosetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D72CCF2E9AF79F00EA0F43 /* MediaClosetUITests.swift */; };
 		42D72CD22E9AF79F00EA0F43 /* MediaClosetUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D72CD12E9AF79F00EA0F43 /* MediaClosetUITestsLaunchTests.swift */; };
-		42F66FE92EA5F070006F32FF /* Local.secrets.xcconfig.example in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE62EA5F070006F32FF /* Local.secrets.xcconfig.example */; };
-		42F66FEA2EA5F070006F32FF /* Secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE72EA5F070006F32FF /* Secrets.xcconfig */; };
-		42F66FEB2EA5F070006F32FF /* Local.secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE52EA5F070006F32FF /* Local.secrets.xcconfig */; };
-		42F66FEC2EA5F070006F32FF /* Local.secrets.xcconfig.example in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE62EA5F070006F32FF /* Local.secrets.xcconfig.example */; };
-		42F66FED2EA5F070006F32FF /* Secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE72EA5F070006F32FF /* Secrets.xcconfig */; };
-		42F66FEE2EA5F070006F32FF /* Local.secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE52EA5F070006F32FF /* Local.secrets.xcconfig */; };
-		42F66FEF2EA5F070006F32FF /* Local.secrets.xcconfig.example in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE62EA5F070006F32FF /* Local.secrets.xcconfig.example */; };
-		42F66FF02EA5F070006F32FF /* Secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE72EA5F070006F32FF /* Secrets.xcconfig */; };
-		42F66FF12EA5F070006F32FF /* Local.secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 42F66FE52EA5F070006F32FF /* Local.secrets.xcconfig */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,7 +47,10 @@
 		42D72CD12E9AF79F00EA0F43 /* MediaClosetUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaClosetUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		42F66FE52EA5F070006F32FF /* Local.secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.secrets.xcconfig; sourceTree = "<group>"; };
 		42F66FE62EA5F070006F32FF /* Local.secrets.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Local.secrets.xcconfig.example; sourceTree = "<group>"; };
-		42F66FE72EA5F070006F32FF /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
+		42F66FE72EA5F070006F32FF /* Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Development.xcconfig; sourceTree = "<group>"; };
+		42F66FF22EA5F070006F32FF /* Production.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Production.xcconfig; sourceTree = "<group>"; };
+		42F66FF32EA5F070006F32FF /* Production.secrets.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Production.secrets.xcconfig.example; sourceTree = "<group>"; };
+		42F66FF52EA5F070006F32FF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -125,6 +119,7 @@
 				42D72CB52E9AF79E00EA0F43 /* LaunchScreen.storyboard */,
 				42D72CB72E9AF79F00EA0F43 /* Assets.xcassets */,
 				42D72CB92E9AF79F00EA0F43 /* MediaCloset.entitlements */,
+				42F66FF52EA5F070006F32FF /* Info.plist */,
 				42D72CBA2E9AF79F00EA0F43 /* Preview Content */,
 			);
 			path = MediaCloset;
@@ -160,7 +155,9 @@
 			children = (
 				42F66FE52EA5F070006F32FF /* Local.secrets.xcconfig */,
 				42F66FE62EA5F070006F32FF /* Local.secrets.xcconfig.example */,
-				42F66FE72EA5F070006F32FF /* Secrets.xcconfig */,
+				42F66FE72EA5F070006F32FF /* Development.xcconfig */,
+				42F66FF22EA5F070006F32FF /* Production.xcconfig */,
+				42F66FF32EA5F070006F32FF /* Production.secrets.xcconfig.example */,
 			);
 			path = Configs;
 			sourceTree = "<group>";
@@ -172,6 +169,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 42D72CD52E9AF79F00EA0F43 /* Build configuration list for PBXNativeTarget "MediaCloset" */;
 			buildPhases = (
+				42F66FF42EA5F070006F32FF /* Check API configuration */,
 				42D72CAC2E9AF79E00EA0F43 /* Sources */,
 				42D72CAD2E9AF79E00EA0F43 /* Frameworks */,
 				42D72CAE2E9AF79E00EA0F43 /* Resources */,
@@ -279,9 +277,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				42D72CBC2E9AF79F00EA0F43 /* Preview Assets.xcassets in Resources */,
-				42F66FEF2EA5F070006F32FF /* Local.secrets.xcconfig.example in Resources */,
-				42F66FF02EA5F070006F32FF /* Secrets.xcconfig in Resources */,
-				42F66FF12EA5F070006F32FF /* Local.secrets.xcconfig in Resources */,
 				42D72CB82E9AF79F00EA0F43 /* Assets.xcassets in Resources */,
 				42D72CB62E9AF79E00EA0F43 /* LaunchScreen.storyboard in Resources */,
 			);
@@ -291,9 +286,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				42F66FE92EA5F070006F32FF /* Local.secrets.xcconfig.example in Resources */,
-				42F66FEA2EA5F070006F32FF /* Secrets.xcconfig in Resources */,
-				42F66FEB2EA5F070006F32FF /* Local.secrets.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -301,13 +293,33 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				42F66FEC2EA5F070006F32FF /* Local.secrets.xcconfig.example in Resources */,
-				42F66FED2EA5F070006F32FF /* Secrets.xcconfig in Resources */,
-				42F66FEE2EA5F070006F32FF /* Local.secrets.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		42F66FF42EA5F070006F32FF /* Check API configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Check API configuration";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Checks the API configuration that Info.plist embeds (see SECRETS_SETUP.md).\n# Release builds fail if it is missing; Debug builds only warn, so CI can build without secrets.\nlevel=warning\n[ \"$CONFIGURATION\" = \"Release\" ] && level=error\nstatus=0\ncase \"$MEDIACLOSET_API_ENDPOINT\" in\n  http://?*|https://?*) ;;\n  *)\n    echo \"$level: MEDIACLOSET_API_ENDPOINT is missing or malformed for $CONFIGURATION. Set it in Configs/*.secrets.xcconfig; write URLs as https:/\\$()/host/query because // starts an xcconfig comment.\"\n    status=1 ;;\nesac\nif [ -z \"$MEDIACLOSET_API_KEY\" ]; then\n  echo \"$level: MEDIACLOSET_API_KEY is missing for $CONFIGURATION. Set it in Configs/*.secrets.xcconfig.\"\n  status=1\nfi\n[ \"$level\" = \"error\" ] && exit $status\nexit 0\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		42D72CAC2E9AF79E00EA0F43 /* Sources */ = {
@@ -353,7 +365,6 @@
 /* Begin XCBuildConfiguration section */
 		42D72CD32E9AF79F00EA0F43 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 42F66FE72EA5F070006F32FF /* Secrets.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -415,7 +426,6 @@
 		};
 		42D72CD42E9AF79F00EA0F43 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 42F66FE72EA5F070006F32FF /* Secrets.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -469,7 +479,7 @@
 		};
 		42D72CD62E9AF79F00EA0F43 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 42F66FE72EA5F070006F32FF /* Secrets.xcconfig */;
+			baseConfigurationReference = 42F66FE72EA5F070006F32FF /* Development.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -481,7 +491,7 @@
 				DEVELOPMENT_TEAM = 9BRDQUJZBY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "";
+				INFOPLIST_FILE = MediaCloset/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app needs camera access to scan barcodes for quick data entry of records and VHS tapes.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Select a cover image from your photo library";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -501,7 +511,6 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.alephnode.MediaCloset;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -513,7 +522,7 @@
 		};
 		42D72CD72E9AF79F00EA0F43 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 42F66FE72EA5F070006F32FF /* Secrets.xcconfig */;
+			baseConfigurationReference = 42F66FF22EA5F070006F32FF /* Production.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -525,7 +534,7 @@
 				DEVELOPMENT_TEAM = 9BRDQUJZBY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "";
+				INFOPLIST_FILE = MediaCloset/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app needs camera access to scan barcodes for quick data entry of records and VHS tapes.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Select a cover image from your photo library";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -545,7 +554,6 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.alephnode.MediaCloset;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
