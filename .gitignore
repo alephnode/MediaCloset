@@ -55,9 +55,8 @@ DerivedData/
 *.xcodeproj/xcuserdata/
 ios/MediaCloset.xcodeproj/xcuserdata/
 
-## Xcode shared schemes (ignore if they contain environment variables)
-**/xcshareddata/xcschemes/*.xcscheme
-ios/MediaCloset.xcodeproj/xcshareddata/
+## Xcode shared schemes are committed (CI needs them). Never put secrets in a scheme:
+## API settings live in ios/Configs/*.secrets.xcconfig (see SECRETS_SETUP.md).
 
 ## Xcode Cloud / CI artifacts
 xcshareddata/ci.xcscmblueprint

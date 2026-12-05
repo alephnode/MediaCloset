@@ -204,7 +204,7 @@ final class CassettesVM: ObservableObject {
     // MARK: - Private Methods
 
     private func retryLoadWithSecretRefresh() async {
-        let secretsAvailable = SecretsManager.shared.ensureSecretsAvailable()
+        let secretsAvailable = SecretsManager.shared.isConfigured
 
         #if DEBUG
         if !secretsAvailable {

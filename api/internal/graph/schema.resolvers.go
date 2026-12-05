@@ -27,7 +27,7 @@ func (r *mutationResolver) RequestLoginCode(ctx context.Context, email string) (
 	if err != nil {
 		return &model.RequestLoginCodeResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to request login code: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to request login code", err),
 		}, nil
 	}
 
@@ -57,7 +57,7 @@ func (r *mutationResolver) VerifyLoginCode(ctx context.Context, email string, co
 	if err != nil {
 		return &model.VerifyLoginCodeResponse{
 			Success: false,
-			Error:   &[]string{err.Error()}[0],
+			Error:   clientError(ctx, "", err),
 		}, nil
 	}
 
@@ -127,7 +127,7 @@ func (r *mutationResolver) SaveMovie(ctx context.Context, input model.SaveMovieI
 	if err != nil {
 		return &model.SaveMovieResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check for existing movie: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check for existing movie", err),
 		}, nil
 	}
 
@@ -160,7 +160,7 @@ func (r *mutationResolver) SaveMovie(ctx context.Context, input model.SaveMovieI
 		if err != nil {
 			return &model.SaveMovieResponse{
 				Success: false,
-				Error:   &[]string{fmt.Sprintf("Failed to create movie: %v", err)}[0],
+				Error:   clientError(ctx, "Failed to create movie", err),
 			}, nil
 		}
 		vhsID = createdID
@@ -171,7 +171,7 @@ func (r *mutationResolver) SaveMovie(ctx context.Context, input model.SaveMovieI
 	if err != nil {
 		return &model.SaveMovieResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to add movie to collection: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to add movie to collection", err),
 		}, nil
 	}
 
@@ -206,7 +206,7 @@ func (r *mutationResolver) UpdateMovie(ctx context.Context, id string, input mod
 	if err != nil {
 		return &model.UpdateMovieResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check ownership: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check ownership", err),
 		}, nil
 	}
 	if !owns {
@@ -221,7 +221,7 @@ func (r *mutationResolver) UpdateMovie(ctx context.Context, id string, input mod
 	if err != nil {
 		return &model.UpdateMovieResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to fetch movie: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to fetch movie", err),
 		}, nil
 	}
 	if movie == nil {
@@ -255,7 +255,7 @@ func (r *mutationResolver) UpdateMovie(ctx context.Context, id string, input mod
 	if err != nil {
 		return &model.UpdateMovieResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to update movie: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to update movie", err),
 		}, nil
 	}
 
@@ -309,7 +309,7 @@ func (r *mutationResolver) DeleteMovie(ctx context.Context, id string) (*model.D
 	if err != nil {
 		return &model.DeleteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check ownership: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check ownership", err),
 		}, nil
 	}
 	if !owns {
@@ -324,7 +324,7 @@ func (r *mutationResolver) DeleteMovie(ctx context.Context, id string) (*model.D
 	if err != nil {
 		return &model.DeleteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to delete movie: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to delete movie", err),
 		}, nil
 	}
 
@@ -393,7 +393,7 @@ func (r *mutationResolver) SaveAlbum(ctx context.Context, input model.SaveAlbumI
 	if err != nil {
 		return &model.SaveAlbumResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check for existing album: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check for existing album", err),
 		}, nil
 	}
 
@@ -466,7 +466,7 @@ func (r *mutationResolver) SaveAlbum(ctx context.Context, input model.SaveAlbumI
 		if err != nil {
 			return &model.SaveAlbumResponse{
 				Success: false,
-				Error:   &[]string{fmt.Sprintf("Failed to create album: %v", err)}[0],
+				Error:   clientError(ctx, "Failed to create album", err),
 			}, nil
 		}
 		recordID = createdID
@@ -477,7 +477,7 @@ func (r *mutationResolver) SaveAlbum(ctx context.Context, input model.SaveAlbumI
 	if err != nil {
 		return &model.SaveAlbumResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to add album to collection: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to add album to collection", err),
 		}, nil
 	}
 
@@ -515,7 +515,7 @@ func (r *mutationResolver) UpdateAlbum(ctx context.Context, id string, input mod
 	if err != nil {
 		return &model.UpdateAlbumResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check ownership: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check ownership", err),
 		}, nil
 	}
 	if !owns {
@@ -530,7 +530,7 @@ func (r *mutationResolver) UpdateAlbum(ctx context.Context, id string, input mod
 	if err != nil {
 		return &model.UpdateAlbumResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to fetch album: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to fetch album", err),
 		}, nil
 	}
 	if album == nil {
@@ -573,7 +573,7 @@ func (r *mutationResolver) UpdateAlbum(ctx context.Context, id string, input mod
 	if err != nil {
 		return &model.UpdateAlbumResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to update album: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to update album", err),
 		}, nil
 	}
 
@@ -653,7 +653,7 @@ func (r *mutationResolver) DeleteAlbum(ctx context.Context, id string) (*model.D
 	if err != nil {
 		return &model.DeleteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check ownership: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check ownership", err),
 		}, nil
 	}
 	if !owns {
@@ -668,7 +668,7 @@ func (r *mutationResolver) DeleteAlbum(ctx context.Context, id string) (*model.D
 	if err != nil {
 		return &model.DeleteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to delete album: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to delete album", err),
 		}, nil
 	}
 
@@ -730,7 +730,7 @@ func (r *mutationResolver) SaveCassette(ctx context.Context, input model.SaveCas
 	if err != nil {
 		return &model.SaveCassetteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check for existing cassette: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check for existing cassette", err),
 		}, nil
 	}
 
@@ -783,7 +783,7 @@ func (r *mutationResolver) SaveCassette(ctx context.Context, input model.SaveCas
 		if err != nil {
 			return &model.SaveCassetteResponse{
 				Success: false,
-				Error:   &[]string{fmt.Sprintf("Failed to create cassette: %v", err)}[0],
+				Error:   clientError(ctx, "Failed to create cassette", err),
 			}, nil
 		}
 		cassetteID = createdID
@@ -793,7 +793,7 @@ func (r *mutationResolver) SaveCassette(ctx context.Context, input model.SaveCas
 	if err != nil {
 		return &model.SaveCassetteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to add cassette to collection: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to add cassette to collection", err),
 		}, nil
 	}
 
@@ -826,7 +826,7 @@ func (r *mutationResolver) UpdateCassette(ctx context.Context, id string, input 
 	if err != nil {
 		return &model.UpdateCassetteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check ownership: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check ownership", err),
 		}, nil
 	}
 	if !owns {
@@ -840,7 +840,7 @@ func (r *mutationResolver) UpdateCassette(ctx context.Context, id string, input 
 	if err != nil {
 		return &model.UpdateCassetteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to fetch cassette: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to fetch cassette", err),
 		}, nil
 	}
 	if cassette == nil {
@@ -878,7 +878,7 @@ func (r *mutationResolver) UpdateCassette(ctx context.Context, id string, input 
 	if err != nil {
 		return &model.UpdateCassetteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to update cassette: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to update cassette", err),
 		}, nil
 	}
 
@@ -943,7 +943,7 @@ func (r *mutationResolver) DeleteCassette(ctx context.Context, id string) (*mode
 	if err != nil {
 		return &model.DeleteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to check ownership: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to check ownership", err),
 		}, nil
 	}
 	if !owns {
@@ -957,7 +957,7 @@ func (r *mutationResolver) DeleteCassette(ctx context.Context, id string) (*mode
 	if err != nil {
 		return &model.DeleteResponse{
 			Success: false,
-			Error:   &[]string{fmt.Sprintf("Failed to delete cassette: %v", err)}[0],
+			Error:   clientError(ctx, "Failed to delete cassette", err),
 		}, nil
 	}
 

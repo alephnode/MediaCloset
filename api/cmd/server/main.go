@@ -2,12 +2,16 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
-	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -30,29 +34,13 @@ func main() {
 
 	// Middleware block
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
+	r.Use(custommw.ClientIPMiddleware) // Railway-aware client IP (replaces chi RealIP)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
-	r.Use(middleware.Timeout(60 * time.Second))
-
-	r.Use(func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Access-Control-Allow-Origin", "*")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key")
-			if r.Method == "OPTIONS" {
-				w.WriteHeader(http.StatusOK)
-				return
-			}
-			next.ServeHTTP(w, r)
-		})
-	})
+	r.Use(middleware.Timeout(requestTimeout))
 
 	// API key authentication for clients
 	r.Use(custommw.APIKeyAuth(cfg.APIKey, cfg.IsDevelopment()))
-
-	apiRateLimiter := custommw.NewRateLimiter()
-	r.Use(apiRateLimiter.Middleware())
 
 	rateLimiter := ratelimit.NewServiceLimiter()
 	omdbService := services.NewOMDBService(cfg.OMDBAPIKey)
@@ -112,6 +100,10 @@ func main() {
 	// JWT authentication middleware (user authentication)
 	r.Use(custommw.JWTAuth(authService))
 
+	// Rate limit per user (valid JWT) or client IP; must run after JWTAuth
+	apiRateLimiter := custommw.NewRateLimiter()
+	r.Use(apiRateLimiter.Middleware())
+
 	resolver := &graph.Resolver{
 		Config:          cfg,
 		OMDBService:     omdbService,
@@ -125,7 +117,8 @@ func main() {
 		RateLimiter:     rateLimiter,
 		ServerStartTime: startTime,
 	}
-	srv := handler.NewDefaultServer(graph.NewExecutableSchema(graph.Config{Resolvers: resolver}))
+	srv := graph.NewServer(graph.NewExecutableSchema(graph.Config{Resolvers: resolver}), cfg.IsDevelopment())
+	srv.Use(graph.AuthOperationLimit{})
 
 	if cfg.IsDevelopment() {
 		r.Handle("/", playground.Handler("MediaCloset GraphQL", "/query"))
@@ -142,9 +135,64 @@ func main() {
 	})
 
 	addr := cfg.GetServerAddress()
-	log.Printf("Server listening on %s", addr)
-	log.Printf("GraphQL endpoint: http://localhost%s/query", addr)
-	if err := http.ListenAndServe(addr, r); err != nil {
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
 		log.Fatal("Server failed to start:", err)
 	}
+	log.Printf("Server listening on %s", addr)
+	log.Printf("GraphQL endpoint: http://localhost%s/query", addr)
+
+	// Railway sends SIGTERM on deploy; finish in-flight requests before exiting.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	err = run(ctx, newHTTPServer(r), ln, shutdownTimeout)
+	stop()
+	if err != nil {
+		log.Fatal("Server error:", err)
+	}
+	log.Println("Server stopped")
+}
+
+const (
+	// requestTimeout is enforced per request by chi's Timeout middleware.
+	requestTimeout = 60 * time.Second
+	// shutdownTimeout bounds how long in-flight requests get to finish after
+	// SIGINT/SIGTERM.
+	shutdownTimeout = 30 * time.Second
+)
+
+// newHTTPServer returns an http.Server with timeouts that protect against slow
+// clients. WriteTimeout is longer than requestTimeout so chi's Timeout
+// middleware can still write its 504 response.
+func newHTTPServer(h http.Handler) *http.Server {
+	return &http.Server{
+		Handler:           h,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      requestTimeout + 15*time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+}
+
+// run serves on ln until ctx is cancelled, then shuts srv down gracefully,
+// letting in-flight requests finish for up to shutdownTimeout.
+func run(ctx context.Context, srv *http.Server, ln net.Listener, shutdownTimeout time.Duration) error {
+	serveErr := make(chan error, 1)
+	go func() { serveErr <- srv.Serve(ln) }()
+
+	select {
+	case err := <-serveErr:
+		return err
+	case <-ctx.Done():
+	}
+
+	log.Println("Shutting down server...")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		return fmt.Errorf("graceful shutdown: %w", err)
+	}
+	if err := <-serveErr; err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }
