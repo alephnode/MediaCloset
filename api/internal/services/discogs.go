@@ -37,7 +37,7 @@ func NewDiscogsService(consumerKey, consumerSecret string) *DiscogsService {
 type DiscogsSearchResponse struct {
 	Results []struct {
 		ID          int      `json:"id"`
-		Title       string   `json:"title"`  // Format: "Artist - Album"
+		Title       string   `json:"title"` // Format: "Artist - Album"
 		Year        int      `json:"year"`
 		Label       []string `json:"label"`
 		Genre       []string `json:"genre"`
