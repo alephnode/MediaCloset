@@ -21,8 +21,8 @@ func TestOMDBService_SearchMovie(t *testing.T) {
 		wantYear     *int
 	}{
 		{
-			name:       "successful search with all fields",
-			title:      "The Matrix",
+			name:  "successful search with all fields",
+			title: "The Matrix",
 			mockResponse: `{
 				"Title": "The Matrix",
 				"Year": "1999",
@@ -41,8 +41,8 @@ func TestOMDBService_SearchMovie(t *testing.T) {
 			wantYear:     intPtr(1999),
 		},
 		{
-			name:       "movie not found",
-			title:      "NonexistentMovie123",
+			name:  "movie not found",
+			title: "NonexistentMovie123",
 			mockResponse: `{
 				"Response": "False",
 				"Error": "Movie not found!"
@@ -58,9 +58,9 @@ func TestOMDBService_SearchMovie(t *testing.T) {
 			wantErr:      true,
 		},
 		{
-			name:       "search with year filter",
-			title:      "Batman",
-			year:       intPtr(1989),
+			name:  "search with year filter",
+			title: "Batman",
+			year:  intPtr(1989),
 			mockResponse: `{
 				"Title": "Batman",
 				"Year": "1989",
@@ -110,8 +110,8 @@ func TestOMDBService_SearchMovie(t *testing.T) {
 
 			// Create service with mock server URL
 			service := &OMDBService{
-				client: server.Client(),
-				apiKey: "test-api-key",
+				client:  server.Client(),
+				apiKey:  "test-api-key",
 				baseURL: server.URL,
 			}
 
@@ -163,8 +163,8 @@ func TestOMDBService_SearchMovie_InvalidJSON(t *testing.T) {
 	defer server.Close()
 
 	service := &OMDBService{
-		client: server.Client(),
-		apiKey: "test-api-key",
+		client:  server.Client(),
+		apiKey:  "test-api-key",
 		baseURL: server.URL,
 	}
 
@@ -183,8 +183,8 @@ func TestOMDBService_SearchMovie_ContextCancellation(t *testing.T) {
 	defer server.Close()
 
 	service := &OMDBService{
-		client: server.Client(),
-		apiKey: "test-api-key",
+		client:  server.Client(),
+		apiKey:  "test-api-key",
 		baseURL: server.URL,
 	}
 

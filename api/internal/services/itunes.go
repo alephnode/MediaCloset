@@ -33,13 +33,13 @@ func NewITunesService() *ITunesService {
 type ITunesSearchResponse struct {
 	ResultCount int `json:"resultCount"`
 	Results     []struct {
-		ArtistName         string `json:"artistName"`
-		CollectionName     string `json:"collectionName"`
-		ReleaseDate        string `json:"releaseDate"` // Format: YYYY-MM-DDTHH:MM:SSZ
-		PrimaryGenreName   string `json:"primaryGenreName"`
-		ArtworkURL100      string `json:"artworkUrl100"`
-		TrackCount         int    `json:"trackCount"`
-		CollectionID       int    `json:"collectionId"`
+		ArtistName       string `json:"artistName"`
+		CollectionName   string `json:"collectionName"`
+		ReleaseDate      string `json:"releaseDate"` // Format: YYYY-MM-DDTHH:MM:SSZ
+		PrimaryGenreName string `json:"primaryGenreName"`
+		ArtworkURL100    string `json:"artworkUrl100"`
+		TrackCount       int    `json:"trackCount"`
+		CollectionID     int    `json:"collectionId"`
 	} `json:"results"`
 }
 
