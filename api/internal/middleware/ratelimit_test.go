@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -9,58 +10,68 @@ import (
 	"golang.org/x/time/rate"
 )
 
+// newTestLimiter creates a limiter with custom limits for tests.
+func newTestLimiter(r rate.Limit, burst int) *RateLimiter {
+	return &RateLimiter{
+		limiters: make(map[string]*limiterEntry),
+		rate:     r,
+		burst:    burst,
+		idleTTL:  defaultIdleTTL,
+	}
+}
+
+// requestFromIP builds a /query request that arrived from the given IP.
+func requestFromIP(ip string) *http.Request {
+	req := httptest.NewRequest("POST", "/query", nil)
+	req.RemoteAddr = ip + ":12345"
+	return req
+}
+
+// withUser attaches an authenticated user to the request, as JWTAuth does.
+func withUser(req *http.Request, userID string) *http.Request {
+	ctx := context.WithValue(req.Context(), UserContextKey{}, UserInfo{UserID: userID, Email: userID + "@example.com"})
+	return req.WithContext(ctx)
+}
+
+func serve(handler http.Handler, req *http.Request) int {
+	rr := httptest.NewRecorder()
+	handler.ServeHTTP(rr, req)
+	return rr.Code
+}
+
 func TestRateLimiter(t *testing.T) {
 	// Create a test handler that just returns 200 OK
 	testHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("OK"))
+		_, _ = w.Write([]byte("OK"))
 	})
 
 	t.Run("Health endpoint bypasses rate limiting", func(t *testing.T) {
-		rl := NewRateLimiter()
+		rl := newTestLimiter(rate.Limit(1.0), 1)
 		handler := rl.Middleware()(testHandler)
 
-		// Make many requests to /health
 		for i := 0; i < 30; i++ {
 			req := httptest.NewRequest("GET", "/health", nil)
-			rr := httptest.NewRecorder()
-			handler.ServeHTTP(rr, req)
-
-			if rr.Code != http.StatusOK {
-				t.Errorf("Request %d: Expected status 200, got %d", i, rr.Code)
+			if code := serve(handler, req); code != http.StatusOK {
+				t.Errorf("Request %d: Expected status 200, got %d", i, code)
 			}
 		}
 	})
 
-	t.Run("Rate limit enforced per API key", func(t *testing.T) {
-		// Create a custom rate limiter with very low limits for testing
-		rl := &RateLimiter{
-			limiters: make(map[string]*rate.Limiter),
-			rate:     rate.Limit(1.0), // 1 request per second
-			burst:    2,               // Allow burst of 2
-		}
-
+	t.Run("Rate limit enforced per IP", func(t *testing.T) {
+		rl := newTestLimiter(rate.Limit(1.0), 2)
 		handler := rl.Middleware()(testHandler)
-		apiKey := "test-key-123"
 
 		// First 2 requests should succeed (burst capacity)
 		for i := 0; i < 2; i++ {
-			req := httptest.NewRequest("GET", "/query", nil)
-			req.Header.Set("X-API-Key", apiKey)
-			rr := httptest.NewRecorder()
-			handler.ServeHTTP(rr, req)
-
-			if rr.Code != http.StatusOK {
-				t.Errorf("Request %d: Expected status 200, got %d", i, rr.Code)
+			if code := serve(handler, requestFromIP("203.0.113.1")); code != http.StatusOK {
+				t.Errorf("Request %d: Expected status 200, got %d", i, code)
 			}
 		}
 
 		// Next request should be rate limited
-		req := httptest.NewRequest("GET", "/query", nil)
-		req.Header.Set("X-API-Key", apiKey)
 		rr := httptest.NewRecorder()
-		handler.ServeHTTP(rr, req)
-
+		handler.ServeHTTP(rr, requestFromIP("203.0.113.1"))
 		if rr.Code != http.StatusTooManyRequests {
 			t.Errorf("Expected status 429, got %d", rr.Code)
 		}
@@ -71,103 +82,118 @@ func TestRateLimiter(t *testing.T) {
 		}
 	})
 
-	t.Run("Different API keys have separate rate limits", func(t *testing.T) {
-		// Create a custom rate limiter with very low limits
-		rl := &RateLimiter{
-			limiters: make(map[string]*rate.Limiter),
-			rate:     rate.Limit(1.0), // 1 request per second
-			burst:    1,               // Allow burst of 1
-		}
-
+	t.Run("Shared API key does not share a bucket", func(t *testing.T) {
+		rl := newTestLimiter(rate.Limit(1.0), 1)
 		handler := rl.Middleware()(testHandler)
 
-		// First API key - use up burst
-		req1 := httptest.NewRequest("GET", "/query", nil)
-		req1.Header.Set("X-API-Key", "key-1")
-		rr1 := httptest.NewRecorder()
-		handler.ServeHTTP(rr1, req1)
+		req1 := requestFromIP("203.0.113.1")
+		req1.Header.Set("X-API-Key", "shared-key")
+		req2 := requestFromIP("203.0.113.2")
+		req2.Header.Set("X-API-Key", "shared-key")
 
-		if rr1.Code != http.StatusOK {
-			t.Errorf("Expected key-1 first request to succeed, got status %d", rr1.Code)
+		if code := serve(handler, req1); code != http.StatusOK {
+			t.Fatalf("Expected first client to succeed, got %d", code)
 		}
-
-		// Second API key should still have burst available
-		req2 := httptest.NewRequest("GET", "/query", nil)
-		req2.Header.Set("X-API-Key", "key-2")
-		rr2 := httptest.NewRecorder()
-		handler.ServeHTTP(rr2, req2)
-
-		if rr2.Code != http.StatusOK {
-			t.Errorf("Expected key-2 first request to succeed, got status %d", rr2.Code)
-		}
-
-		// First API key should now be rate limited
-		req3 := httptest.NewRequest("GET", "/query", nil)
-		req3.Header.Set("X-API-Key", "key-1")
-		rr3 := httptest.NewRecorder()
-		handler.ServeHTTP(rr3, req3)
-
-		if rr3.Code != http.StatusTooManyRequests {
-			t.Errorf("Expected key-1 second request to be rate limited, got status %d", rr3.Code)
+		if code := serve(handler, req2); code != http.StatusOK {
+			t.Fatalf("Expected second client with same API key to succeed, got %d", code)
 		}
 	})
 
-	t.Run("Rate limit allows request without API key", func(t *testing.T) {
-		rl := NewRateLimiter()
+	t.Run("Different IPs have separate rate limits", func(t *testing.T) {
+		rl := newTestLimiter(rate.Limit(1.0), 1)
 		handler := rl.Middleware()(testHandler)
 
-		// Request without API key should pass through (auth middleware will handle it)
-		req := httptest.NewRequest("GET", "/query", nil)
-		rr := httptest.NewRecorder()
-		handler.ServeHTTP(rr, req)
+		if code := serve(handler, requestFromIP("203.0.113.1")); code != http.StatusOK {
+			t.Errorf("Expected IP 1 first request to succeed, got %d", code)
+		}
+		if code := serve(handler, requestFromIP("203.0.113.2")); code != http.StatusOK {
+			t.Errorf("Expected IP 2 first request to succeed, got %d", code)
+		}
+		if code := serve(handler, requestFromIP("203.0.113.1")); code != http.StatusTooManyRequests {
+			t.Errorf("Expected IP 1 second request to be rate limited, got %d", code)
+		}
+	})
 
-		if rr.Code != http.StatusOK {
-			t.Errorf("Expected status 200, got %d", rr.Code)
+	t.Run("Different users have separate rate limits", func(t *testing.T) {
+		rl := newTestLimiter(rate.Limit(1.0), 1)
+		handler := rl.Middleware()(testHandler)
+
+		// Both users share an IP (e.g. same NAT); they're keyed by user ID
+		if code := serve(handler, withUser(requestFromIP("203.0.113.1"), "user-a")); code != http.StatusOK {
+			t.Errorf("Expected user A first request to succeed, got %d", code)
+		}
+		if code := serve(handler, withUser(requestFromIP("203.0.113.1"), "user-b")); code != http.StatusOK {
+			t.Errorf("Expected user B first request to succeed, got %d", code)
+		}
+		if code := serve(handler, withUser(requestFromIP("203.0.113.1"), "user-a")); code != http.StatusTooManyRequests {
+			t.Errorf("Expected user A second request to be rate limited, got %d", code)
+		}
+	})
+
+	t.Run("Authenticated user keyed by user ID, not IP", func(t *testing.T) {
+		rl := newTestLimiter(rate.Limit(1.0), 1)
+		handler := rl.Middleware()(testHandler)
+
+		if code := serve(handler, withUser(requestFromIP("203.0.113.1"), "user-a")); code != http.StatusOK {
+			t.Fatalf("Expected first request to succeed, got %d", code)
+		}
+		// Same user from a different IP is still limited
+		if code := serve(handler, withUser(requestFromIP("203.0.113.9"), "user-a")); code != http.StatusTooManyRequests {
+			t.Errorf("Expected same user from another IP to be rate limited, got %d", code)
+		}
+		// An anonymous request from the first IP has its own bucket
+		if code := serve(handler, requestFromIP("203.0.113.1")); code != http.StatusOK {
+			t.Errorf("Expected anonymous request to succeed, got %d", code)
 		}
 	})
 
 	t.Run("Rate limit refills over time", func(t *testing.T) {
-		// Create a custom rate limiter with quick refill for testing
-		rl := &RateLimiter{
-			limiters: make(map[string]*rate.Limiter),
-			rate:     rate.Limit(10.0), // 10 requests per second
-			burst:    1,                // Allow burst of 1
-		}
-
+		rl := newTestLimiter(rate.Limit(10.0), 1) // 10 requests per second, burst 1
 		handler := rl.Middleware()(testHandler)
-		apiKey := "test-refill-key"
 
-		// First request succeeds
-		req1 := httptest.NewRequest("GET", "/query", nil)
-		req1.Header.Set("X-API-Key", apiKey)
-		rr1 := httptest.NewRecorder()
-		handler.ServeHTTP(rr1, req1)
-
-		if rr1.Code != http.StatusOK {
-			t.Errorf("First request: Expected status 200, got %d", rr1.Code)
+		if code := serve(handler, requestFromIP("203.0.113.1")); code != http.StatusOK {
+			t.Errorf("First request: Expected status 200, got %d", code)
 		}
-
-		// Second request immediately after should be rate limited
-		req2 := httptest.NewRequest("GET", "/query", nil)
-		req2.Header.Set("X-API-Key", apiKey)
-		rr2 := httptest.NewRecorder()
-		handler.ServeHTTP(rr2, req2)
-
-		if rr2.Code != http.StatusTooManyRequests {
-			t.Errorf("Second request: Expected status 429, got %d", rr2.Code)
+		if code := serve(handler, requestFromIP("203.0.113.1")); code != http.StatusTooManyRequests {
+			t.Errorf("Second request: Expected status 429, got %d", code)
 		}
 
 		// Wait for token to refill (100ms at 10 req/sec)
 		time.Sleep(150 * time.Millisecond)
 
-		// Third request after wait should succeed
-		req3 := httptest.NewRequest("GET", "/query", nil)
-		req3.Header.Set("X-API-Key", apiKey)
-		rr3 := httptest.NewRecorder()
-		handler.ServeHTTP(rr3, req3)
-
-		if rr3.Code != http.StatusOK {
-			t.Errorf("Third request after wait: Expected status 200, got %d", rr3.Code)
+		if code := serve(handler, requestFromIP("203.0.113.1")); code != http.StatusOK {
+			t.Errorf("Third request after wait: Expected status 200, got %d", code)
 		}
 	})
+}
+
+func TestRateLimiter_EvictIdle(t *testing.T) {
+	rl := newTestLimiter(rate.Limit(1.0), 1)
+	rl.idleTTL = time.Minute
+
+	start := time.Now()
+	rl.getLimiter("ip:203.0.113.1", start)
+	rl.getLimiter("ip:203.0.113.2", start.Add(50*time.Second))
+
+	if removed := rl.evictIdle(start.Add(30 * time.Second)); removed != 0 {
+		t.Fatalf("Expected no evictions before TTL, got %d", removed)
+	}
+
+	removed := rl.evictIdle(start.Add(90 * time.Second))
+	if removed != 1 {
+		t.Fatalf("Expected 1 eviction, got %d", removed)
+	}
+	if _, ok := rl.limiters["ip:203.0.113.1"]; ok {
+		t.Error("Expected idle limiter to be evicted")
+	}
+	if _, ok := rl.limiters["ip:203.0.113.2"]; !ok {
+		t.Error("Expected recently used limiter to be kept")
+	}
+
+	if removed := rl.evictIdle(start.Add(10 * time.Minute)); removed != 1 {
+		t.Fatalf("Expected remaining limiter to be evicted, got %d", removed)
+	}
+	if len(rl.limiters) != 0 {
+		t.Errorf("Expected no limiters left, got %d", len(rl.limiters))
+	}
 }
