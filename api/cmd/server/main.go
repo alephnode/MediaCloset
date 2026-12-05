@@ -34,16 +34,13 @@ func main() {
 
 	// Middleware block
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
+	r.Use(custommw.ClientIPMiddleware) // Railway-aware client IP (replaces chi RealIP)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(requestTimeout))
 
 	// API key authentication for clients
 	r.Use(custommw.APIKeyAuth(cfg.APIKey, cfg.IsDevelopment()))
-
-	apiRateLimiter := custommw.NewRateLimiter()
-	r.Use(apiRateLimiter.Middleware())
 
 	rateLimiter := ratelimit.NewServiceLimiter()
 	omdbService := services.NewOMDBService(cfg.OMDBAPIKey)
@@ -103,6 +100,10 @@ func main() {
 	// JWT authentication middleware (user authentication)
 	r.Use(custommw.JWTAuth(authService))
 
+	// Rate limit per user (valid JWT) or client IP; must run after JWTAuth
+	apiRateLimiter := custommw.NewRateLimiter()
+	r.Use(apiRateLimiter.Middleware())
+
 	resolver := &graph.Resolver{
 		Config:          cfg,
 		OMDBService:     omdbService,
@@ -117,6 +118,7 @@ func main() {
 		ServerStartTime: startTime,
 	}
 	srv := graph.NewServer(graph.NewExecutableSchema(graph.Config{Resolvers: resolver}), cfg.IsDevelopment())
+	srv.Use(graph.AuthOperationLimit{})
 
 	if cfg.IsDevelopment() {
 		r.Handle("/", playground.Handler("MediaCloset GraphQL", "/query"))

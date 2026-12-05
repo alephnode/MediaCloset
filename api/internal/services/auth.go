@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -17,7 +18,17 @@ type AuthService struct {
 	jwtSecret    string
 	codeExpiry   time.Duration // Default: 5 minutes
 	isDev        bool          // Skip email sending in development
+	attempts     LoginAttemptTracker
 }
+
+var (
+	// ErrTooManyCodeRequests is returned when an email has requested too many
+	// login codes recently. It is deliberately generic.
+	ErrTooManyCodeRequests = errors.New("too many login code requests, please try again later")
+	// ErrTooManyVerifyAttempts is returned once a login code has used up its
+	// verification attempts. The user must request a new code.
+	ErrTooManyVerifyAttempts = errors.New("too many failed attempts, please request a new login code")
+)
 
 // NewAuthService creates a new authentication service
 func NewAuthService(hasuraClient *HasuraClient, emailService *EmailService, jwtSecret string, isDev bool) *AuthService {
@@ -27,6 +38,7 @@ func NewAuthService(hasuraClient *HasuraClient, emailService *EmailService, jwtS
 		jwtSecret:    jwtSecret,
 		codeExpiry:   5 * time.Minute, // Industry standard: 5-10 minutes
 		isDev:        isDev,
+		attempts:     NewMemoryLoginAttemptTracker(),
 	}
 }
 
@@ -58,6 +70,11 @@ func (a *AuthService) RequestLoginCode(ctx context.Context, email string) error 
 	// Normalize email (lowercase)
 	email = normalizeEmail(email)
 
+	// Per-email limit, checked before any work so it also stops email flooding
+	if !a.attempts.AllowCodeRequest(email) {
+		return ErrTooManyCodeRequests
+	}
+
 	// Check if user exists, create if not
 	_, err := a.getOrCreateUser(ctx, email)
 	if err != nil {
@@ -75,6 +92,9 @@ func (a *AuthService) RequestLoginCode(ctx context.Context, email string) error 
 	if err != nil {
 		return fmt.Errorf("failed to store login code: %w", err)
 	}
+
+	// A new code gets a fresh set of verification attempts
+	a.attempts.ResetVerifyAttempts(email)
 
 	if a.isDev {
 		fmt.Printf("[Auth] Login code for %s: %s (expires in %v)\n", email, code, a.codeExpiry)
@@ -97,14 +117,31 @@ func (a *AuthService) VerifyLoginCode(ctx context.Context, email string, code st
 	// Normalize email
 	email = normalizeEmail(email)
 
+	// Reserve an attempt before checking, so concurrent guesses can't exceed
+	// the limit. Once the attempts are used up, even the correct code fails.
+	if !a.attempts.BeginVerifyAttempt(email) {
+		return "", nil, ErrTooManyVerifyAttempts
+	}
+
 	// Verify the code
 	valid, err := a.verifyLoginCode(ctx, email, code)
 	if err != nil {
 		return "", nil, fmt.Errorf("failed to verify login code: %w", err)
 	}
 	if !valid {
+		if a.attempts.AttemptsExhausted(email) {
+			// Also invalidate the code in Hasura, so it stays unusable even if
+			// the in-memory state is lost (e.g. on restart)
+			if err := a.invalidateLoginCodes(ctx, email); err != nil {
+				fmt.Printf("[Auth] Warning: failed to invalidate login codes after too many attempts: %v\n", err)
+			}
+			return "", nil, ErrTooManyVerifyAttempts
+		}
 		return "", nil, fmt.Errorf("invalid or expired login code")
 	}
+
+	// Successful verification clears the attempt state
+	a.attempts.ResetVerifyAttempts(email)
 
 	// Get user
 	user, err := a.getUserByEmail(ctx, email)
@@ -447,6 +484,38 @@ func (a *AuthService) markCodeAsUsed(ctx context.Context, email string, code str
 	_, err := a.hasuraClient.Execute(ctx, req)
 	if err != nil {
 		return fmt.Errorf("failed to mark code as used: %w", err)
+	}
+
+	return nil
+}
+
+// invalidateLoginCodes marks all unused login codes for email as used, so
+// none of them can be verified any more.
+func (a *AuthService) invalidateLoginCodes(ctx context.Context, email string) error {
+	query := `
+		mutation InvalidateLoginCodes($email: String!) {
+			update_login_codes(
+				where: {
+					email: {_eq: $email}
+					used_at: {_is_null: true}
+				}
+				_set: {used_at: "now()"}
+			) {
+				affected_rows
+			}
+		}
+	`
+
+	req := GraphQLRequest{
+		Query:         query,
+		OperationName: "InvalidateLoginCodes",
+		Variables: map[string]interface{}{
+			"email": email,
+		},
+	}
+
+	if _, err := a.hasuraClient.Execute(ctx, req); err != nil {
+		return fmt.Errorf("failed to invalidate login codes: %w", err)
 	}
 
 	return nil
