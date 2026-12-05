@@ -65,30 +65,32 @@ func (h *HasuraClient) Execute(ctx context.Context, req GraphQLRequest) (*GraphQ
 	// Execute request
 	resp, err := h.client.Do(httpReq)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, upstreamError("hasura", fmt.Errorf("failed to execute request: %w", err))
 	}
 	defer resp.Body.Close()
 
 	// Read response body
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read response: %w", err)
+		return nil, upstreamError("hasura", fmt.Errorf("failed to read response: %w", err))
 	}
 
-	// Check HTTP status
+	// Check HTTP status. The body (often an HTML error page) is kept for
+	// server-side logs only; see UpstreamError.
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status code: %d, body: %s", resp.StatusCode, string(respBody))
+		return nil, upstreamStatusError("hasura", resp.StatusCode, respBody)
 	}
 
 	// Parse response
 	var graphQLResp GraphQLResponse
 	if err := json.Unmarshal(respBody, &graphQLResp); err != nil {
-		return nil, fmt.Errorf("failed to parse response: %w", err)
+		return nil, upstreamError("hasura", fmt.Errorf("failed to parse response: %w", err))
 	}
 
-	// Check for GraphQL errors
+	// Check for GraphQL errors (these can reveal the database schema, so they
+	// are upstream errors too).
 	if len(graphQLResp.Errors) > 0 {
-		return &graphQLResp, fmt.Errorf("GraphQL errors: %v", graphQLResp.Errors)
+		return &graphQLResp, upstreamError("hasura", fmt.Errorf("GraphQL errors: %v", graphQLResp.Errors))
 	}
 
 	return &graphQLResp, nil

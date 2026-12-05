@@ -93,7 +93,7 @@ func (s *MusicBrainzService) SearchByBarcode(ctx context.Context, barcode string
 
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, upstreamError("musicbrainz", fmt.Errorf("failed to execute request: %w", err))
 	}
 	defer resp.Body.Close()
 
@@ -103,7 +103,7 @@ func (s *MusicBrainzService) SearchByBarcode(ctx context.Context, barcode string
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status code: %d, body: %s", resp.StatusCode, string(body))
+		return nil, upstreamStatusError("musicbrainz", resp.StatusCode, body)
 	}
 
 	var searchResp MusicBrainzBarcodeSearchResponse
@@ -245,7 +245,7 @@ func (s *MusicBrainzService) searchReleases(ctx context.Context, artist string, 
 	// Execute request
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, upstreamError("musicbrainz", fmt.Errorf("failed to execute request: %w", err))
 	}
 	defer resp.Body.Close()
 
@@ -257,7 +257,7 @@ func (s *MusicBrainzService) searchReleases(ctx context.Context, artist string, 
 
 	// Check HTTP status
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status code: %d, body: %s", resp.StatusCode, string(body))
+		return nil, upstreamStatusError("musicbrainz", resp.StatusCode, body)
 	}
 
 	// Parse JSON
@@ -321,7 +321,7 @@ func (s *MusicBrainzService) fetchCoverArtFromMetadata(ctx context.Context, rele
 	// Execute request
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, upstreamError("musicbrainz", fmt.Errorf("failed to execute request: %w", err))
 	}
 	defer resp.Body.Close()
 
@@ -333,7 +333,7 @@ func (s *MusicBrainzService) fetchCoverArtFromMetadata(ctx context.Context, rele
 
 	// Check HTTP status
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+		return nil, upstreamStatusError("musicbrainz", resp.StatusCode, nil)
 	}
 
 	// Parse JSON

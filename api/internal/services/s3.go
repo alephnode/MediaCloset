@@ -57,7 +57,7 @@ func (s *S3Service) GenerateUploadURL(ctx context.Context, userID, contentType s
 		ContentType: aws.String(contentType),
 	}, s3.WithPresignExpires(5*time.Minute))
 	if err != nil {
-		return "", "", fmt.Errorf("failed to generate presigned URL: %w", err)
+		return "", "", upstreamError("s3", fmt.Errorf("failed to generate presigned URL: %w", err))
 	}
 
 	imageURL = fmt.Sprintf("%s/%s", s.urlPrefix, objectKey)
