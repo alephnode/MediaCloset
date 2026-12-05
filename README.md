@@ -22,7 +22,7 @@ MediaCloset/
 ### Technology Stack
 
 **Backend (Go API):**
-- Go 1.24+
+- Go 1.26+
 - GraphQL (gqlgen)
 - External APIs: OMDB, MusicBrainz, Discogs, iTunes
 - Hasura GraphQL Engine (database layer)
