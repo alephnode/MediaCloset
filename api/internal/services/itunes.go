@@ -63,7 +63,7 @@ func (s *ITunesService) SearchByBarcode(ctx context.Context, barcode string) (*m
 	// Execute request
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, upstreamError("itunes", fmt.Errorf("failed to execute request: %w", err))
 	}
 	defer resp.Body.Close()
 
@@ -75,7 +75,7 @@ func (s *ITunesService) SearchByBarcode(ctx context.Context, barcode string) (*m
 
 	// Check HTTP status
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+		return nil, upstreamStatusError("itunes", resp.StatusCode, nil)
 	}
 
 	// Parse JSON

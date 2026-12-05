@@ -69,7 +69,7 @@ func (e *EmailService) SendLoginCode(ctx context.Context, toEmail, code string) 
 
 	_, err := e.sesClient.SendEmail(ctx, input)
 	if err != nil {
-		return fmt.Errorf("failed to send email: %w", err)
+		return upstreamError("ses", fmt.Errorf("failed to send email: %w", err))
 	}
 
 	return nil

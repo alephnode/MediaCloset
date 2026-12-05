@@ -87,9 +87,6 @@ jobs:
     name: govulncheck
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Non-blocking until #7 drops the gqlgen websocket transport (GO-2026-6278).
-    # #7 removes this line.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
 
