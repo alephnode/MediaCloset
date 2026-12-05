@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"log"
 
@@ -43,81 +44,116 @@ type Config struct {
 	AppStoreURL        string
 }
 
+// Valid values for ENVIRONMENT.
+const (
+	EnvDevelopment = "development"
+	EnvProduction  = "production"
+)
+
+// Load reads configuration from the environment and an optional .env file.
+// It exits the process if the configuration is invalid.
 func Load() *Config {
-	viper.AutomaticEnv()
-	viper.SetConfigName(".env")
-	viper.SetConfigType("env")
-	viper.AddConfigPath(".")
-	viper.AddConfigPath("..")
-	viper.AddConfigPath("../..")
-
-	viper.SetDefault("PORT", "8080")
-	viper.SetDefault("ENVIRONMENT", "development")
-	viper.SetDefault("ENABLE_CACHE", false)
-	viper.SetDefault("ENABLE_RATE_LIMIT", true)
-	viper.SetDefault("AWS_REGION", "us-east-1")
-
-	// App version gating defaults
-	viper.SetDefault("MINIMUM_IOS_VERSION", "1.0.0")
-	viper.SetDefault("FORCE_UPDATE_MESSAGE", "Please update to the latest version to continue using MediaCloset.")
-	viper.SetDefault("APP_STORE_URL", "")
+	v := newViper()
 
 	// Read config file (optional - env vars take precedence)
-	if err := viper.ReadInConfig(); err != nil {
-		if _, ok := err.(viper.ConfigFileNotFoundError); ok {
+	v.SetConfigName(".env")
+	v.SetConfigType("env")
+	v.AddConfigPath(".")
+	v.AddConfigPath("..")
+	v.AddConfigPath("../..")
+	if err := v.ReadInConfig(); err != nil {
+		var notFound viper.ConfigFileNotFoundError
+		if errors.As(err, &notFound) {
 			log.Println("No .env file found, using environment variables")
 		} else {
 			log.Printf("Error reading config file: %v", err)
 		}
 	}
 
-	cfg := &Config{
-		Port:               viper.GetString("PORT"),
-		Environment:        viper.GetString("ENVIRONMENT"),
-		HasuraEndpoint:     viper.GetString("HASURA_ENDPOINT"),
-		HasuraAdminSecret:  viper.GetString("HASURA_ADMIN_SECRET"),
-		APIKey:             viper.GetString("API_KEY"),
-		OMDBAPIKey:         viper.GetString("OMDB_API_KEY"),
-		DiscogsKey:         viper.GetString("DISCOGS_CONSUMER_KEY"),
-		DiscogsSecret:      viper.GetString("DISCOGS_CONSUMER_SECRET"),
-		LastFMAPIKey:       viper.GetString("LASTFM_API_KEY"),
-		JWTSecret:          viper.GetString("JWT_SECRET"),
-		AWSRegion:          viper.GetString("AWS_REGION"),
-		AWSAccessKeyID:     viper.GetString("AWS_ACCESS_KEY_ID"),
-		AWSSecretAccessKey: viper.GetString("AWS_SECRET_ACCESS_KEY"),
-		AWSSESFromEmail:    viper.GetString("AWS_SES_FROM_EMAIL"),
-		S3Bucket:           viper.GetString("S3_BUCKET"),
-		S3URLPrefix:        viper.GetString("S3_URL_PREFIX"),
-		EnableCache:        viper.GetBool("ENABLE_CACHE"),
-		EnableRateLimit:    viper.GetBool("ENABLE_RATE_LIMIT"),
-
-		MinimumIOSVersion:  viper.GetString("MINIMUM_IOS_VERSION"),
-		ForceUpdateMessage: viper.GetString("FORCE_UPDATE_MESSAGE"),
-		AppStoreURL:        viper.GetString("APP_STORE_URL"),
-	}
-
-	if cfg.APIKey == "" {
-		log.Fatal("API_KEY is required")
-	}
-	if cfg.OMDBAPIKey == "" {
-		log.Fatal("OMDB_API_KEY is required")
-	}
-	if cfg.HasuraEndpoint == "" {
-		log.Fatal("HASURA_ENDPOINT is required")
-	}
-	if cfg.HasuraAdminSecret == "" {
-		log.Fatal("HASURA_ADMIN_SECRET is required")
-	}
-	if cfg.JWTSecret == "" {
-		log.Fatal("JWT_SECRET is required")
+	cfg, err := parse(v)
+	if err != nil {
+		log.Fatalf("Invalid configuration: %v", err)
 	}
 
 	log.Printf("Config loaded: environment=%s, port=%s", cfg.Environment, cfg.Port)
 	return cfg
 }
 
+// newViper returns a viper instance that reads environment variables and has
+// all defaults applied. It does not read any config file.
+func newViper() *viper.Viper {
+	v := viper.New()
+	v.AutomaticEnv()
+
+	v.SetDefault("PORT", "8080")
+	// Fail safe: a missing ENVIRONMENT must never enable development mode.
+	v.SetDefault("ENVIRONMENT", EnvProduction)
+	v.SetDefault("ENABLE_CACHE", false)
+	v.SetDefault("ENABLE_RATE_LIMIT", true)
+	v.SetDefault("AWS_REGION", "us-east-1")
+
+	// App version gating defaults
+	v.SetDefault("MINIMUM_IOS_VERSION", "1.0.0")
+	v.SetDefault("FORCE_UPDATE_MESSAGE", "Please update to the latest version to continue using MediaCloset.")
+	v.SetDefault("APP_STORE_URL", "")
+
+	return v
+}
+
+// parse builds a Config from v and validates it.
+func parse(v *viper.Viper) (*Config, error) {
+	cfg := &Config{
+		Port:               v.GetString("PORT"),
+		Environment:        v.GetString("ENVIRONMENT"),
+		HasuraEndpoint:     v.GetString("HASURA_ENDPOINT"),
+		HasuraAdminSecret:  v.GetString("HASURA_ADMIN_SECRET"),
+		APIKey:             v.GetString("API_KEY"),
+		OMDBAPIKey:         v.GetString("OMDB_API_KEY"),
+		DiscogsKey:         v.GetString("DISCOGS_CONSUMER_KEY"),
+		DiscogsSecret:      v.GetString("DISCOGS_CONSUMER_SECRET"),
+		LastFMAPIKey:       v.GetString("LASTFM_API_KEY"),
+		JWTSecret:          v.GetString("JWT_SECRET"),
+		AWSRegion:          v.GetString("AWS_REGION"),
+		AWSAccessKeyID:     v.GetString("AWS_ACCESS_KEY_ID"),
+		AWSSecretAccessKey: v.GetString("AWS_SECRET_ACCESS_KEY"),
+		AWSSESFromEmail:    v.GetString("AWS_SES_FROM_EMAIL"),
+		S3Bucket:           v.GetString("S3_BUCKET"),
+		S3URLPrefix:        v.GetString("S3_URL_PREFIX"),
+		EnableCache:        v.GetBool("ENABLE_CACHE"),
+		EnableRateLimit:    v.GetBool("ENABLE_RATE_LIMIT"),
+
+		MinimumIOSVersion:  v.GetString("MINIMUM_IOS_VERSION"),
+		ForceUpdateMessage: v.GetString("FORCE_UPDATE_MESSAGE"),
+		AppStoreURL:        v.GetString("APP_STORE_URL"),
+	}
+
+	switch cfg.Environment {
+	case EnvDevelopment, EnvProduction:
+	default:
+		return nil, fmt.Errorf("ENVIRONMENT must be %q or %q, got %q", EnvDevelopment, EnvProduction, cfg.Environment)
+	}
+
+	required := []struct {
+		name  string
+		value string
+	}{
+		{"API_KEY", cfg.APIKey},
+		{"OMDB_API_KEY", cfg.OMDBAPIKey},
+		{"HASURA_ENDPOINT", cfg.HasuraEndpoint},
+		{"HASURA_ADMIN_SECRET", cfg.HasuraAdminSecret},
+		{"JWT_SECRET", cfg.JWTSecret},
+	}
+	for _, r := range required {
+		if r.value == "" {
+			return nil, fmt.Errorf("%s is required", r.name)
+		}
+	}
+
+	return cfg, nil
+}
+
 func (c *Config) IsDevelopment() bool {
-	return c.Environment == "development"
+	return c.Environment == EnvDevelopment
 }
 
 func (c *Config) GetServerAddress() string {

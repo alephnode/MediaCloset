@@ -58,12 +58,23 @@ cp .env.example .env
 # - DISCOGS_TOKEN
 # - HASURA_ENDPOINT
 # - HASURA_ADMIN_SECRET
+# - API_KEY
+# Keep ENVIRONMENT=development for local work (already set in .env.example)
 
 # Run the server
 make run
 # Server will start on http://localhost:8080
-# GraphQL playground: http://localhost:8080/
+# GraphQL playground: http://localhost:8080/ (development only)
 ```
+
+> **Local `/query` calls need the API key.** Every request to `/query` must send an `X-API-Key` header matching `API_KEY`, in development as well as production. Only `GET /health` and, in development, the playground page at `GET /` are open. In the playground, add the header in the Headers panel, e.g. `{"X-API-Key": "your_secure_api_key_here"}`. With curl:
+>
+> ```bash
+> curl -X POST http://localhost:8080/query \
+>   -H "Content-Type: application/json" \
+>   -H "X-API-Key: $API_KEY" \
+>   -d '{"query":"{ __typename }"}'
+> ```
 
 > 💡 **Tip:** A `Makefile` is provided for common development workflows. Run `make help` to see all available commands.
 
@@ -82,8 +93,9 @@ make run
 - `DISCOGS_TOKEN` - Personal access token for Discogs
 - `HASURA_ENDPOINT` - Hasura GraphQL endpoint URL
 - `HASURA_ADMIN_SECRET` - Hasura admin secret
+- `API_KEY` - Key clients must send in the `X-API-Key` header (compared exactly, case-sensitive)
 - `PORT` - Server port (default: 8080)
-- `ENVIRONMENT` - Environment name (development/production)
+- `ENVIRONMENT` - `development` or `production`. Defaults to `production` when unset; any other value stops the server at startup. Set `ENVIRONMENT=development` for local work.
 
 ### `/ios` - iOS Application
 
@@ -137,7 +149,7 @@ open MediaCloset.xcodeproj
    ```bash
    cd api
    cp .env.example .env
-   # Edit .env with your API keys
+   # Edit .env with your API keys; keep ENVIRONMENT=development
    make run
    ```
 

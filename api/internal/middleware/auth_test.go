@@ -6,66 +6,38 @@ import (
 	"testing"
 )
 
-func TestAPIKeyAuth(t *testing.T) {
-	apiKey := "test-api-key-12345"
+const testAPIKey = "test-api-key-12345"
 
-	// Create a test handler that just returns 200 OK
-	testHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+const (
+	missingKeyBody = "{\"error\":\"Missing X-API-Key header\"}\n"
+	invalidKeyBody = "{\"error\":\"Invalid API key\"}\n"
+)
+
+func okHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("OK"))
+		_, _ = w.Write([]byte("OK"))
 	})
+}
 
-	// Wrap with auth middleware (production mode - isDevelopment=false)
-	authMiddleware := APIKeyAuth(apiKey, false)
-	handler := authMiddleware(testHandler)
+type authCase struct {
+	name           string
+	method         string
+	path           string
+	apiKeyHeader   string
+	expectedStatus int
+	expectedBody   string
+}
 
-	tests := []struct {
-		name           string
-		path           string
-		apiKeyHeader   string
-		expectedStatus int
-		expectedBody   string
-	}{
-		{
-			name:           "Valid API key should succeed",
-			path:           "/query",
-			apiKeyHeader:   apiKey,
-			expectedStatus: http.StatusOK,
-			expectedBody:   "OK",
-		},
-		{
-			name:           "Missing API key should fail",
-			path:           "/query",
-			apiKeyHeader:   "",
-			expectedStatus: http.StatusUnauthorized,
-			expectedBody:   "{\"error\":\"Missing X-API-Key header\"}\n",
-		},
-		{
-			name:           "Invalid API key should fail",
-			path:           "/query",
-			apiKeyHeader:   "wrong-key",
-			expectedStatus: http.StatusUnauthorized,
-			expectedBody:   "{\"error\":\"Invalid API key\"}\n",
-		},
-		{
-			name:           "Health endpoint should bypass auth",
-			path:           "/health",
-			apiKeyHeader:   "",
-			expectedStatus: http.StatusOK,
-			expectedBody:   "OK",
-		},
-		{
-			name:           "Case insensitive API key comparison",
-			path:           "/query",
-			apiKeyHeader:   "TEST-API-KEY-12345",
-			expectedStatus: http.StatusOK,
-			expectedBody:   "OK",
-		},
-	}
-
+func runAuthCases(t *testing.T, handler http.Handler, tests []authCase) {
+	t.Helper()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			req := httptest.NewRequest("GET", tt.path, nil)
+			method := tt.method
+			if method == "" {
+				method = http.MethodGet
+			}
+			req := httptest.NewRequest(method, tt.path, nil)
 			if tt.apiKeyHeader != "" {
 				req.Header.Set("X-API-Key", tt.apiKeyHeader)
 			}
@@ -76,7 +48,6 @@ func TestAPIKeyAuth(t *testing.T) {
 			if rr.Code != tt.expectedStatus {
 				t.Errorf("Expected status %d, got %d", tt.expectedStatus, rr.Code)
 			}
-
 			if rr.Body.String() != tt.expectedBody {
 				t.Errorf("Expected body %q, got %q", tt.expectedBody, rr.Body.String())
 			}
@@ -84,66 +55,138 @@ func TestAPIKeyAuth(t *testing.T) {
 	}
 }
 
-func TestAPIKeyAuthDevelopmentMode(t *testing.T) {
-	apiKey := "test-api-key-12345"
+func TestAPIKeyAuth(t *testing.T) {
+	handler := APIKeyAuth(testAPIKey, false)(okHandler())
 
-	// Create a test handler that just returns 200 OK
-	testHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("OK"))
-	})
-
-	// Wrap with auth middleware (development mode - isDevelopment=true)
-	authMiddleware := APIKeyAuth(apiKey, true)
-	handler := authMiddleware(testHandler)
-
-	tests := []struct {
-		name           string
-		path           string
-		apiKeyHeader   string
-		expectedStatus int
-		expectedBody   string
-	}{
+	runAuthCases(t, handler, []authCase{
 		{
-			name:           "Development mode should bypass auth for root path",
+			name:           "Valid API key should succeed",
+			method:         http.MethodPost,
+			path:           "/query",
+			apiKeyHeader:   testAPIKey,
+			expectedStatus: http.StatusOK,
+			expectedBody:   "OK",
+		},
+		{
+			name:           "Missing API key should fail",
+			method:         http.MethodPost,
+			path:           "/query",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   missingKeyBody,
+		},
+		{
+			name:           "Invalid API key should fail",
+			method:         http.MethodPost,
+			path:           "/query",
+			apiKeyHeader:   "wrong-key",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   invalidKeyBody,
+		},
+		{
+			name:           "Key differing only in case should fail",
+			method:         http.MethodPost,
+			path:           "/query",
+			apiKeyHeader:   "TEST-API-KEY-12345",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   invalidKeyBody,
+		},
+		{
+			name:           "Prefix of the real key should fail",
+			method:         http.MethodPost,
+			path:           "/query",
+			apiKeyHeader:   "test-api-key",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   invalidKeyBody,
+		},
+		{
+			name:           "Health endpoint should bypass auth",
+			path:           "/health",
+			expectedStatus: http.StatusOK,
+			expectedBody:   "OK",
+		},
+		{
+			name:           "Playground path requires key in production",
 			path:           "/",
-			apiKeyHeader:   "",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   missingKeyBody,
+		},
+	})
+}
+
+func TestAPIKeyAuthDevelopmentMode(t *testing.T) {
+	handler := APIKeyAuth(testAPIKey, true)(okHandler())
+
+	runAuthCases(t, handler, []authCase{
+		{
+			name:           "Playground (GET /) is open in development",
+			path:           "/",
 			expectedStatus: http.StatusOK,
 			expectedBody:   "OK",
 		},
 		{
-			name:           "Development mode should bypass auth for /query",
-			path:           "/query",
-			apiKeyHeader:   "",
+			name:           "POST / still requires key in development",
+			method:         http.MethodPost,
+			path:           "/",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   missingKeyBody,
+		},
+		{
+			name:           "Health endpoint should bypass auth",
+			path:           "/health",
 			expectedStatus: http.StatusOK,
 			expectedBody:   "OK",
 		},
 		{
-			name:           "Development mode should still work with valid API key",
+			name:           "Missing key on /query fails in development",
+			method:         http.MethodPost,
 			path:           "/query",
-			apiKeyHeader:   apiKey,
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   missingKeyBody,
+		},
+		{
+			name:           "GET /query without key fails in development",
+			path:           "/query",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   missingKeyBody,
+		},
+		{
+			name:           "Wrong key on /query fails in development",
+			method:         http.MethodPost,
+			path:           "/query",
+			apiKeyHeader:   "wrong-key",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   invalidKeyBody,
+		},
+		{
+			name:           "Key differing only in case fails in development",
+			method:         http.MethodPost,
+			path:           "/query",
+			apiKeyHeader:   "TEST-API-KEY-12345",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   invalidKeyBody,
+		},
+		{
+			name:           "Valid key on /query succeeds in development",
+			method:         http.MethodPost,
+			path:           "/query",
+			apiKeyHeader:   testAPIKey,
 			expectedStatus: http.StatusOK,
 			expectedBody:   "OK",
 		},
-	}
+	})
+}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			req := httptest.NewRequest("GET", tt.path, nil)
-			if tt.apiKeyHeader != "" {
-				req.Header.Set("X-API-Key", tt.apiKeyHeader)
-			}
+func TestAPIKeyAuthEmptyConfiguredKeyRejectsAll(t *testing.T) {
+	handler := APIKeyAuth("", false)(okHandler())
 
-			rr := httptest.NewRecorder()
-			handler.ServeHTTP(rr, req)
-
-			if rr.Code != tt.expectedStatus {
-				t.Errorf("Expected status %d, got %d", tt.expectedStatus, rr.Code)
-			}
-
-			if rr.Body.String() != tt.expectedBody {
-				t.Errorf("Expected body %q, got %q", tt.expectedBody, rr.Body.String())
-			}
-		})
-	}
+	runAuthCases(t, handler, []authCase{
+		{
+			name:           "Any key is rejected when no key is configured",
+			method:         http.MethodPost,
+			path:           "/query",
+			apiKeyHeader:   "anything",
+			expectedStatus: http.StatusUnauthorized,
+			expectedBody:   invalidKeyBody,
+		},
+	})
 }
