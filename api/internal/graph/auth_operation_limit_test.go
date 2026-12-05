@@ -21,7 +21,7 @@ func newAuthLimitTestServer() *handler.Server {
 	return srv
 }
 
-type gqlResponse struct {
+type authLimitResponse struct {
 	Data   map[string]interface{} `json:"data"`
 	Errors []struct {
 		Message    string                 `json:"message"`
@@ -29,7 +29,7 @@ type gqlResponse struct {
 	} `json:"errors"`
 }
 
-func postQuery(t *testing.T, srv http.Handler, query string) gqlResponse {
+func postQuery(t *testing.T, srv http.Handler, query string) authLimitResponse {
 	t.Helper()
 	body, _ := json.Marshal(map[string]string{"query": query})
 	req := httptest.NewRequest("POST", "/query", strings.NewReader(string(body)))
@@ -37,7 +37,7 @@ func postQuery(t *testing.T, srv http.Handler, query string) gqlResponse {
 	rr := httptest.NewRecorder()
 	srv.ServeHTTP(rr, req)
 
-	var resp gqlResponse
+	var resp authLimitResponse
 	if err := json.Unmarshal(rr.Body.Bytes(), &resp); err != nil {
 		t.Fatalf("invalid JSON response %q: %v", rr.Body.String(), err)
 	}
