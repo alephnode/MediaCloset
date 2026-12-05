@@ -39,7 +39,7 @@ func TestRun_GracefulShutdownCompletesInFlightRequest(t *testing.T) {
 			respCh <- result{err: err}
 			return
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		b, err := io.ReadAll(resp.Body)
 		respCh <- result{body: string(b), err: err}
 	}()
