@@ -1,160 +1,62 @@
-# Secrets Configuration Setup
+# iOS API Configuration
 
-This document explains how to set up secure secrets management for the MediaCloset iOS app.
+The iOS app needs two values: the MediaCloset API **endpoint** and **API key**. Both come from the build configuration and are embedded in the app's Info.plist at build time. There is no other source: no Keychain copy, no scheme environment variables, no localhost fallback. What you build is what the app uses.
 
-## Overview
+## How it fits together
 
-The app uses a multi-layered approach to secrets management:
+| Build | Used for | Settings file (committed) | Values from (gitignored) |
+|---|---|---|---|
+| **Debug** | Xcode Run, simulator, CI | `ios/Configs/Development.xcconfig` | `ios/Configs/Local.secrets.xcconfig` |
+| **Release** | Archive, TestFlight, App Store | `ios/Configs/Production.xcconfig` | `ios/Configs/Production.secrets.xcconfig` |
 
-1. **Build-time Configuration**: Secrets are embedded during build using xcconfig files
-2. **iOS Keychain**: Secrets are stored in the iOS Keychain for offline access
-3. **Environment Variables**: Fallback for development scenarios
+- Each committed `.xcconfig` sets empty placeholders, then includes its secrets file *if it exists* (`#include?`). A clean clone builds without any secrets.
+- `ios/MediaCloset/Info.plist` maps the build settings `MEDIACLOSET_API_ENDPOINT` and `MEDIACLOSET_API_KEY` into Info.plist. `SecretsManager` reads them from there.
+- Debug builds use the bundle ID `com.alephnode.MediaCloset.dev` and show as **MediaCloset Dev**, so they install side by side with Release builds.
+- The **Check API configuration** build phase validates both values. It fails Release builds when a value is missing or malformed, and only warns for Debug builds (so CI can build without secrets).
 
-This approach ensures secrets are:
-- ✅ Not committed to version control
-- ✅ Not included in the app bundle (except when stored in Keychain)
-- ✅ Available when iPhone is detached from Xcode
-- ✅ Secure and encrypted in iOS Keychain
+## Setup
 
-## Setup Instructions
-
-### 1. Automatic Setup (Recommended)
-
-Run the setup script from the project root:
+From `ios/`:
 
 ```bash
-./scripts/setup-secrets.sh
+./scripts/setup-secrets.sh   # copies both .example files if the real ones don't exist yet
 ```
 
-### 2. Manual Setup
+Then edit:
 
-If you prefer to set up manually:
+- `Configs/Local.secrets.xcconfig`: your Debug endpoint and API key
+- `Configs/Production.secrets.xcconfig`: the production endpoint and API key (needed only to archive Release builds)
 
-1. **Copy the example secrets file:**
-   ```bash
-   cp Configs/Local.secrets.xcconfig.example Configs/Local.secrets.xcconfig
-   ```
+### ⚠️ Writing URLs in xcconfig files
 
-2. **Edit your secrets:**
-   Open `Configs/Local.secrets.xcconfig` and fill in your actual values:
-   ```xcconfig
-   MEDIACLOSET_API_ENDPOINT = http://localhost:8080/query
-   MEDIACLOSET_API_KEY = your-secure-api-key-here
-   ```
+`//` starts a comment in xcconfig files, so `https://host/query` is read as `https:`. Insert an empty variable between the slashes:
 
-   > **Note**: All data access now goes through the MediaCloset Go API proxy.
-   > Direct Hasura access has been removed for security.
-
-3. **Add xcconfig files to Xcode project:**
-   - Open `MediaCloset.xcodeproj` in Xcode
-   - Drag `Configs/Secrets.xcconfig` and `Configs/Local.secrets.xcconfig` into the project
-   - Make sure they're added to the project (not just referenced)
-
-4. **Configure build settings:**
-   - Select the project in Xcode navigator
-   - Go to the "Info" tab
-   - Under "Configurations", set both Debug and Release to use `Secrets.xcconfig`
-   - This will automatically include `Local.secrets.xcconfig` if it exists
-
-## File Structure
-
-```
-Configs/
-├── Secrets.xcconfig              # Base configuration (committed)
-├── Local.secrets.xcconfig        # Your actual secrets (gitignored)
-└── Local.secrets.xcconfig.example # Example file (committed)
-
-MediaCloset/
-└── Networking/
-    ├── SecretsManager.swift         # Secrets management logic
-    └── MediaClosetAPIClient.swift   # API client for Go backend proxy
+```xcconfig
+MEDIACLOSET_API_ENDPOINT = https:/$()/helpful-emotion-production.up.railway.app/query
 ```
 
-## How It Works
+If you get this wrong, the build warns (Debug) or fails (Release), and the app's debug screen (Profile → Developer → API Debug) explains the problem.
 
-### Build Time
-- `Secrets.xcconfig` defines the structure but contains no actual secrets
-- `Local.secrets.xcconfig` (gitignored) contains your actual secrets
-- Xcode merges these files and embeds the values in the app's Info.plist
+## Switching servers (local, Railway PR environment, production)
 
-### Runtime
-The `SecretsManager` class tries to load secrets in this order:
+Keep one line per server in `Local.secrets.xcconfig`, uncomment exactly one, then rebuild (⌘R):
 
-1. **Build-time configuration** (from Info.plist)
-2. **iOS Keychain** (for offline access)
-3. **Environment variables** (development fallback)
+```xcconfig
+// Local API (`make run` in api/)
+// MEDIACLOSET_API_ENDPOINT = http:/$()/localhost:8080/query
 
-### Keychain Storage
-When the app runs and finds secrets in the build configuration, it automatically stores them in the iOS Keychain. This allows the app to work even when:
-- The iPhone is detached from Xcode
-- The app is installed via TestFlight or App Store
-- No environment variables are available
+// Railway PR environment (URL is in the Railway bot comment on the PR)
+MEDIACLOSET_API_ENDPOINT = https:/$()/helpful-emotion-mediacloset-pr-21.up.railway.app/query
 
-## Security Features
-
-- **No secrets in source code**: All secrets are externalized
-- **Gitignore protection**: Local secrets files are never committed
-- **iOS Keychain encryption**: Secrets are encrypted by iOS when stored
-- **Automatic cleanup**: Debug methods available to clear keychain storage
-
-## Development Workflow
-
-### First Time Setup
-1. Run the setup script or follow manual setup
-2. Build and run the app
-3. Secrets are automatically stored in iOS Keychain
-
-### Updating Secrets
-1. Edit `Configs/Local.secrets.xcconfig`
-2. Clean build folder (⌘+Shift+K)
-3. Build and run again
-4. New secrets are automatically stored in Keychain
-
-### Debugging
-The `SecretsManager` includes debug logging and status methods:
-
-```swift
-// Check which sources have secrets
-let status = SecretsManager.shared.secretsStatus
-print("Secrets status: \(status)")
-
-// Clear keychain secrets (debug only)
-SecretsManager.shared.clearKeychainSecrets()
+// Production
+// MEDIACLOSET_API_ENDPOINT = https:/$()/helpful-emotion-production.up.railway.app/query
 ```
 
-## Troubleshooting
+No Keychain reset is needed; the app always uses the values from the latest build.
 
-### Secrets Not Loading
-1. Check that `Local.secrets.xcconfig` exists and has correct values
-2. Verify xcconfig files are properly configured in Xcode build settings
-3. Clean build folder and rebuild
-4. Check debug logs for specific error messages
+## Security notes
 
-### Keychain Issues
-1. Delete and reinstall the app to reset Keychain
-2. Use the `clearKeychainSecrets()` method in debug builds
-3. Check iOS Keychain access permissions
-
-### Build Errors
-1. Ensure xcconfig files are added to the Xcode project
-2. Check that build configurations are set to use `Secrets.xcconfig`
-3. Verify file paths are correct
-
-## Security Notes
-
-- **CRITICAL**: Never commit `Local.secrets.xcconfig` to version control
-- **CRITICAL**: No secrets should ever be hardcoded in Swift source files
-- Use strong, unique secrets for production
-- Rotate secrets regularly
-- The example file shows the structure but contains no real secrets
-- iOS Keychain provides hardware-backed encryption when available
-- If secrets are missing, the app will fail fast in debug mode to catch configuration issues
-- Production builds should never have missing secrets if properly configured
-
-## Team Setup
-
-For team members:
-1. Each developer should copy `Local.secrets.xcconfig.example` to `Local.secrets.xcconfig`
-2. Fill in their own development secrets
-3. Never commit the actual secrets file
-4. Use different secrets for development vs production environments
+- Never put secrets in the Xcode scheme. The shared scheme is committed so CI can use it.
+- `*.secrets.xcconfig` files are gitignored. Only the `.example` files are committed.
+- The API key is embedded in the app binary, so treat it as a client identifier, not a strong secret. Real protection comes from per-user JWT auth and rate limiting in the API.
+- Rotating the key: change `API_KEY` on Railway, update both secrets files, rebuild.
