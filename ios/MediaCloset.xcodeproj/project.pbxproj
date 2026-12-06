@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4214A0022F1E000000C0FFEE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4214A0012F1E000000C0FFEE /* PrivacyInfo.xcprivacy */; };
 		42D72CB42E9AF79E00EA0F43 /* MediaClosetApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D72CB32E9AF79E00EA0F43 /* MediaClosetApp.swift */; };
 		42D72CB62E9AF79E00EA0F43 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 42D72CB52E9AF79E00EA0F43 /* LaunchScreen.storyboard */; };
 		42D72CB82E9AF79F00EA0F43 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 42D72CB72E9AF79F00EA0F43 /* Assets.xcassets */; };
@@ -33,6 +34,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		4214A0012F1E000000C0FFEE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		42D72CB02E9AF79E00EA0F43 /* MediaCloset.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MediaCloset.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42D72CB32E9AF79E00EA0F43 /* MediaClosetApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaClosetApp.swift; sourceTree = "<group>"; };
 		42D72CB52E9AF79E00EA0F43 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -118,6 +120,7 @@
 				42D72CB72E9AF79F00EA0F43 /* Assets.xcassets */,
 				42D72CB92E9AF79F00EA0F43 /* MediaCloset.entitlements */,
 				42F66FF52EA5F070006F32FF /* Info.plist */,
+				4214A0012F1E000000C0FFEE /* PrivacyInfo.xcprivacy */,
 				42D72CBA2E9AF79F00EA0F43 /* Preview Content */,
 			);
 			path = MediaCloset;
@@ -276,6 +279,7 @@
 				42D72CBC2E9AF79F00EA0F43 /* Preview Assets.xcassets in Resources */,
 				42D72CB82E9AF79F00EA0F43 /* Assets.xcassets in Resources */,
 				42D72CB62E9AF79E00EA0F43 /* LaunchScreen.storyboard in Resources */,
+				4214A0022F1E000000C0FFEE /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
