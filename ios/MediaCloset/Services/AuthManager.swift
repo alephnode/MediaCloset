@@ -138,17 +138,28 @@ final class AuthManager: ObservableObject {
         case noToken
         case networkError(Error)
         
+        /// The API's `error` messages for login are client-safe (for example
+        /// "invalid or expired login code" or the lockout messages), so they
+        /// are shown as-is, only capitalized.
         var errorDescription: String? {
             switch self {
             case .requestFailed(let message):
-                return message
+                return Self.displayText(message, fallback: "Couldn't send a login code. Please try again.")
             case .verificationFailed(let message):
-                return message
+                return Self.displayText(message, fallback: "That code didn't work. Please try again.")
             case .noToken:
-                return "Authentication failed. Please try again."
+                return "Sign-in failed. Please try again."
             case .networkError(let error):
-                return "Network error: \(error.localizedDescription)"
+                if error is MediaClosetAPIError {
+                    return error.localizedDescription
+                }
+                return MediaClosetAPIError.networkError(error).localizedDescription
             }
+        }
+
+        private static func displayText(_ message: String, fallback: String) -> String {
+            let text = MediaClosetAPIError.userFacingMessage(message)
+            return text.isEmpty ? fallback : text
         }
     }
 }

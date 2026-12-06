@@ -8,13 +8,97 @@
 import Foundation
 import os
 
-/// Errors that can occur when using the MediaCloset API
-enum MediaClosetAPIError: Error {
+/// Errors that can occur when using the MediaCloset API.
+/// `errorDescription` is shown to users, so it never contains technical detail;
+/// the underlying cause is logged where the error is thrown.
+enum MediaClosetAPIError: LocalizedError {
+    /// The app has no usable API endpoint (a build configuration problem).
     case configurationError(String)
+    /// The request did not complete (offline, timeout, unreachable host, ...).
     case networkError(Error)
+    /// The server answered with something the app could not decode.
     case parsingError(String)
+    /// The server answered without data or errors.
     case noData
+    /// There is no signed-in user, or the server no longer accepts the session.
     case notAuthenticated
+    /// The server rejected the request with HTTP 429.
+    case rateLimited
+    /// The server answered with an unexpected HTTP status.
+    case httpError(statusCode: Int)
+    /// The API returned GraphQL errors. The API only sends client-safe messages
+    /// (upstream failures are replaced by a generic message server-side).
+    case graphQLErrors([String])
+
+    var errorDescription: String? {
+        switch self {
+        case .configurationError:
+            return "MediaCloset can't reach its server because the app isn't set up correctly. Please update the app."
+        case .networkError(let error):
+            return Self.networkMessage(for: error)
+        case .parsingError, .noData:
+            return "MediaCloset received an unexpected response from the server. Please try again, or update the app if this keeps happening."
+        case .notAuthenticated:
+            return Self.sessionExpiredMessage
+        case .rateLimited:
+            return Self.rateLimitedMessage
+        case .httpError(let statusCode):
+            switch statusCode {
+            case 401, 403:
+                return "The MediaCloset server didn't accept this version of the app. Please update to the latest version."
+            case 429:
+                return Self.rateLimitedMessage
+            case 500...599:
+                return "MediaCloset is having trouble right now. Please try again in a few minutes."
+            default:
+                return Self.unknownMessage
+            }
+        case .graphQLErrors(let messages):
+            guard let message = messages.lazy.map(Self.userFacingMessage).first(where: { !$0.isEmpty }) else {
+                return Self.unknownMessage
+            }
+            if Self.isSessionError(message) {
+                return Self.sessionExpiredMessage
+            }
+            return message
+        }
+    }
+
+    static let sessionExpiredMessage = "Your session has expired. Please sign in again."
+    static let rateLimitedMessage = "Too many requests. Please wait a minute and try again."
+    static let unknownMessage = "Something went wrong. Please try again."
+
+    /// Turns a client-safe API message such as "invalid or expired login code"
+    /// into display text: trimmed, with the first letter capitalized.
+    static func userFacingMessage(_ serverMessage: String) -> String {
+        let trimmed = serverMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = trimmed.first else { return "" }
+        return first.uppercased() + trimmed.dropFirst()
+    }
+
+    /// Whether a GraphQL error message means the request had no valid session.
+    static func isSessionError(_ message: String) -> Bool {
+        let lowered = message.lowercased()
+        return lowered.contains("not authenticated")
+            || lowered.contains("authentication required")
+            || lowered.contains("unauthorized")
+    }
+
+    private static func networkMessage(for error: Error) -> String {
+        guard let urlError = error as? URLError else {
+            return "Couldn't reach MediaCloset. Check your internet connection and try again."
+        }
+        switch urlError.code {
+        case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
+            return "You appear to be offline. Check your internet connection and try again."
+        case .timedOut:
+            return "The MediaCloset server took too long to respond. Please try again."
+        case .cancelled:
+            return "The request was cancelled."
+        default:
+            return "Couldn't reach MediaCloset. Check your internet connection and try again."
+        }
+    }
 }
 
 /// Client for the MediaCloset Go GraphQL API
@@ -128,33 +212,59 @@ final class MediaClosetAPIClient {
             Logger.networking.debug("Variables: \(vars, privacy: .private)")
         }
 
+        let data: Data
+        let response: URLResponse
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-
-            if let httpResponse = response as? HTTPURLResponse {
-                Logger.networking.debug("HTTP Status: \(httpResponse.statusCode, privacy: .public)")
-            }
-            Logger.networking.debug("Response: \(String(decoding: data, as: UTF8.self), privacy: .private)")
-
-            let graphQLResponse = try JSONDecoder().decode(GraphQLResponse<T>.self, from: data)
-
-            if let errors = graphQLResponse.errors, !errors.isEmpty {
-                let errorMessages = errors.map { $0.message }.joined(separator: ", ")
-                Logger.networking.error("GraphQL errors: \(errorMessages, privacy: .private)")
-                throw MediaClosetAPIError.parsingError("GraphQL errors: \(errorMessages)")
-            }
-
-            guard let result = graphQLResponse.data else {
-                throw MediaClosetAPIError.noData
-            }
-
-            return result
-        } catch let error as MediaClosetAPIError {
-            throw error
+            (data, response) = try await URLSession.shared.data(for: request)
         } catch {
             Logger.networking.error("Network error: \(String(describing: error), privacy: .private)")
             throw MediaClosetAPIError.networkError(error)
         }
+
+        let statusCode = (response as? HTTPURLResponse)?.statusCode
+        if let statusCode {
+            Logger.networking.debug("HTTP Status: \(statusCode, privacy: .public)")
+        }
+        Logger.networking.debug("Response: \(String(decoding: data, as: UTF8.self), privacy: .private)")
+
+        return try Self.decodeResult(data: data, statusCode: statusCode)
+    }
+
+    /// Maps an API response to its data or a `MediaClosetAPIError`.
+    /// GraphQL errors win over the HTTP status, because the API reports
+    /// validation errors with a non-2xx status and a GraphQL error body.
+    static func decodeResult<T: Decodable>(data: Data, statusCode: Int?) throws -> T {
+        if statusCode == 429 {
+            Logger.networking.error("Rate limited by the API")
+            throw MediaClosetAPIError.rateLimited
+        }
+
+        let graphQLResponse: GraphQLResponse<T>
+        do {
+            graphQLResponse = try JSONDecoder().decode(GraphQLResponse<T>.self, from: data)
+        } catch {
+            if let statusCode, !(200...299).contains(statusCode) {
+                Logger.networking.error("HTTP error \(statusCode, privacy: .public)")
+                throw MediaClosetAPIError.httpError(statusCode: statusCode)
+            }
+            Logger.networking.error("Decoding error: \(String(describing: error), privacy: .private)")
+            throw MediaClosetAPIError.parsingError(String(describing: error))
+        }
+
+        if let errors = graphQLResponse.errors, !errors.isEmpty {
+            let messages = errors.map(\.message)
+            Logger.networking.error("GraphQL errors: \(messages.joined(separator: ", "), privacy: .private)")
+            throw MediaClosetAPIError.graphQLErrors(messages)
+        }
+
+        guard let result = graphQLResponse.data else {
+            if let statusCode, !(200...299).contains(statusCode) {
+                throw MediaClosetAPIError.httpError(statusCode: statusCode)
+            }
+            throw MediaClosetAPIError.noData
+        }
+
+        return result
     }
 
     // MARK: - Mutation Response Types
