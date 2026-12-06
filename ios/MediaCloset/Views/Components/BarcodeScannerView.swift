@@ -162,11 +162,9 @@ struct BarcodeScannerRepresentable: UIViewRepresentable {
             case .authorized:
                 configureCameraSession()
             case .notDetermined:
-                AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                    guard granted, let self else { return }
-                    DispatchQueue.main.async {
-                        self.configureCameraSession()
-                    }
+                Task { [weak self] in
+                    guard await AVCaptureDevice.requestAccess(for: .video) else { return }
+                    self?.configureCameraSession()
                 }
             case .denied, .restricted:
                 Logger.ui.error("Camera access denied")
@@ -289,7 +287,7 @@ final class BarcodeCaptureSession: @unchecked Sendable {
 
             self.session.commitConfiguration()
 
-            DispatchQueue.main.async {
+            Task { @MainActor in
                 onConfigured()
             }
         }

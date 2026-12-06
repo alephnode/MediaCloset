@@ -64,29 +64,26 @@ struct MediaClosetApp: App {
     }
 
     private func startLaunchSequence() {
-        // Phase 1: Show splash for 1.5 seconds
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+        // The app is @MainActor, so this task runs on the main actor
+        Task {
+            // Phase 1: Show splash for 1.5 seconds
+            try? await Task.sleep(for: .seconds(1.5))
             withAnimation(.easeOut(duration: 0.4)) {
                 appPhase = .loading
             }
 
             // Phase 2: Check version and auth in parallel
-            Task {
-                // Start both checks in parallel
-                async let versionCheck: () = versionManager.checkVersion()
-                async let authCheck: () = authManager.checkAuthStatus()
-                // Minimum loading time for visual polish
-                async let minDelay: () = Task.sleep(nanoseconds: 1_000_000_000) // 1 second
+            async let versionCheck: () = versionManager.checkVersion()
+            async let authCheck: () = authManager.checkAuthStatus()
+            // Minimum loading time for visual polish
+            async let minDelay: () = Task.sleep(nanoseconds: 1_000_000_000) // 1 second
 
-                // Wait for all to complete
-                _ = await (versionCheck, authCheck, try? minDelay)
+            // Wait for all to complete
+            _ = await (versionCheck, authCheck, try? minDelay)
 
-                // Phase 3: Transition to ready state
-                await MainActor.run {
-                    withAnimation(.easeOut(duration: 0.4)) {
-                        appPhase = .ready
-                    }
-                }
+            // Phase 3: Transition to ready state
+            withAnimation(.easeOut(duration: 0.4)) {
+                appPhase = .ready
             }
         }
     }
