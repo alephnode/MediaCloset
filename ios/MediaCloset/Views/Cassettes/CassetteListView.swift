@@ -5,7 +5,7 @@
 import SwiftUI
 
 struct CassetteListView: View {
-    @StateObject var vm = CassettesVM()
+    @State var vm = CassettesVM()
     @State private var showNew = false
     @State private var searchText = ""
 

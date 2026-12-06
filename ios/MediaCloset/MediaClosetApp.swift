@@ -8,8 +8,8 @@ import SwiftUI
 
 @main
 struct MediaClosetApp: App {
-    @StateObject private var authManager = AuthManager.shared
-    @StateObject private var versionManager = VersionGateManager.shared
+    @State private var authManager = AuthManager.shared
+    @State private var versionManager = VersionGateManager.shared
     @State private var appPhase: AppPhase = .splash
 
     enum AppPhase {
@@ -49,10 +49,10 @@ struct MediaClosetApp: App {
                             ProgressView()
                         case .unauthenticated:
                             WelcomeView()
-                                .environmentObject(authManager)
+                                .environment(authManager)
                         case .authenticated:
                             RootTabView()
-                                .environmentObject(authManager)
+                                .environment(authManager)
                         }
                     }
                 }

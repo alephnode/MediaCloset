@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct LoginSuccessView: View {
-    @EnvironmentObject private var authManager: AuthManager
+    @Environment(AuthManager.self) private var authManager
     
     @State private var showCheckmark = false
     @State private var showText = false
@@ -93,5 +93,5 @@ struct LoginSuccessView: View {
 
 #Preview {
     LoginSuccessView()
-        .environmentObject(AuthManager.shared)
+        .environment(AuthManager.shared)
 }

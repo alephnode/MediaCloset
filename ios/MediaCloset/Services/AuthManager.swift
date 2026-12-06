@@ -19,13 +19,14 @@ enum AuthState: Equatable {
 /// Central manager for authentication state
 /// Observed by the app to determine which view to show
 @MainActor
-final class AuthManager: ObservableObject {
+@Observable
+final class AuthManager {
     static let shared = AuthManager()
     
-    @Published private(set) var authState: AuthState = .unknown
-    @Published private(set) var currentUser: AuthUser?
-    @Published private(set) var isLoading = false
-    @Published var errorMessage: String?
+    private(set) var authState: AuthState = .unknown
+    private(set) var currentUser: AuthUser?
+    private(set) var isLoading = false
+    var errorMessage: String?
     
     private let tokenManager = TokenManager.shared
     

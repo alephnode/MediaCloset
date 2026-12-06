@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ForceUpdateView: View {
-    @ObservedObject var versionManager: VersionGateManager
+    let versionManager: VersionGateManager
 
     var body: some View {
         ZStack {
