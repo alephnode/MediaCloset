@@ -1,3 +1,4 @@
+// Package graph implements the GraphQL schema resolvers and server setup.
 package graph
 
 import (
@@ -12,6 +13,7 @@ import (
 // It serves as dependency injection for your app, add any dependencies you require
 // here.
 
+// Resolver holds the dependencies shared by all GraphQL resolvers.
 type Resolver struct {
 	Config          *config.Config
 	OMDBService     *services.OMDBService
@@ -24,4 +26,5 @@ type Resolver struct {
 	S3Service       *services.S3Service
 	RateLimiter     *ratelimit.ServiceLimiter
 	ServerStartTime time.Time
+	Version         string // build version, set via -ldflags in cmd/server
 }

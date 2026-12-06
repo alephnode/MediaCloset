@@ -13,6 +13,9 @@ GOFMT=$(GOCMD) fmt
 BINARY_NAME=server
 BINARY_PATH=./bin/$(BINARY_NAME)
 
+# Version reported by /health
+VERSION ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
+
 # Main package
 MAIN_PACKAGE=./cmd/server
 
@@ -20,7 +23,7 @@ MAIN_PACKAGE=./cmd/server
 DOCKER_IMAGE=mediacloset-api
 DOCKER_TAG=latest
 
-.PHONY: all build run test clean generate fmt lint docker-build docker-run deps tidy help
+.PHONY: all build run test test-coverage clean generate fmt lint vuln docker-build docker-run deps tidy dev help
 
 # Default target
 all: build
@@ -29,7 +32,7 @@ all: build
 build:
 	@echo "Building..."
 	@mkdir -p bin
-	$(GOBUILD) -o $(BINARY_PATH) $(MAIN_PACKAGE)
+	$(GOBUILD) -ldflags "-X main.version=$(VERSION)" -o $(BINARY_PATH) $(MAIN_PACKAGE)
 	@echo "Built $(BINARY_PATH)"
 
 ## run: Run the server
@@ -37,10 +40,10 @@ run:
 	@echo "Running server..."
 	$(GORUN) $(MAIN_PACKAGE)
 
-## test: Run all tests
+## test: Run all tests with the race detector
 test:
 	@echo "Running tests..."
-	$(GOTEST) -v ./...
+	$(GOTEST) -race -v ./...
 
 ## test-coverage: Run tests with coverage report
 test-coverage:
@@ -59,7 +62,7 @@ clean:
 ## generate: Run gqlgen to generate GraphQL code
 generate:
 	@echo "Generating GraphQL code..."
-	$(GORUN) github.com/99designs/gqlgen generate
+	$(GOCMD) tool gqlgen generate
 	@echo "Generated GraphQL code"
 
 ## fmt: Format Go code
@@ -67,14 +70,15 @@ fmt:
 	@echo "Formatting code..."
 	$(GOFMT) ./...
 
-## lint: Run linter (requires golangci-lint)
+## lint: Run golangci-lint (version pinned in go.mod)
 lint:
 	@echo "Running linter..."
-	@if command -v golangci-lint >/dev/null 2>&1; then \
-		golangci-lint run ./...; \
-	else \
-		echo "golangci-lint not installed. Install with: brew install golangci-lint"; \
-	fi
+	$(GOCMD) tool golangci-lint run ./...
+
+## vuln: Check dependencies and stdlib for known vulnerabilities
+vuln:
+	@echo "Running govulncheck..."
+	$(GOCMD) tool govulncheck ./...
 
 ## deps: Download dependencies
 deps:
@@ -89,7 +93,7 @@ tidy:
 ## docker-build: Build Docker image
 docker-build:
 	@echo "Building Docker image..."
-	docker build -t $(DOCKER_IMAGE):$(DOCKER_TAG) .
+	docker build --build-arg VERSION=$(VERSION) -t $(DOCKER_IMAGE):$(DOCKER_TAG) .
 
 ## docker-run: Run Docker container
 docker-run:

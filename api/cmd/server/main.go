@@ -1,7 +1,9 @@
+// Command server runs the MediaCloset GraphQL API.
 package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -24,6 +26,10 @@ import (
 )
 
 var startTime = time.Now()
+
+// version is reported by /health and the GraphQL health query. Release builds
+// set it with -ldflags "-X main.version=..." (see Dockerfile).
+var version = "dev"
 
 func main() {
 	log.Println("Starting MediaCloset GraphQL API...")
@@ -116,6 +122,7 @@ func main() {
 		S3Service:       s3Service,
 		RateLimiter:     rateLimiter,
 		ServerStartTime: startTime,
+		Version:         version,
 	}
 	srv := graph.NewServer(graph.NewExecutableSchema(graph.Config{Resolvers: resolver}), cfg.IsDevelopment())
 	srv.Use(graph.AuthOperationLimit{})
@@ -127,15 +134,10 @@ func main() {
 
 	r.Handle("/query", srv)
 
-	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		uptime := int(time.Since(startTime).Seconds())
-		response := fmt.Sprintf(`{"status":"ok","version":"1.0.0","uptime":%d}`, uptime)
-		w.Write([]byte(response))
-	})
+	r.Get("/health", healthHandler(version, startTime))
 
 	addr := cfg.GetServerAddress()
-	ln, err := net.Listen("tcp", addr)
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", addr)
 	if err != nil {
 		log.Fatal("Server failed to start:", err)
 	}
@@ -170,6 +172,24 @@ func newHTTPServer(h http.Handler) *http.Server {
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      requestTimeout + 15*time.Second,
 		IdleTimeout:       120 * time.Second,
+	}
+}
+
+type healthResponse struct {
+	Status  string `json:"status"`
+	Version string `json:"version"`
+	Uptime  int    `json:"uptime"`
+}
+
+// healthHandler serves GET /health (used by Railway's healthcheck).
+func healthHandler(version string, start time.Time) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(healthResponse{
+			Status:  "ok",
+			Version: version,
+			Uptime:  int(time.Since(start).Seconds()),
+		})
 	}
 }
 
