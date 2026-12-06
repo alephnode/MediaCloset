@@ -54,7 +54,7 @@ final class VersionGateManager: ObservableObject {
         do {
             let config = try await MediaClosetAPIClient.shared.fetchAppVersionConfig()
 
-            let isSupported = isVersionSupported(currentVersion, minimum: config.minimumIOSVersion)
+            let isSupported = Self.isVersionSupported(currentVersion, minimum: config.minimumIOSVersion)
 
             // Cache the result
             cacheResult(
@@ -104,11 +104,12 @@ final class VersionGateManager: ObservableObject {
         UIApplication.shared.open(url)
     }
 
-    // MARK: - Private Methods
+    // MARK: - Version Comparison
 
-    /// Compares semantic versions
+    /// Compares semantic versions. Missing components count as 0 and
+    /// non-numeric components are dropped.
     /// - Returns: true if current >= minimum
-    private func isVersionSupported(_ current: String, minimum: String) -> Bool {
+    nonisolated static func isVersionSupported(_ current: String, minimum: String) -> Bool {
         let currentParts = current.split(separator: ".").compactMap { Int($0) }
         let minimumParts = minimum.split(separator: ".").compactMap { Int($0) }
 
@@ -122,6 +123,8 @@ final class VersionGateManager: ObservableObject {
 
         return true // Equal versions
     }
+
+    // MARK: - Private Methods
 
     /// Handles offline scenarios using cached data
     private func handleOfflineScenario() {

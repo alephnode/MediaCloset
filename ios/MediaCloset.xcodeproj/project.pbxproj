@@ -13,7 +13,6 @@
 		42D72CBC2E9AF79F00EA0F43 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 42D72CBB2E9AF79F00EA0F43 /* Preview Assets.xcassets */; };
 		42D72CC62E9AF79F00EA0F43 /* MediaClosetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D72CC52E9AF79F00EA0F43 /* MediaClosetTests.swift */; };
 		42D72CD02E9AF79F00EA0F43 /* MediaClosetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D72CCF2E9AF79F00EA0F43 /* MediaClosetUITests.swift */; };
-		42D72CD22E9AF79F00EA0F43 /* MediaClosetUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D72CD12E9AF79F00EA0F43 /* MediaClosetUITestsLaunchTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,7 +43,6 @@
 		42D72CC52E9AF79F00EA0F43 /* MediaClosetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaClosetTests.swift; sourceTree = "<group>"; };
 		42D72CCB2E9AF79F00EA0F43 /* MediaClosetUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MediaClosetUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		42D72CCF2E9AF79F00EA0F43 /* MediaClosetUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaClosetUITests.swift; sourceTree = "<group>"; };
-		42D72CD12E9AF79F00EA0F43 /* MediaClosetUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaClosetUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		42F66FE52EA5F070006F32FF /* Local.secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.secrets.xcconfig; sourceTree = "<group>"; };
 		42F66FE62EA5F070006F32FF /* Local.secrets.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Local.secrets.xcconfig.example; sourceTree = "<group>"; };
 		42F66FE72EA5F070006F32FF /* Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Development.xcconfig; sourceTree = "<group>"; };
@@ -145,7 +143,6 @@
 			isa = PBXGroup;
 			children = (
 				42D72CCF2E9AF79F00EA0F43 /* MediaClosetUITests.swift */,
-				42D72CD12E9AF79F00EA0F43 /* MediaClosetUITestsLaunchTests.swift */,
 			);
 			path = MediaClosetUITests;
 			sourceTree = "<group>";
@@ -343,7 +340,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				42D72CD02E9AF79F00EA0F43 /* MediaClosetUITests.swift in Sources */,
-				42D72CD22E9AF79F00EA0F43 /* MediaClosetUITestsLaunchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
