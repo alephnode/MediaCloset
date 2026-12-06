@@ -1,0 +1,27 @@
+version: "2"
+
+linters:
+  # The "standard" defaults (errcheck, govet, ineffassign, staticcheck, unused) plus:
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - noctx
+    - revive
+  exclusions:
+    # gqlgen output is regenerated, never hand-edited, so don't lint it.
+    generated: strict
+    paths:
+      - internal/graph/generated\.go
+      - internal/graph/model/models_gen\.go
+    rules:
+      # gqlgen rewrites resolver signatures (ctx context.Context, ...) on every
+      # generate, so renaming unused params to _ would be undone.
+      - path: internal/graph/schema\.resolvers\.go
+        linters: [revive]
+        text: "unused-parameter"
+
+formatters:
+  enable:
+    - gofmt

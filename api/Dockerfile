@@ -1,5 +1,5 @@
 # Build stage
-FROM golang:1.26.11-alpine AS builder
+FROM golang:1.27.4-alpine AS builder
 
 WORKDIR /app
 
@@ -10,21 +10,24 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Build the application
-RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o server ./cmd/server
+# Version reported by /health. Pass --build-arg VERSION=...; otherwise Railway's
+# commit SHA is used (Railway only exposes it to builds that declare the ARG).
+ARG VERSION=dev
+ARG RAILWAY_GIT_COMMIT_SHA
 
-# Runtime stage
-FROM alpine:latest
+# Static binary: distroless/static has no libc.
+RUN if [ "$VERSION" = "dev" ] && [ -n "$RAILWAY_GIT_COMMIT_SHA" ]; then VERSION="$RAILWAY_GIT_COMMIT_SHA"; fi && \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/server ./cmd/server
 
-RUN apk --no-cache add ca-certificates
+# Runtime stage: no shell or package manager; includes CA certs and runs as
+# the nonroot user (uid 65532).
+FROM gcr.io/distroless/static-debian12:nonroot
 
-WORKDIR /root/
-
-# Copy the binary from builder
-COPY --from=builder /app/server .
+COPY --from=builder /out/server /server
 
 # Expose port (Railway will set PORT env var)
 EXPOSE 8080
 
-# Run the server
-CMD ["./server"]
+USER nonroot:nonroot
+
+ENTRYPOINT ["/server"]

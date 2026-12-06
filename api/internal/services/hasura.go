@@ -67,7 +67,7 @@ func (h *HasuraClient) Execute(ctx context.Context, req GraphQLRequest) (*GraphQ
 	if err != nil {
 		return nil, upstreamError("hasura", fmt.Errorf("failed to execute request: %w", err))
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	// Read response body
 	respBody, err := io.ReadAll(resp.Body)
@@ -884,10 +884,10 @@ func (h *HasuraClient) GetMoviesByUserIDPaginated(ctx context.Context, userID st
 	orderByClause := h.buildMovieOrderBy(sortField, sortOrder)
 
 	// Build where clause with optional search
-	whereClause := fmt.Sprintf(`user_id: {_eq: $user_id}`)
+	whereClause := `user_id: {_eq: $user_id}`
 	if search != nil && *search != "" {
 		// Search in movie title (case-insensitive)
-		whereClause = fmt.Sprintf(`user_id: {_eq: $user_id}, vhs: {title: {_ilike: $search}}`)
+		whereClause = `user_id: {_eq: $user_id}, vhs: {title: {_ilike: $search}}`
 	}
 
 	query := fmt.Sprintf(`
@@ -977,10 +977,10 @@ func (h *HasuraClient) GetAlbumsByUserIDPaginated(ctx context.Context, userID st
 	orderByClause := h.buildAlbumOrderBy(sortField, sortOrder)
 
 	// Build where clause with optional search
-	whereClause := fmt.Sprintf(`user_id: {_eq: $user_id}`)
+	whereClause := `user_id: {_eq: $user_id}`
 	if search != nil && *search != "" {
 		// Search in artist or album name (case-insensitive)
-		whereClause = fmt.Sprintf(`user_id: {_eq: $user_id}, _or: [{record: {artist: {_ilike: $search}}}, {record: {album: {_ilike: $search}}}]`)
+		whereClause = `user_id: {_eq: $user_id}, _or: [{record: {artist: {_ilike: $search}}}, {record: {album: {_ilike: $search}}}]`
 	}
 
 	query := fmt.Sprintf(`
@@ -1468,9 +1468,9 @@ func (h *HasuraClient) UnlinkCassetteFromUser(ctx context.Context, userID string
 func (h *HasuraClient) GetCassettesByUserIDPaginated(ctx context.Context, userID string, limit, offset int, sortField, sortOrder string, search *string) (*PaginatedResult, error) {
 	orderByClause := h.buildCassetteOrderBy(sortField, sortOrder)
 
-	whereClause := fmt.Sprintf(`user_id: {_eq: $user_id}`)
+	whereClause := `user_id: {_eq: $user_id}`
 	if search != nil && *search != "" {
-		whereClause = fmt.Sprintf(`user_id: {_eq: $user_id}, _or: [{cassette: {artist: {_ilike: $search}}}, {cassette: {album: {_ilike: $search}}}]`)
+		whereClause = `user_id: {_eq: $user_id}, _or: [{cassette: {artist: {_ilike: $search}}}, {cassette: {album: {_ilike: $search}}}]`
 	}
 
 	query := fmt.Sprintf(`

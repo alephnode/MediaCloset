@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read # golangci-lint only-new-issues reads the PR diff
 
 concurrency:
   group: api-${{ github.ref }}
@@ -23,10 +22,6 @@ concurrency:
 defaults:
   run:
     working-directory: api
-
-env:
-  GOLANGCI_LINT_VERSION: v2.15.0
-  GOVULNCHECK_VERSION: v1.10.0
 
 jobs:
   check:
@@ -58,7 +53,7 @@ jobs:
 
       - name: gqlgen generated code is up to date
         run: |
-          go run github.com/99designs/gqlgen generate
+          go tool gqlgen generate
           if ! git diff --exit-code; then
             echo "::error::Generated GraphQL code is stale. Run 'make generate' in api/ and commit the result."
             exit 1
@@ -76,12 +71,8 @@ jobs:
           go-version-file: api/go.mod
           cache-dependency-path: api/go.sum
 
-      - uses: golangci/golangci-lint-action@v9
-        with:
-          version: ${{ env.GOLANGCI_LINT_VERSION }}
-          working-directory: api
-          # Existing findings are tracked in #8; until then, fail only on issues a change introduces.
-          only-new-issues: true
+      - name: golangci-lint
+        run: go tool golangci-lint run ./...
 
   vuln:
     name: govulncheck
@@ -96,4 +87,4 @@ jobs:
           cache-dependency-path: api/go.sum
 
       - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@${{ env.GOVULNCHECK_VERSION }} ./...
+        run: go tool govulncheck ./...

@@ -1,3 +1,4 @@
+// Package services wraps the external APIs (Hasura, OMDB, Discogs, iTunes, MusicBrainz, AWS) used by the resolvers.
 package services
 
 import (

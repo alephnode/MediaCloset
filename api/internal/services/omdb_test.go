@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 )
 
@@ -99,12 +100,14 @@ func TestOMDBService_SearchMovie(t *testing.T) {
 				if r.URL.Query().Get("t") != tt.title {
 					t.Errorf("Expected title %s, got %s", tt.title, r.URL.Query().Get("t"))
 				}
-				if tt.year != nil && r.URL.Query().Get("y") != "" {
-					// Year parameter should be present if provided
+				if tt.year != nil {
+					if got, want := r.URL.Query().Get("y"), strconv.Itoa(*tt.year); got != want {
+						t.Errorf("Expected year %s, got %q", want, got)
+					}
 				}
 
 				w.WriteHeader(tt.statusCode)
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -156,9 +159,9 @@ func TestOMDBService_SearchMovie(t *testing.T) {
 
 func TestOMDBService_SearchMovie_InvalidJSON(t *testing.T) {
 	// Test invalid JSON response
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("invalid json {"))
+		_, _ = w.Write([]byte("invalid json {"))
 	}))
 	defer server.Close()
 
@@ -176,7 +179,7 @@ func TestOMDBService_SearchMovie_InvalidJSON(t *testing.T) {
 
 func TestOMDBService_SearchMovie_ContextCancellation(t *testing.T) {
 	// Test context cancellation
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
 		// Server should not be reached due to cancelled context
 		t.Error("Server should not be called with cancelled context")
 	}))

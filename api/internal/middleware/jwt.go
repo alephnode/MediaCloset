@@ -60,7 +60,7 @@ func JWTAuth(authService *services.AuthService) func(http.Handler) http.Handler 
 			userID, email, err := authService.ValidateToken(tokenString)
 			if err != nil {
 				// Invalid token, but continue anyway - resolver will handle auth errors
-				log.Printf("[JWT Auth] Invalid token for %s %s: %v", r.Method, r.URL.Path, err)
+				log.Printf("[JWT Auth] Invalid token for %s %q: %v", r.Method, r.URL.Path, err) //nolint:gosec // G706: user input is %q-quoted, which escapes CR/LF
 				next.ServeHTTP(w, r)
 				return
 			}

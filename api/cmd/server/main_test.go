@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 )
@@ -12,13 +14,13 @@ import (
 func TestRun_GracefulShutdownCompletesInFlightRequest(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})
-	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	h := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		close(started)
 		<-release
 		_, _ = w.Write([]byte("done"))
 	})
 
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +36,12 @@ func TestRun_GracefulShutdownCompletesInFlightRequest(t *testing.T) {
 	}
 	respCh := make(chan result, 1)
 	go func() {
-		resp, err := http.Get("http://" + ln.Addr().String() + "/")
+		req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://"+ln.Addr().String()+"/", nil)
+		if err != nil {
+			respCh <- result{err: err}
+			return
+		}
+		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
 			respCh <- result{err: err}
 			return
@@ -55,7 +62,7 @@ func TestRun_GracefulShutdownCompletesInFlightRequest(t *testing.T) {
 	}
 
 	// New connections are refused once shutdown has started.
-	if conn, err := net.DialTimeout("tcp", ln.Addr().String(), time.Second); err == nil {
+	if conn, err := (&net.Dialer{Timeout: time.Second}).DialContext(t.Context(), "tcp", ln.Addr().String()); err == nil {
 		_ = conn.Close()
 		t.Error("expected listener to be closed after shutdown started")
 	}
@@ -91,5 +98,24 @@ func TestNewHTTPServer_Timeouts(t *testing.T) {
 	}
 	if srv.WriteTimeout <= requestTimeout {
 		t.Errorf("WriteTimeout %v must exceed requestTimeout %v so the timeout middleware can respond", srv.WriteTimeout, requestTimeout)
+	}
+}
+
+func TestHealthHandler_ReportsVersion(t *testing.T) {
+	rec := httptest.NewRecorder()
+	healthHandler("abc123", time.Now().Add(-5*time.Second))(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/health", nil))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "application/json" {
+		t.Errorf("Content-Type = %q, want application/json", ct)
+	}
+	var got healthResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode body %q: %v", rec.Body.String(), err)
+	}
+	if got.Status != "ok" || got.Version != "abc123" || got.Uptime < 5 {
+		t.Errorf("got %+v, want status ok, version abc123, uptime >= 5", got)
 	}
 }

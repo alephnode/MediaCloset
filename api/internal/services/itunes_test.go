@@ -131,7 +131,7 @@ func TestITunesService_SearchByBarcode(t *testing.T) {
 				}
 
 				w.WriteHeader(tt.statusCode)
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -213,9 +213,9 @@ func TestITunesService_SearchByBarcode(t *testing.T) {
 }
 
 func TestITunesService_SearchByBarcode_InvalidJSON(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("invalid json {"))
+		_, _ = w.Write([]byte("invalid json {"))
 	}))
 	defer server.Close()
 
@@ -231,7 +231,7 @@ func TestITunesService_SearchByBarcode_InvalidJSON(t *testing.T) {
 }
 
 func TestITunesService_SearchByBarcode_ContextCancellation(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
 		t.Error("Server should not be called with cancelled context")
 	}))
 	defer server.Close()

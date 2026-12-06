@@ -91,7 +91,7 @@ func (rl *RateLimiter) Middleware() func(http.Handler) http.Handler {
 
 			key := rateLimitKey(r)
 			if !rl.getLimiter(key, time.Now()).Allow() {
-				log.Printf("[RateLimit] Rate limit exceeded for %s", key)
+				log.Printf("[RateLimit] Rate limit exceeded for %q", key) //nolint:gosec // G706: user input is %q-quoted, which escapes CR/LF
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusTooManyRequests)
 				_, _ = w.Write([]byte(`{"error":"Rate limit exceeded. Maximum 100 requests per minute."}`))

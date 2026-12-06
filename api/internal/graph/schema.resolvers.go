@@ -1788,7 +1788,7 @@ func (r *queryResolver) Health(ctx context.Context) (*model.Health, error) {
 	uptime := int(time.Since(r.ServerStartTime).Seconds())
 	return &model.Health{
 		Status:  "ok",
-		Version: "1.0.0",
+		Version: r.Version,
 		Uptime:  uptime,
 	}, nil
 }

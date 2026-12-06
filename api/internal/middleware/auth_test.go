@@ -14,7 +14,7 @@ const (
 )
 
 func okHandler() http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("OK"))
 	})
@@ -37,7 +37,7 @@ func runAuthCases(t *testing.T, handler http.Handler, tests []authCase) {
 			if method == "" {
 				method = http.MethodGet
 			}
-			req := httptest.NewRequest(method, tt.path, nil)
+			req := httptest.NewRequestWithContext(t.Context(), method, tt.path, nil)
 			if tt.apiKeyHeader != "" {
 				req.Header.Set("X-API-Key", tt.apiKeyHeader)
 			}
