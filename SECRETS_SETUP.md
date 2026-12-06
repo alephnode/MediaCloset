@@ -60,3 +60,8 @@ No Keychain reset is needed; the app always uses the values from the latest buil
 - `*.secrets.xcconfig` files are gitignored. Only the `.example` files are committed.
 - The API key is embedded in the app binary, so treat it as a client identifier, not a strong secret. Real protection comes from per-user JWT auth and rate limiting in the API.
 - Rotating the key: change `API_KEY` on Railway, update both secrets files, rebuild.
+
+## Related
+
+- [README](README.md): full setup for the API and app.
+- [api/DEPLOYMENT.md](api/DEPLOYMENT.md): Railway variables and PR environments (handy endpoints for `Local.secrets.xcconfig`).

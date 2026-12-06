@@ -12,6 +12,8 @@ The MediaCloset stack consists of:
 
 When making schema changes, updates need to flow through each layer in the correct order.
 
+Related: [README](../README.md) (setup and commands) · [api/DEPLOYMENT.md](../api/DEPLOYMENT.md) (Railway, PR environments) · [SECRETS_SETUP.md](../SECRETS_SETUP.md) (iOS endpoint config). CI fails a PR if the committed generated code doesn't match `make generate`.
+
 ---
 
 ## Scenarios
@@ -233,14 +235,11 @@ Update queries in:
 ```bash
 cd api
 
-# Delete generated files to force full regeneration
-rm -f internal/graph/generated.go internal/graph/model/models_gen.go
+# Regenerate (gqlgen is pinned in go.mod as a tool)
+make generate        # same as: go tool gqlgen generate
 
-# Regenerate
-go run github.com/99designs/gqlgen generate
-
-# Verify build succeeds
-go build ./...
+# Verify build, tests and lint
+go build ./... && make test && make lint
 ```
 
 ---
