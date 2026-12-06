@@ -5,6 +5,7 @@
 //  Created by Stephen Ward on 10/11/25.
 //
 import SwiftUI
+import os
 
 struct RecordFormView: View {
     @Environment(\.dismiss) private var dismiss
@@ -215,17 +216,15 @@ struct RecordFormView: View {
             )
 
             if response.success {
-                #if DEBUG
-                print("[RecordFormView] Album saved successfully")
+                Logger.ui.info("Album saved successfully")
                 if let album = response.album {
-                    print("[RecordFormView] Saved album: \(album.artist) - \(album.album), coverUrl: \(album.coverUrl ?? "none")")
+                    Logger.ui.debug("Saved album: \(album.artist, privacy: .private) - \(album.album, privacy: .private), coverUrl: \(album.coverUrl ?? "none", privacy: .private)")
                 }
-                #endif
 
                 // TODO: Handle tracks separately - they're not part of the saveAlbum mutation yet
                 // For now, we're just saving the album without tracks
                 if !tracks.isEmpty {
-                    print("[RecordFormView] Warning: Tracks are not yet supported in saveAlbum mutation")
+                    Logger.ui.info("Tracks are not yet supported in saveAlbum mutation")
                 }
 
                 onSaved()
@@ -233,17 +232,13 @@ struct RecordFormView: View {
             } else {
                 // Show error from API
                 let errorMessage = response.error ?? "Unknown error occurred"
-                #if DEBUG
-                print("[RecordFormView] Save failed: \(errorMessage)")
-                #endif
+                Logger.ui.error("Save failed: \(errorMessage, privacy: .private)")
                 errorAlert = errorMessage
                 showingErrorAlert = true
             }
         } catch {
             // Show network/connection error
-            #if DEBUG
-            print("[RecordFormView] Save error: \(error)")
-            #endif
+            Logger.ui.error("Save error: \(String(describing: error), privacy: .private)")
             errorAlert = "Failed to save album: \(error.localizedDescription)"
             showingErrorAlert = true
         }
@@ -262,9 +257,7 @@ struct RecordFormView: View {
             let albumData = try await MediaClosetAPIClient.shared.fetchAlbumByBarcode(barcode: barcode)
 
             guard let albumData else {
-                #if DEBUG
-                print("[RecordFormView] No album data found for barcode: \(barcode)")
-                #endif
+                Logger.ui.debug("No album data found for barcode: \(barcode, privacy: .private)")
                 await MainActor.run {
                     barcodeErrorMessage = "Album not found in MediaCloset. Try entering details manually."
                 }
@@ -299,18 +292,14 @@ struct RecordFormView: View {
                 }
             }
 
-            #if DEBUG
-            print("[RecordFormView] Populated form from MediaCloset API barcode lookup (source: \(albumData.source ?? "unknown"))")
-            print("  Artist: \(albumData.artist ?? "nil")")
-            print("  Album: \(albumData.album ?? "nil")")
-            print("  Year: \(albumData.year?.description ?? "nil")")
-            print("  Label: \(albumData.label ?? "nil")")
-            print("  Genres: \(albumData.genres?.joined(separator: ", ") ?? "nil")")
-            #endif
+            Logger.ui.debug("Populated form from MediaCloset API barcode lookup (source: \(albumData.source ?? "unknown", privacy: .public))")
+            Logger.ui.debug("  Artist: \(albumData.artist ?? "nil", privacy: .private)")
+            Logger.ui.debug("  Album: \(albumData.album ?? "nil", privacy: .private)")
+            Logger.ui.debug("  Year: \(albumData.year?.description ?? "nil", privacy: .private)")
+            Logger.ui.debug("  Label: \(albumData.label ?? "nil", privacy: .private)")
+            Logger.ui.debug("  Genres: \(albumData.genres?.joined(separator: ", ") ?? "nil", privacy: .private)")
         } catch {
-            #if DEBUG
-            print("[RecordFormView] Barcode lookup failed: \(error)")
-            #endif
+            Logger.ui.error("Barcode lookup failed: \(String(describing: error), privacy: .private)")
             await MainActor.run {
                 barcodeErrorMessage = "Failed to fetch album: \(error.localizedDescription)"
             }

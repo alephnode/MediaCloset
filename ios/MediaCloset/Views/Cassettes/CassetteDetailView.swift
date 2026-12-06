@@ -3,6 +3,7 @@
 //  MediaCloset
 //
 import SwiftUI
+import os
 
 struct CassetteDetailView: View {
     let cassetteId: String
@@ -126,7 +127,7 @@ struct CassetteDetailView: View {
                 cassetteJSON = dict
             }
         } catch {
-            print("[CassetteDetailView] Load error:", error)
+            Logger.ui.error("Load error: \(String(describing: error), privacy: .private)")
         }
     }
 

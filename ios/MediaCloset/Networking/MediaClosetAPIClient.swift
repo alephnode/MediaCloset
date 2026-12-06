@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 
 /// Errors that can occur when using the MediaCloset API
 enum MediaClosetAPIError: Error {
@@ -26,14 +27,7 @@ final class MediaClosetAPIClient {
     /// The MediaCloset API endpoint URL
     var endpointURL: URL? {
         guard let url = secretsManager.mediaClosetAPIEndpoint else {
-            #if DEBUG
-            print("[MediaClosetAPIClient] ERROR: No MediaCloset API endpoint available. Secrets status:")
-            let status = secretsManager.secretsStatus
-            for (key, value) in status {
-                print("  \(key): \(value)")
-            }
-            print("[MediaClosetAPIClient] WARNING: MEDIACLOSET_API_ENDPOINT must be configured. Please set up xcconfig files properly.")
-            #endif
+            Logger.networking.error("No MediaCloset API endpoint available. MEDIACLOSET_API_ENDPOINT must be configured in the xcconfig files.")
             return nil
         }
         return url
@@ -50,9 +44,7 @@ final class MediaClosetAPIClient {
         if let apiKey = secretsManager.mediaClosetAPIKey {
             headers["X-API-Key"] = apiKey
         } else {
-            #if DEBUG
-            print("[MediaClosetAPIClient] WARNING: No MediaCloset API key available, request may fail")
-            #endif
+            Logger.networking.error("No MediaCloset API key available, request may fail")
         }
 
         // Add JWT token if available (for authenticated requests)
@@ -131,32 +123,24 @@ final class MediaClosetAPIClient {
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        #if DEBUG
-        print("[MediaClosetAPIClient] Executing \(operationName)")
+        Logger.networking.debug("Executing \(operationName, privacy: .public)")
         if let vars = variables {
-            print("[MediaClosetAPIClient] Variables: \(vars)")
+            Logger.networking.debug("Variables: \(vars, privacy: .private)")
         }
-        #endif
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
 
-            #if DEBUG
             if let httpResponse = response as? HTTPURLResponse {
-                print("[MediaClosetAPIClient] HTTP Status: \(httpResponse.statusCode)")
+                Logger.networking.debug("HTTP Status: \(httpResponse.statusCode, privacy: .public)")
             }
-            if let responseString = String(data: data, encoding: .utf8) {
-                print("[MediaClosetAPIClient] Response: \(responseString)")
-            }
-            #endif
+            Logger.networking.debug("Response: \(String(decoding: data, as: UTF8.self), privacy: .private)")
 
             let graphQLResponse = try JSONDecoder().decode(GraphQLResponse<T>.self, from: data)
 
             if let errors = graphQLResponse.errors, !errors.isEmpty {
                 let errorMessages = errors.map { $0.message }.joined(separator: ", ")
-                #if DEBUG
-                print("[MediaClosetAPIClient] GraphQL errors: \(errorMessages)")
-                #endif
+                Logger.networking.error("GraphQL errors: \(errorMessages, privacy: .private)")
                 throw MediaClosetAPIError.parsingError("GraphQL errors: \(errorMessages)")
             }
 
@@ -168,9 +152,7 @@ final class MediaClosetAPIClient {
         } catch let error as MediaClosetAPIError {
             throw error
         } catch {
-            #if DEBUG
-            print("[MediaClosetAPIClient] Network error: \(error)")
-            #endif
+            Logger.networking.error("Network error: \(String(describing: error), privacy: .private)")
             throw MediaClosetAPIError.networkError(error)
         }
     }
@@ -923,17 +905,13 @@ final class MediaClosetAPIClient {
                 query: query
             )
 
-            #if DEBUG
-            print("[MediaClosetAPIClient] Health check: \(response.health.status)")
-            print("[MediaClosetAPIClient] Server version: \(response.health.version)")
-            print("[MediaClosetAPIClient] Server uptime: \(response.health.uptime)s")
-            #endif
+            Logger.networking.debug("Health check: \(response.health.status, privacy: .public)")
+            Logger.networking.debug("Server version: \(response.health.version, privacy: .public)")
+            Logger.networking.debug("Server uptime: \(response.health.uptime, privacy: .public)s")
 
             return response.health.status == "ok"
         } catch {
-            #if DEBUG
-            print("[MediaClosetAPIClient] Health check failed: \(error)")
-            #endif
+            Logger.networking.error("Health check failed: \(String(describing: error), privacy: .private)")
             return false
         }
     }

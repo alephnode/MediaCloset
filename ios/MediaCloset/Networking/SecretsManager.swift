@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import Security
 
 /// Provides the MediaCloset API endpoint and key that the build embeds in Info.plist.
@@ -20,11 +21,9 @@ final class SecretsManager {
     static let shared: SecretsManager = {
         let manager = SecretsManager()
         manager.removeLegacyKeychainItems()
-        #if DEBUG
         if !manager.isConfigured {
-            print("[SecretsManager] \(manager.configurationHelp)")
+            Logger.secrets.error("\(manager.configurationHelp, privacy: .private)")
         }
-        #endif
         return manager
     }()
 

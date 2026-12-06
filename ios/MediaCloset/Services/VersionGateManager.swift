@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import SwiftUI
 
 /// Represents the result of a version gate check
@@ -46,9 +47,7 @@ final class VersionGateManager: ObservableObject {
     func checkVersion() async {
         let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
 
-        #if DEBUG
-        print("[VersionGateManager] Current app version: \(currentVersion)")
-        #endif
+        Logger.networking.debug("Current app version: \(currentVersion, privacy: .public)")
 
         // Always try to fetch from network first
         do {
@@ -65,23 +64,17 @@ final class VersionGateManager: ObservableObject {
             )
 
             if isSupported {
-                #if DEBUG
-                print("[VersionGateManager] Version check passed (current: \(currentVersion), minimum: \(config.minimumIOSVersion))")
-                #endif
+                Logger.networking.info("Version check passed (current: \(currentVersion, privacy: .public), minimum: \(config.minimumIOSVersion, privacy: .public))")
                 gateState = .passed
             } else {
-                #if DEBUG
-                print("[VersionGateManager] Version check FAILED (current: \(currentVersion), minimum: \(config.minimumIOSVersion))")
-                #endif
+                Logger.networking.info("Version check failed (current: \(currentVersion, privacy: .public), minimum: \(config.minimumIOSVersion, privacy: .public))")
                 updateMessage = config.updateMessage
                 storeURL = URL(string: config.storeURL)
                 gateState = .blocked(message: config.updateMessage, storeURL: URL(string: config.storeURL))
             }
 
         } catch {
-            #if DEBUG
-            print("[VersionGateManager] Network error: \(error)")
-            #endif
+            Logger.networking.error("Network error: \(String(describing: error), privacy: .private)")
 
             // Handle offline scenario with grace period
             handleOfflineScenario()
@@ -91,15 +84,11 @@ final class VersionGateManager: ObservableObject {
     /// Opens the App Store to update the app
     func openAppStore() {
         guard let url = storeURL else {
-            #if DEBUG
-            print("[VersionGateManager] No App Store URL available")
-            #endif
+            Logger.networking.error("No App Store URL available")
             return
         }
 
-        #if DEBUG
-        print("[VersionGateManager] Opening App Store: \(url)")
-        #endif
+        Logger.networking.info("Opening App Store: \(url, privacy: .public)")
 
         UIApplication.shared.open(url)
     }
@@ -130,9 +119,7 @@ final class VersionGateManager: ObservableObject {
     private func handleOfflineScenario() {
         guard let cachedResult = getCachedResult() else {
             // No cache, must block
-            #if DEBUG
-            print("[VersionGateManager] No cache available, blocking app")
-            #endif
+            Logger.networking.error("No cache available, blocking app")
             gateState = .offlineBlocked
             return
         }
@@ -141,24 +128,18 @@ final class VersionGateManager: ObservableObject {
 
         if cacheAge > maxGracePeriod {
             // Cache too old, must block
-            #if DEBUG
-            print("[VersionGateManager] Cache expired (\(Int(cacheAge/3600))h old), blocking app")
-            #endif
+            Logger.networking.error("Cache expired (\(Int(cacheAge/3600), privacy: .public)h old), blocking app")
             gateState = .offlineBlocked
             return
         }
 
         if cachedResult.passed {
             // Within grace period and last check passed
-            #if DEBUG
-            print("[VersionGateManager] Using cached pass (age: \(Int(cacheAge/3600))h)")
-            #endif
+            Logger.networking.info("Using cached pass (age: \(Int(cacheAge/3600), privacy: .public)h)")
             gateState = .offlineGrace
         } else {
             // Last check failed, block regardless of cache age
-            #if DEBUG
-            print("[VersionGateManager] Cached check failed, blocking app")
-            #endif
+            Logger.networking.error("Cached check failed, blocking app")
             updateMessage = cachedResult.updateMessage ?? "Please update to continue using MediaCloset."
             storeURL = cachedResult.storeURL.flatMap { URL(string: $0) }
             gateState = .blocked(message: updateMessage, storeURL: storeURL)
@@ -200,8 +181,6 @@ final class VersionGateManager: ObservableObject {
         defaults.set(updateMessage, forKey: lastUpdateMessageKey)
         defaults.set(storeURL, forKey: lastStoreURLKey)
 
-        #if DEBUG
-        print("[VersionGateManager] Cached version check result (passed: \(passed))")
-        #endif
+        Logger.networking.debug("Cached version check result (passed: \(passed, privacy: .public))")
     }
 }

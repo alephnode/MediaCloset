@@ -5,6 +5,7 @@
 //  Created by Stephen Ward on 10/11/25.
 //
 import Foundation
+import os
 import UIKit
 import Combine
 
@@ -119,11 +120,9 @@ final class RecordsVM: ObservableObject {
             totalCount = connection.pageInfo.totalCount
             currentOffset = items.count
 
-            #if DEBUG
-            print("[RecordsVM] Loaded \(items.count) of \(totalCount) albums, hasNextPage: \(hasNextPage)")
-            #endif
+            Logger.networking.debug("Loaded \(self.items.count, privacy: .public) of \(self.totalCount, privacy: .public) albums, hasNextPage: \(self.hasNextPage, privacy: .public)")
         } catch {
-            print("[RecordsVM] Records fetch error:", error)
+            Logger.networking.error("Records fetch error: \(String(describing: error), privacy: .private)")
             errorMessage = "Failed to load albums: \(error.localizedDescription)"
         }
     }
@@ -162,11 +161,9 @@ final class RecordsVM: ObservableObject {
             hasNextPage = connection.pageInfo.hasNextPage
             currentOffset = items.count
 
-            #if DEBUG
-            print("[RecordsVM] Loaded more: now \(items.count) of \(totalCount) albums, hasNextPage: \(hasNextPage)")
-            #endif
+            Logger.networking.debug("Loaded more: now \(self.items.count, privacy: .public) of \(self.totalCount, privacy: .public) albums, hasNextPage: \(self.hasNextPage, privacy: .public)")
         } catch {
-            print("[RecordsVM] Load more error:", error)
+            Logger.networking.error("Load more error: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -207,15 +204,13 @@ final class RecordsVM: ObservableObject {
                 items.removeAll { $0.id == id }
                 totalCount -= 1
                 currentOffset = items.count
-                #if DEBUG
-                print("[RecordsVM] Successfully deleted album \(id)")
-                #endif
+                Logger.networking.info("Deleted album \(id, privacy: .private)")
             } else {
                 let errorMsg = response.error ?? "Unknown error"
-                print("[RecordsVM] Failed to delete album: \(errorMsg)")
+                Logger.networking.error("Failed to delete album: \(errorMsg, privacy: .private)")
             }
         } catch {
-            print("[RecordsVM] Delete album error:", error)
+            Logger.networking.error("Delete album error: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -224,13 +219,11 @@ final class RecordsVM: ObservableObject {
     private func retryLoadWithSecretRefresh() async {
         let secretsAvailable = SecretsManager.shared.isConfigured
 
-        #if DEBUG
         if !secretsAvailable {
-            print("[RecordsVM] Secrets still not available after refresh attempt")
+            Logger.secrets.error("Secrets still not available after refresh attempt")
         } else {
-            print("[RecordsVM] Secrets are now available, retrying load...")
+            Logger.secrets.info("Secrets are now available, retrying load")
         }
-        #endif
 
         await load()
     }

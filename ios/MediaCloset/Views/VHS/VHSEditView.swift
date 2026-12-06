@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import os
 
 struct VHSEditView: View {
     let vhs: VHSDetail
@@ -130,16 +131,12 @@ struct VHSEditView: View {
                 dismiss()
             } else {
                 let errorMsg = response.error ?? "Unknown error"
-                #if DEBUG
-                print("[VHSEditView] Failed to update movie: \(errorMsg)")
-                #endif
+                Logger.ui.error("Failed to update movie: \(errorMsg, privacy: .private)")
                 errorAlert = errorMsg
                 showingErrorAlert = true
             }
         } catch {
-            #if DEBUG
-            print("[VHSEditView] Update VHS error:", error)
-            #endif
+            Logger.ui.error("Update VHS error: \(String(describing: error), privacy: .private)")
             errorAlert = "Failed to save: \(error.localizedDescription)"
             showingErrorAlert = true
         }

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import SwiftUI
 
 /// Represents the current authentication state of the app
@@ -50,17 +51,13 @@ final class AuthManager: ObservableObject {
                 currentUser = user
                 authState = .authenticated
                 
-                #if DEBUG
-                print("[AuthManager] Token valid, user: \(user.email)")
-                #endif
+                Logger.auth.debug("Token valid, user: \(user.email, privacy: .private)")
             } else {
                 // Token invalid or expired
                 await logout()
             }
         } catch {
-            #if DEBUG
-            print("[AuthManager] Token validation failed: \(error)")
-            #endif
+            Logger.auth.error("Token validation failed: \(String(describing: error), privacy: .private)")
             // Token invalid, clear it
             await logout()
         }
@@ -116,9 +113,7 @@ final class AuthManager: ObservableObject {
             tokenManager.saveUserEmail(user.email)
         }
         
-        #if DEBUG
-        print("[AuthManager] Login successful for: \(email)")
-        #endif
+        Logger.auth.info("Login successful for: \(email, privacy: .private)")
     }
     
     /// Sets the auth state to authenticated (called after success animation)
@@ -132,9 +127,7 @@ final class AuthManager: ObservableObject {
         currentUser = nil
         authState = .unauthenticated
         
-        #if DEBUG
-        print("[AuthManager] User logged out")
-        #endif
+        Logger.auth.info("User logged out")
     }
     
     // MARK: - Error Types

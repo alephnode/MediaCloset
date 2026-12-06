@@ -5,6 +5,7 @@
 //  Created by Stephen Ward on 10/11/25.
 //
 import SwiftUI
+import os
 
 struct RecordDetailView: View {
     let recordId: String
@@ -173,7 +174,7 @@ struct RecordDetailView: View {
                 recordJSON = dict
             }
         } catch {
-            print("[RecordDetailView] Load error:", error)
+            Logger.ui.error("Load error: \(String(describing: error), privacy: .private)")
         }
     }
 

@@ -3,6 +3,7 @@
 //  MediaCloset
 //
 import SwiftUI
+import os
 
 struct CassetteFormView: View {
     @Environment(\.dismiss) private var dismiss
@@ -171,23 +172,17 @@ struct CassetteFormView: View {
             )
 
             if response.success {
-                #if DEBUG
-                print("[CassetteFormView] Cassette saved successfully")
-                #endif
+                Logger.ui.info("Cassette saved successfully")
                 onSaved()
                 dismiss()
             } else {
                 let errorMessage = response.error ?? "Unknown error occurred"
-                #if DEBUG
-                print("[CassetteFormView] Save failed: \(errorMessage)")
-                #endif
+                Logger.ui.error("Save failed: \(errorMessage, privacy: .private)")
                 errorAlert = errorMessage
                 showingErrorAlert = true
             }
         } catch {
-            #if DEBUG
-            print("[CassetteFormView] Save error: \(error)")
-            #endif
+            Logger.ui.error("Save error: \(String(describing: error), privacy: .private)")
             errorAlert = "Failed to save cassette: \(error.localizedDescription)"
             showingErrorAlert = true
         }
@@ -206,9 +201,7 @@ struct CassetteFormView: View {
             let albumData = try await MediaClosetAPIClient.shared.fetchCassetteByBarcode(barcode: barcode)
 
             guard let albumData else {
-                #if DEBUG
-                print("[CassetteFormView] No data found for barcode: \(barcode)")
-                #endif
+                Logger.ui.debug("No data found for barcode: \(barcode, privacy: .private)")
                 await MainActor.run {
                     barcodeErrorMessage = "Cassette not found. Try entering details manually."
                 }
@@ -242,9 +235,7 @@ struct CassetteFormView: View {
                 }
             }
         } catch {
-            #if DEBUG
-            print("[CassetteFormView] Barcode lookup failed: \(error)")
-            #endif
+            Logger.ui.error("Barcode lookup failed: \(String(describing: error), privacy: .private)")
             await MainActor.run {
                 barcodeErrorMessage = "Failed to fetch data: \(error.localizedDescription)"
             }

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import os
 import AVFoundation
 
 struct BarcodeScannerView: View {
@@ -168,9 +169,9 @@ struct BarcodeScannerRepresentable: UIViewRepresentable {
                     }
                 }
             case .denied, .restricted:
-                print("Camera access denied")
+                Logger.ui.error("Camera access denied")
             @unknown default:
-                print("Unknown camera authorization status")
+                Logger.ui.error("Unknown camera authorization status")
             }
         }
         
@@ -191,7 +192,7 @@ struct BarcodeScannerRepresentable: UIViewRepresentable {
                 
                 // Add video input
                 guard let videoCaptureDevice = AVCaptureDevice.default(for: .video) else {
-                    print("No video capture device available")
+                    Logger.ui.error("No video capture device available")
                     captureSession.commitConfiguration()
                     return
                 }
@@ -202,7 +203,7 @@ struct BarcodeScannerRepresentable: UIViewRepresentable {
                         captureSession.addInput(videoInput)
                     }
                 } catch {
-                    print("Error creating video input: \(error)")
+                    Logger.ui.error("Error creating video input: \(String(describing: error), privacy: .private)")
                     captureSession.commitConfiguration()
                     return
                 }

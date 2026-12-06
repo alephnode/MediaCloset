@@ -3,6 +3,7 @@
 //  MediaCloset
 //
 import SwiftUI
+import os
 
 struct CassetteEditView: View {
     let cassetteId: String
@@ -105,7 +106,7 @@ struct CassetteEditView: View {
         defer { isLoading = false }
         do {
             guard let cassette = try await MediaClosetAPIClient.shared.fetchCassette(id: cassetteId) else {
-                print("[CassetteEditView] Cassette not found")
+                Logger.ui.error("Cassette not found")
                 return
             }
             artist = cassette.artist
@@ -120,7 +121,7 @@ struct CassetteEditView: View {
                 genresCSV = genres.joined(separator: ", ")
             }
         } catch {
-            print("[CassetteEditView] Load error:", error)
+            Logger.ui.error("Load error: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -134,9 +135,7 @@ struct CassetteEditView: View {
             do {
                 finalCoverUrl = try await ImageUploadService.shared.upload(image)
             } catch {
-                #if DEBUG
-                print("[CassetteEditView] Image upload failed: \(error)")
-                #endif
+                Logger.ui.error("Image upload failed: \(String(describing: error), privacy: .private)")
                 errorAlert = "Failed to upload image: \(error.localizedDescription)"
                 showingErrorAlert = true
                 return
@@ -167,16 +166,12 @@ struct CassetteEditView: View {
                 dismiss()
             } else {
                 let errorMsg = response.error ?? "Unknown error"
-                #if DEBUG
-                print("[CassetteEditView] Failed to update cassette: \(errorMsg)")
-                #endif
+                Logger.ui.error("Failed to update cassette: \(errorMsg, privacy: .private)")
                 errorAlert = errorMsg
                 showingErrorAlert = true
             }
         } catch {
-            #if DEBUG
-            print("[CassetteEditView] Save error:", error)
-            #endif
+            Logger.ui.error("Save error: \(String(describing: error), privacy: .private)")
             errorAlert = "Failed to save: \(error.localizedDescription)"
             showingErrorAlert = true
         }

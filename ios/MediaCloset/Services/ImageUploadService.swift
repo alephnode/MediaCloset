@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import os
 
 enum ImageUploadError: LocalizedError {
     case compressionFailed
@@ -35,31 +36,31 @@ final class ImageUploadService {
     /// Uploads a UIImage to S3 and returns the permanent public URL.
     /// The image is resized to max 1200px and compressed to JPEG under 500 KB.
     func upload(_ image: UIImage) async throws -> String {
-        print("[ImageUploadService] Step 1/4: Resizing image...")
+        Logger.images.debug("Step 1/4: Resizing image...")
         let resized = resize(image, maxDimension: maxDimension)
 
-        print("[ImageUploadService] Step 2/4: Compressing to JPEG...")
+        Logger.images.debug("Step 2/4: Compressing to JPEG...")
         guard let data = compressToJPEG(resized, maxBytes: maxBytes) else {
             throw ImageUploadError.compressionFailed
         }
-        print("[ImageUploadService] Compressed: \(data.count) bytes (\(data.count / 1024) KB)")
+        Logger.images.debug("Compressed: \(data.count, privacy: .public) bytes (\(data.count / 1024, privacy: .public) KB)")
 
-        print("[ImageUploadService] Step 3/4: Requesting presigned URL from backend...")
+        Logger.images.debug("Step 3/4: Requesting presigned URL from backend...")
         let uploadInfo: MediaClosetAPIClient.ImageUploadURLResponse
         do {
             uploadInfo = try await MediaClosetAPIClient.shared.requestImageUploadURL(contentType: "image/jpeg")
         } catch {
-            print("[ImageUploadService] Failed to get presigned URL: \(error)")
+            Logger.images.error("Failed to get presigned URL: \(String(describing: error), privacy: .private)")
             throw error
         }
-        print("[ImageUploadService] Got presigned URL, imageUrl will be: \(uploadInfo.imageUrl)")
+        Logger.images.debug("Got presigned URL, imageUrl will be: \(uploadInfo.imageUrl, privacy: .private)")
 
         guard let uploadURL = URL(string: uploadInfo.uploadUrl) else {
-            print("[ImageUploadService] Invalid upload URL: \(uploadInfo.uploadUrl)")
+            Logger.images.error("Invalid presigned upload URL")
             throw ImageUploadError.invalidResponse
         }
 
-        print("[ImageUploadService] Step 4/4: Uploading \(data.count) bytes to S3...")
+        Logger.images.debug("Step 4/4: Uploading \(data.count, privacy: .public) bytes to S3...")
         var request = URLRequest(url: uploadURL)
         request.httpMethod = "PUT"
         request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
@@ -73,11 +74,11 @@ final class ImageUploadService {
         }
 
         guard (200...299).contains(httpResponse.statusCode) else {
-            print("[ImageUploadService] S3 upload failed with status: \(httpResponse.statusCode)")
+            Logger.images.error("S3 upload failed with status: \(httpResponse.statusCode, privacy: .public)")
             throw ImageUploadError.uploadFailed(statusCode: httpResponse.statusCode)
         }
 
-        print("[ImageUploadService] Upload complete: \(uploadInfo.imageUrl)")
+        Logger.images.info("Upload complete: \(uploadInfo.imageUrl, privacy: .private)")
         return uploadInfo.imageUrl
     }
 
