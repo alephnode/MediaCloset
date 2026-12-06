@@ -142,12 +142,38 @@ func TestAuthService_ValidateToken_Rejects(t *testing.T) {
 		{
 			name:    "alg none",
 			token:   signTestToken(t, jwt.SigningMethodNone, jwt.UnsafeAllowNoneSignatureType, nil),
-			wantErr: "unexpected signing method",
+			wantErr: "signing method none is invalid",
 		},
 		{
 			name:    "RS256",
 			token:   signTestToken(t, jwt.SigningMethodRS256, rsaKey, nil),
-			wantErr: "unexpected signing method",
+			wantErr: "signing method RS256 is invalid",
+		},
+		{
+			// Same secret, but only the HS256 that generateToken uses is allowed
+			name:    "HS512 with the same secret",
+			token:   signTestToken(t, jwt.SigningMethodHS512, secret, nil),
+			wantErr: "signing method HS512 is invalid",
+		},
+		{
+			name:    "HS384 with the same secret",
+			token:   signTestToken(t, jwt.SigningMethodHS384, secret, nil),
+			wantErr: "signing method HS384 is invalid",
+		},
+		{
+			name:    "wrong issuer",
+			token:   signTestToken(t, jwt.SigningMethodHS256, secret, func(c *Claims) { c.Issuer = "someone-else" }),
+			wantErr: "token has invalid issuer",
+		},
+		{
+			name:    "missing issuer",
+			token:   signTestToken(t, jwt.SigningMethodHS256, secret, func(c *Claims) { c.Issuer = "" }),
+			wantErr: "iss claim is required",
+		},
+		{
+			name:    "missing exp",
+			token:   signTestToken(t, jwt.SigningMethodHS256, secret, func(c *Claims) { c.ExpiresAt = nil }),
+			wantErr: "token is missing required claim: exp claim is required",
 		},
 		{name: "empty string", token: ""},
 		{name: "not a JWT", token: "not-a-jwt"},
@@ -169,17 +195,5 @@ func TestAuthService_ValidateToken_Rejects(t *testing.T) {
 				t.Errorf("ValidateToken() returned claims (%q, %q) alongside an error", userID, email)
 			}
 		})
-	}
-}
-
-// ValidateToken accepts any HMAC algorithm, not only the HS256 it issues, as
-// long as the token is signed with the same secret.
-func TestAuthService_ValidateToken_AcceptsOtherHMACWithSameSecret(t *testing.T) {
-	auth := newTokenOnlyAuthService()
-	token := signTestToken(t, jwt.SigningMethodHS512, []byte(testJWTSecret), nil)
-
-	userID, _, err := auth.ValidateToken(token)
-	if err != nil || userID != "user-1" {
-		t.Fatalf("ValidateToken(HS512) = (%q, %v), want user-1", userID, err)
 	}
 }

@@ -2,8 +2,12 @@ package services
 
 import (
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"regexp"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -256,31 +260,98 @@ func TestAuthService_VerifyLoginCode_Rejections(t *testing.T) {
 	}
 }
 
-// The real expiry and reuse checks run inside Hasura, so the query itself must
-// keep filtering on them.
-func TestAuthService_VerifyLoginCode_QueryFiltersExpiredAndUsedCodes(t *testing.T) {
+// The real expiry and reuse checks run inside Hasura, and the code is marked
+// used by the same mutation, so it must keep filtering on them.
+func TestAuthService_VerifyLoginCode_MutationFiltersAndMarksUsed(t *testing.T) {
 	auth, fake := newTestAuthService(t)
 	_, _, _ = auth.VerifyLoginCode(t.Context(), "user@example.com", "123456")
 
-	query := strings.Join(strings.Fields(fake.lastQuery("VerifyLoginCode")), " ")
+	query := strings.Join(strings.Fields(fake.lastQuery("ConsumeLoginCode")), " ")
 	for _, want := range []string{
+		"mutation ConsumeLoginCode",
+		"update_login_codes(",
 		"email: {_eq: $email}",
 		"code: {_eq: $code}",
 		`expires_at: {_gt: "now()"}`,
 		"used_at: {_is_null: true}",
+		`_set: {used_at: "now()"}`,
+		"affected_rows",
 	} {
 		if !strings.Contains(query, want) {
-			t.Errorf("VerifyLoginCode query is missing filter %q:\n%s", want, query)
+			t.Errorf("ConsumeLoginCode mutation is missing %q:\n%s", want, query)
 		}
+	}
+}
+
+// Two requests submitting the same code at once must not both log in.
+func TestAuthService_VerifyLoginCode_ConcurrentUseSucceedsOnce(t *testing.T) {
+	ctx := t.Context()
+	auth, fake := newTestAuthService(t)
+	email := "user@example.com"
+	code := requestCode(t, auth, fake, email)
+
+	// Within the attempt limit, so every request reaches Hasura
+	const n = MaxLoginCodeAttempts
+	var (
+		wg        sync.WaitGroup
+		start     = make(chan struct{})
+		successes atomic.Int32
+	)
+	for range n {
+		wg.Go(func() {
+			<-start
+			token, _, err := auth.VerifyLoginCode(ctx, email, code)
+			if err == nil && token != "" {
+				successes.Add(1)
+			}
+		})
+	}
+	close(start)
+	wg.Wait()
+
+	if got := successes.Load(); got != 1 {
+		t.Fatalf("%d concurrent verifications of the same code succeeded, want exactly 1", got)
+	}
+	if got := fake.opCount("ConsumeLoginCode"); got != n {
+		t.Errorf("ConsumeLoginCode called %d times, want %d", got, n)
+	}
+}
+
+// A malformed Hasura response fails the login rather than being read as success.
+func TestAuthService_VerifyLoginCode_MalformedConsumeResponse(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+	}{
+		{name: "missing update_login_codes", body: `{"data":{}}`},
+		{name: "missing affected_rows", body: `{"data":{"update_login_codes":{}}}`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(tt.body))
+			}))
+			t.Cleanup(server.Close)
+			auth := NewAuthService(NewHasuraClient(server.URL, ""), nil, testJWTSecret, false)
+
+			token, user, err := auth.VerifyLoginCode(t.Context(), "user@example.com", "123456")
+			if err == nil || !strings.Contains(err.Error(), "failed to verify login code") {
+				t.Fatalf("VerifyLoginCode() error = %v, want verify failure", err)
+			}
+			if token != "" || user != nil {
+				t.Errorf("VerifyLoginCode() = (%q, %+v), want no token or user", token, user)
+			}
+		})
 	}
 }
 
 func TestAuthService_VerifyLoginCode_HasuraFailures(t *testing.T) {
 	const email = "user@example.com"
 
-	t.Run("verification query fails", func(t *testing.T) {
+	t.Run("verification mutation fails", func(t *testing.T) {
 		auth, fake := newTestAuthService(t)
-		fake.setFail("VerifyLoginCode")
+		fake.setFail("ConsumeLoginCode")
 
 		_, _, err := auth.VerifyLoginCode(t.Context(), email, "123456")
 		if err == nil || !strings.Contains(err.Error(), "failed to verify login code") {
@@ -327,21 +398,24 @@ func TestAuthService_VerifyLoginCode_HasuraFailures(t *testing.T) {
 	})
 }
 
-// Marking the code as used is best effort: verification has already
-// succeeded, so a failure there is only logged and the login goes through.
-func TestAuthService_VerifyLoginCode_MarkUsedFailureStillLogsIn(t *testing.T) {
+// Verifying a code and marking it used are one mutation, so if marking it used
+// fails the login fails too, and the code is left unused for a retry.
+func TestAuthService_VerifyLoginCode_MarkUsedFailureFailsLogin(t *testing.T) {
 	ctx := t.Context()
 	auth, fake := newTestAuthService(t)
 	email := "user@example.com"
 	code := requestCode(t, auth, fake, email)
-	fake.setFail("MarkCodeAsUsed")
+	fake.setFail("ConsumeLoginCode")
 
 	token, user, err := auth.VerifyLoginCode(ctx, email, code)
-	if err != nil {
-		t.Fatalf("VerifyLoginCode() error = %v", err)
+	if err == nil {
+		t.Fatal("VerifyLoginCode() error = nil, want failure when the code can't be marked used")
 	}
-	if token == "" || user == nil {
-		t.Errorf("VerifyLoginCode() = (%q, %+v), want token and user", token, user)
+	if token != "" || user != nil {
+		t.Errorf("VerifyLoginCode() = (%q, %+v), want no token or user", token, user)
+	}
+	if row, ok := fake.storedCode(email, code); !ok || row.used {
+		t.Error("expected the login code to stay unused")
 	}
 }
 
