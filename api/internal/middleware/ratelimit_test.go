@@ -22,7 +22,7 @@ func newTestLimiter(r rate.Limit, burst int) *RateLimiter {
 
 // requestFromIP builds a /query request that arrived from the given IP.
 func requestFromIP(ip string) *http.Request {
-	req := httptest.NewRequest("POST", "/query", nil)
+	req := httptest.NewRequestWithContext(context.Background(), "POST", "/query", nil)
 	req.RemoteAddr = ip + ":12345"
 	return req
 }
@@ -41,7 +41,7 @@ func serve(handler http.Handler, req *http.Request) int {
 
 func TestRateLimiter(t *testing.T) {
 	// Create a test handler that just returns 200 OK
-	testHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	testHandler := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("OK"))
 	})
@@ -51,7 +51,7 @@ func TestRateLimiter(t *testing.T) {
 		handler := rl.Middleware()(testHandler)
 
 		for i := 0; i < 30; i++ {
-			req := httptest.NewRequest("GET", "/health", nil)
+			req := httptest.NewRequestWithContext(t.Context(), "GET", "/health", nil)
 			if code := serve(handler, req); code != http.StatusOK {
 				t.Errorf("Request %d: Expected status 200, got %d", i, code)
 			}

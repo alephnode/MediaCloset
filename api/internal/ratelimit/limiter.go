@@ -1,3 +1,4 @@
+// Package ratelimit throttles outbound calls to third-party APIs.
 package ratelimit
 
 import (

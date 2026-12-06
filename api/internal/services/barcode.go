@@ -99,7 +99,7 @@ func (s *BarcodeService) LookupAlbum(ctx context.Context, barcode string) (*mode
 
 // LookupMovie attempts to find movie data by barcode
 // For movies, we primarily use OMDB
-func (s *BarcodeService) LookupMovie(ctx context.Context, barcode string) (*model.MovieData, error) {
+func (s *BarcodeService) LookupMovie(_ context.Context, _ string) (*model.MovieData, error) {
 	// For now, movie barcode lookup is not implemented
 	// This would require a UPC database or similar service
 	return nil, fmt.Errorf("movie barcode lookup not yet implemented")
@@ -108,10 +108,10 @@ func (s *BarcodeService) LookupMovie(ctx context.Context, barcode string) (*mode
 // tryDiscogs attempts to lookup via Discogs
 func (s *BarcodeService) tryDiscogs(ctx context.Context, barcode string) (*model.AlbumData, error) {
 	if s.discogs == nil {
-		return nil, fmt.Errorf("Discogs service unavailable")
+		return nil, fmt.Errorf("discogs service unavailable")
 	}
 	if !s.discogs.IsConfigured() {
-		return nil, fmt.Errorf("Discogs not configured")
+		return nil, fmt.Errorf("discogs not configured")
 	}
 	return s.discogs.SearchByBarcode(ctx, barcode)
 }

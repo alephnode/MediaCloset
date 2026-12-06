@@ -32,7 +32,7 @@ type authLimitResponse struct {
 func postQuery(t *testing.T, srv http.Handler, query string) authLimitResponse {
 	t.Helper()
 	body, _ := json.Marshal(map[string]string{"query": query})
-	req := httptest.NewRequest("POST", "/query", strings.NewReader(string(body)))
+	req := httptest.NewRequestWithContext(t.Context(), "POST", "/query", strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
 	rr := httptest.NewRecorder()
 	srv.ServeHTTP(rr, req)

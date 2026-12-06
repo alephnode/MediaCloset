@@ -40,7 +40,7 @@ func TestParseEnvironment(t *testing.T) {
 		{name: "development", value: "development", want: EnvDevelopment, wantDev: true},
 		{name: "production", value: "production", want: EnvProduction},
 		{name: "invalid value", value: "staging", wantErr: true},
-		{name: "typo", value: "developement", wantErr: true},
+		{name: "typo", value: "developement", wantErr: true}, //nolint:misspell // deliberate typo under test
 		{name: "wrong case", value: "Development", wantErr: true},
 	}
 

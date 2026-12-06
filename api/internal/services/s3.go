@@ -43,9 +43,10 @@ func NewS3Service(ctx context.Context, region, accessKeyID, secretAccessKey, buc
 // Returns the presigned upload URL and the final public image URL.
 func (s *S3Service) GenerateUploadURL(ctx context.Context, userID, contentType string) (uploadURL string, imageURL string, err error) {
 	ext := "jpg"
-	if contentType == "image/png" {
+	switch contentType {
+	case "image/png":
 		ext = "png"
-	} else if contentType == "image/webp" {
+	case "image/webp":
 		ext = "webp"
 	}
 

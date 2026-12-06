@@ -75,7 +75,7 @@ func TestClientIP(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			req := httptest.NewRequest("POST", "/query", nil)
+			req := httptest.NewRequestWithContext(t.Context(), "POST", "/query", nil)
 			req.RemoteAddr = tt.remoteAddr
 			for k, vs := range tt.headers {
 				for _, v := range vs {
@@ -90,11 +90,11 @@ func TestClientIP(t *testing.T) {
 }
 
 func TestClientIP_ForgedLeftmostDoesNotChangeIP(t *testing.T) {
-	base := httptest.NewRequest("POST", "/query", nil)
+	base := httptest.NewRequestWithContext(t.Context(), "POST", "/query", nil)
 	base.RemoteAddr = "100.64.0.2:443"
 	base.Header.Set("X-Forwarded-For", "198.51.100.7")
 
-	forged := httptest.NewRequest("POST", "/query", nil)
+	forged := httptest.NewRequestWithContext(t.Context(), "POST", "/query", nil)
 	forged.RemoteAddr = "100.64.0.2:443"
 	forged.Header.Set("X-Forwarded-For", "10.9.9.9, 198.51.100.7")
 
@@ -105,12 +105,12 @@ func TestClientIP_ForgedLeftmostDoesNotChangeIP(t *testing.T) {
 
 func TestClientIPMiddleware(t *testing.T) {
 	var gotIP, gotRemoteAddr string
-	handler := ClientIPMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	handler := ClientIPMiddleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		gotIP = ClientIP(r)
 		gotRemoteAddr = r.RemoteAddr
 	}))
 
-	req := httptest.NewRequest("POST", "/query", nil)
+	req := httptest.NewRequestWithContext(t.Context(), "POST", "/query", nil)
 	req.RemoteAddr = "100.64.0.2:443"
 	req.Header.Set("X-Forwarded-For", "1.2.3.4, 198.51.100.7")
 	handler.ServeHTTP(httptest.NewRecorder(), req)

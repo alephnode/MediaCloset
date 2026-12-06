@@ -71,9 +71,9 @@ func TestCleanBarcode(t *testing.T) {
 
 func TestBarcodeService_LookupAlbum_DiscogsSuccess(t *testing.T) {
 	// Create mock Discogs server that returns a result
-	discogsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	discogsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{
+		_, _ = w.Write([]byte(`{
 			"results": [{
 				"title": "Artist - Album",
 				"year": 2020,
@@ -84,7 +84,7 @@ func TestBarcodeService_LookupAlbum_DiscogsSuccess(t *testing.T) {
 	defer discogsServer.Close()
 
 	// Create mock iTunes server (should not be called)
-	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	itunesServer := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
 		t.Error("iTunes should not be called when Discogs succeeds")
 	}))
 	defer itunesServer.Close()
@@ -121,16 +121,16 @@ func TestBarcodeService_LookupAlbum_DiscogsSuccess(t *testing.T) {
 
 func TestBarcodeService_LookupAlbum_FallbackToITunes(t *testing.T) {
 	// Create mock Discogs server that returns no results
-	discogsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	discogsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"results": []}`))
+		_, _ = w.Write([]byte(`{"results": []}`))
 	}))
 	defer discogsServer.Close()
 
 	// Create mock iTunes server that returns a result
-	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{
+		_, _ = w.Write([]byte(`{
 			"resultCount": 1,
 			"results": [{
 				"artistName": "iTunes Artist",
@@ -172,16 +172,16 @@ func TestBarcodeService_LookupAlbum_FallbackToITunes(t *testing.T) {
 
 func TestBarcodeService_LookupAlbum_AllServicesFail(t *testing.T) {
 	// Create mock Discogs server that returns no results
-	discogsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	discogsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"results": []}`))
+		_, _ = w.Write([]byte(`{"results": []}`))
 	}))
 	defer discogsServer.Close()
 
 	// Create mock iTunes server that returns no results
-	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"resultCount": 0, "results": []}`))
+		_, _ = w.Write([]byte(`{"resultCount": 0, "results": []}`))
 	}))
 	defer itunesServer.Close()
 
@@ -212,15 +212,15 @@ func TestBarcodeService_LookupAlbum_AllServicesFail(t *testing.T) {
 }
 
 func TestBarcodeService_LookupAlbum_FallbackToMusicBrainz(t *testing.T) {
-	discogsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	discogsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"results": []}`))
+		_, _ = w.Write([]byte(`{"results": []}`))
 	}))
 	defer discogsServer.Close()
 
-	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"resultCount": 0, "results": []}`))
+		_, _ = w.Write([]byte(`{"resultCount": 0, "results": []}`))
 	}))
 	defer itunesServer.Close()
 
@@ -228,7 +228,7 @@ func TestBarcodeService_LookupAlbum_FallbackToMusicBrainz(t *testing.T) {
 		switch {
 		case strings.HasPrefix(r.URL.Path, "/ws/2/release/"):
 			w.WriteHeader(http.StatusOK)
-			w.Write([]byte(`{
+			_, _ = w.Write([]byte(`{
 				"releases": [{
 					"id": "mb-release-1",
 					"title": "MB Album",
@@ -318,9 +318,9 @@ func TestBarcodeService_LookupAlbum_DiscogsNotConfigured(t *testing.T) {
 	}
 
 	// Create mock iTunes server that returns a result
-	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	itunesServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{
+		_, _ = w.Write([]byte(`{
 			"resultCount": 1,
 			"results": [{
 				"artistName": "iTunes Artist",

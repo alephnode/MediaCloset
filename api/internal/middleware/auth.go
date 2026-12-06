@@ -1,3 +1,4 @@
+// Package middleware provides the HTTP middleware for auth, client IP and rate limiting.
 package middleware
 
 import (
@@ -32,13 +33,13 @@ func APIKeyAuth(apiKey string, isDevelopment bool) func(http.Handler) http.Handl
 
 			providedKey := r.Header.Get("X-API-Key")
 			if providedKey == "" {
-				log.Printf("[API Key Auth] Missing X-API-Key header for %s %s", r.Method, r.URL.Path)
+				log.Printf("[API Key Auth] Missing X-API-Key header for %s %q", r.Method, r.URL.Path) //nolint:gosec // G706: user input is %q-quoted, which escapes CR/LF
 				http.Error(w, `{"error":"Missing X-API-Key header"}`, http.StatusUnauthorized)
 				return
 			}
 
 			if len(expected) == 0 || subtle.ConstantTimeCompare([]byte(providedKey), expected) != 1 {
-				log.Printf("[API Key Auth] Invalid API key for %s %s", r.Method, r.URL.Path)
+				log.Printf("[API Key Auth] Invalid API key for %s %q", r.Method, r.URL.Path) //nolint:gosec // G706: user input is %q-quoted, which escapes CR/LF
 				http.Error(w, `{"error":"Invalid API key"}`, http.StatusUnauthorized)
 				return
 			}

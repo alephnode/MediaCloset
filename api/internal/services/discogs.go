@@ -56,7 +56,7 @@ func (s *DiscogsService) IsConfigured() bool {
 // SearchByBarcode searches Discogs for a release using a barcode (UPC)
 func (s *DiscogsService) SearchByBarcode(ctx context.Context, barcode string) (*model.AlbumData, error) {
 	if !s.IsConfigured() {
-		return nil, fmt.Errorf("Discogs API credentials not configured")
+		return nil, fmt.Errorf("discogs API credentials not configured")
 	}
 
 	// Build query URL
@@ -81,7 +81,7 @@ func (s *DiscogsService) SearchByBarcode(ctx context.Context, barcode string) (*
 	if err != nil {
 		return nil, upstreamError("discogs", fmt.Errorf("failed to execute request: %w", err))
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	// Read response
 	body, err := io.ReadAll(resp.Body)

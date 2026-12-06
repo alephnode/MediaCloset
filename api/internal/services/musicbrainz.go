@@ -95,7 +95,7 @@ func (s *MusicBrainzService) SearchByBarcode(ctx context.Context, barcode string
 	if err != nil {
 		return nil, upstreamError("musicbrainz", fmt.Errorf("failed to execute request: %w", err))
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -247,7 +247,7 @@ func (s *MusicBrainzService) searchReleases(ctx context.Context, artist string, 
 	if err != nil {
 		return nil, upstreamError("musicbrainz", fmt.Errorf("failed to execute request: %w", err))
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	// Read response
 	body, err := io.ReadAll(resp.Body)
@@ -294,13 +294,13 @@ func (s *MusicBrainzService) fetchCoverArtURL(ctx context.Context, releaseID str
 	// Execute request (this will redirect to the actual image)
 	resp, err := s.client.Do(req)
 	if err == nil && resp.StatusCode == http.StatusOK {
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		// Get the final URL after redirects
 		finalURL := resp.Request.URL.String()
 		return &finalURL, nil
 	}
 	if resp != nil {
-		resp.Body.Close()
+		_ = resp.Body.Close()
 	}
 
 	// If direct URL failed, try metadata API
@@ -323,7 +323,7 @@ func (s *MusicBrainzService) fetchCoverArtFromMetadata(ctx context.Context, rele
 	if err != nil {
 		return nil, upstreamError("musicbrainz", fmt.Errorf("failed to execute request: %w", err))
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	// Read response
 	body, err := io.ReadAll(resp.Body)

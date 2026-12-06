@@ -1,3 +1,4 @@
+// Package config loads server configuration from the environment and .env files.
 package config
 
 import (
@@ -8,6 +9,7 @@ import (
 	"github.com/spf13/viper"
 )
 
+// Config holds the server settings read at startup.
 type Config struct {
 	Port        string
 	Environment string
@@ -152,10 +154,12 @@ func parse(v *viper.Viper) (*Config, error) {
 	return cfg, nil
 }
 
+// IsDevelopment reports whether the server runs in the development environment.
 func (c *Config) IsDevelopment() bool {
 	return c.Environment == EnvDevelopment
 }
 
+// GetServerAddress returns the listen address for the configured port.
 func (c *Config) GetServerAddress() string {
 	return fmt.Sprintf(":%s", c.Port)
 }

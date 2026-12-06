@@ -37,7 +37,7 @@ func doQuery(t *testing.T, h http.Handler, query string) (gqlResponse, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := httptest.NewRequest(http.MethodPost, "/query", bytes.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/query", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
@@ -117,7 +117,7 @@ func TestComplexityLimit_RejectsExpensiveQuery(t *testing.T) {
 // a 500 HTML error page, as it does when the project is hibernated.
 func newFailingHasura(t *testing.T) *services.HasuraClient {
 	t.Helper()
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
 		w.WriteHeader(http.StatusInternalServerError)
 		_, _ = w.Write([]byte("<!DOCTYPE html><html><body><h1>Internal Server Error</h1><p>secret-upstream-detail</p></body></html>"))
