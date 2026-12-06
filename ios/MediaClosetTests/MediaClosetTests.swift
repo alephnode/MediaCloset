@@ -424,3 +424,111 @@ struct TokenManagerTests {
         #expect(Set(store.items.keys) == ["jwt_token", "user_id", "user_email"])
     }
 }
+
+// MARK: - User-facing errors
+
+@Suite("User-facing error text")
+struct UserFacingErrorTests {
+    private struct Payload: Decodable { let me: AuthUser? }
+
+    /// The text a screen shows for `error`.
+    private func shown(_ error: Error) -> String { error.localizedDescription }
+
+    /// The error `decodeResult` throws for a response, described as its case
+    /// (e.g. "httpError(statusCode: 401)"), or nil if decoding succeeds.
+    private func decodeError(_ json: String, status: Int? = 200) -> String? {
+        do {
+            let _: Payload = try MediaClosetAPIClient.decodeResult(data: Data(json.utf8), statusCode: status)
+            return nil
+        } catch let error as MediaClosetAPIError {
+            if case .parsingError = error { return "parsingError" }
+            return String(describing: error)
+        } catch {
+            return "unexpected \(error)"
+        }
+    }
+
+    @Test func neverShowsTheGenericCocoaMessage() {
+        let errors: [Error] = [
+            MediaClosetAPIError.configurationError("missing"),
+            MediaClosetAPIError.networkError(URLError(.notConnectedToInternet)),
+            MediaClosetAPIError.networkError(CocoaError(.fileReadUnknown)),
+            MediaClosetAPIError.parsingError("bad json"),
+            MediaClosetAPIError.noData,
+            MediaClosetAPIError.notAuthenticated,
+            MediaClosetAPIError.rateLimited,
+            MediaClosetAPIError.httpError(statusCode: 418),
+            MediaClosetAPIError.graphQLErrors([]),
+            AuthManager.AuthError.requestFailed(""),
+            AuthManager.AuthError.verificationFailed(""),
+            AuthManager.AuthError.noToken,
+            AuthManager.AuthError.networkError(URLError(.timedOut)),
+            ImageUploadError.compressionFailed,
+            ImageUploadError.uploadFailed(statusCode: 500),
+            ImageUploadError.invalidResponse,
+        ]
+        for error in errors {
+            let text = shown(error)
+            #expect(!text.isEmpty)
+            #expect(!text.contains("operation couldn"), "\(error) shows \(text)")
+            #expect(!text.contains("error "), "\(error) shows \(text)")
+        }
+    }
+
+    @Test("Network failures explain what to do", arguments: [
+        (URLError.Code.notConnectedToInternet, "offline"),
+        (.networkConnectionLost, "offline"),
+        (.timedOut, "took too long"),
+        (.cannotFindHost, "Couldn't reach MediaCloset"),
+        (.secureConnectionFailed, "Couldn't reach MediaCloset"),
+    ])
+    func network(_ code: URLError.Code, _ expected: String) {
+        #expect(shown(MediaClosetAPIError.networkError(URLError(code))).contains(expected))
+    }
+
+    @Test func sessionExpired() {
+        #expect(shown(MediaClosetAPIError.notAuthenticated) == MediaClosetAPIError.sessionExpiredMessage)
+        for message in ["not authenticated", "authentication required", "unauthorized"] {
+            #expect(shown(MediaClosetAPIError.graphQLErrors([message])) == MediaClosetAPIError.sessionExpiredMessage)
+        }
+    }
+
+    @Test func rateLimited() {
+        #expect(shown(MediaClosetAPIError.rateLimited) == MediaClosetAPIError.rateLimitedMessage)
+        #expect(shown(MediaClosetAPIError.httpError(statusCode: 429)) == MediaClosetAPIError.rateLimitedMessage)
+    }
+
+    @Test("HTTP statuses map to plain text", arguments: [
+        (401, "update"), (403, "update"), (500, "having trouble"), (503, "having trouble"), (404, "Something went wrong"),
+    ])
+    func httpStatus(_ status: Int, _ expected: String) {
+        #expect(shown(MediaClosetAPIError.httpError(statusCode: status)).contains(expected))
+    }
+
+    @Test func serverMessagesAreShownCapitalized() {
+        #expect(shown(MediaClosetAPIError.graphQLErrors(["invalid or expired login code"])) == "Invalid or expired login code")
+        #expect(shown(MediaClosetAPIError.graphQLErrors(["", " too many failed attempts, please request a new login code "]))
+                == "Too many failed attempts, please request a new login code")
+        #expect(shown(MediaClosetAPIError.graphQLErrors(["  "])) == MediaClosetAPIError.unknownMessage)
+    }
+
+    @Test func authErrorsShowTheAPIMessage() {
+        #expect(shown(AuthManager.AuthError.verificationFailed("invalid or expired login code")) == "Invalid or expired login code")
+        #expect(shown(AuthManager.AuthError.requestFailed("Failed to request login code: too many login code requests, please try again later"))
+                == "Failed to request login code: too many login code requests, please try again later")
+        #expect(shown(AuthManager.AuthError.networkError(MediaClosetAPIError.rateLimited)) == MediaClosetAPIError.rateLimitedMessage)
+    }
+
+    @Test func decodeMapsResponses() {
+        #expect(decodeError(#"{"error":"Rate limit exceeded. Maximum 100 requests per minute."}"#, status: 429) == "rateLimited")
+        #expect(decodeError(#"{"error":"Invalid API key"}"#, status: 401) == "httpError(statusCode: 401)")
+        #expect(decodeError("<html>Bad Gateway</html>", status: 502) == "httpError(statusCode: 502)")
+        #expect(decodeError(#"{"data": null, "errors": [{"message": "too many failed attempts"}]}"#)
+                == #"graphQLErrors(["too many failed attempts"])"#)
+        #expect(decodeError(#"{"errors": [{"message": "Cannot query field"}]}"#, status: 422)
+                == #"graphQLErrors(["Cannot query field"])"#)
+        #expect(decodeError(#"{"data": null}"#) == "noData")
+        #expect(decodeError("not json") == "parsingError")
+        #expect(decodeError(#"{"data": {"me": null}}"#) == nil)
+    }
+}

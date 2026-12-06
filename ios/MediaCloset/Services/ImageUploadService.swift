@@ -16,11 +16,9 @@ enum ImageUploadError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .compressionFailed:
-            return "Failed to compress image"
-        case .uploadFailed(let code):
-            return "Upload failed with status \(code)"
-        case .invalidResponse:
-            return "Invalid response from upload"
+            return "Couldn't prepare this photo for upload. Please try a different photo."
+        case .uploadFailed, .invalidResponse:
+            return "The cover photo couldn't be uploaded. Please try again."
         }
     }
 }
@@ -67,7 +65,13 @@ final class ImageUploadService {
         request.setValue("\(data.count)", forHTTPHeaderField: "Content-Length")
         request.timeoutInterval = 30
 
-        let (_, response) = try await URLSession.shared.upload(for: request, from: data)
+        let response: URLResponse
+        do {
+            (_, response) = try await URLSession.shared.upload(for: request, from: data)
+        } catch {
+            Logger.images.error("S3 upload request failed: \(String(describing: error), privacy: .private)")
+            throw MediaClosetAPIError.networkError(error)
+        }
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw ImageUploadError.invalidResponse
