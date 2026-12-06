@@ -1,334 +1,127 @@
 # MediaCloset
 
-A personal iOS inventory app for tracking your physical media collection (VHS tapes, records, and more).
+A personal iOS app for cataloging a physical media collection: VHS tapes, vinyl records and cassettes. It does barcode scanning, metadata lookup and cover art.
 
-## Overview
-
-MediaCloset helps you catalog and organize your physical media collection with automatic metadata fetching, barcode scanning, and cover art retrieval. The app consists of:
-
-- **iOS App**: Native SwiftUI interface for browsing and adding media to your collection
-- **Go GraphQL API**: Backend service that handles business logic, external API integrations, and data persistence
-- **Hasura**: GraphQL database layer for data storage and queries
-
-## Architecture
+- **iOS app** (`ios/`): SwiftUI, Swift 6, iOS 17.5+.
+- **API** (`api/`): Go GraphQL server (gqlgen) that the app talks to. It handles sign-in, lookups against OMDB, MusicBrainz, Discogs and iTunes, image uploads to S3, and storage through Hasura. Deployed on Railway.
+- **Hasura** (hosted): the GraphQL database layer. Only the API talks to it.
 
 ```
 MediaCloset/
-├── api/              # Go GraphQL API backend
-├── ios/              # iOS SwiftUI application
-└── shared/           # common docs, infrastructure, etc.
+├── api/              Go GraphQL API (see api/DEPLOYMENT.md)
+├── ios/              SwiftUI app (see SECRETS_SETUP.md)
+├── documentation/    How-tos, e.g. changing the API schema end to end
+└── .github/          CI workflows and Dependabot
 ```
 
-### Technology Stack
+## Requirements
 
-**Backend (Go API):**
-- Go 1.26+
-- GraphQL (gqlgen)
-- External APIs: OMDB, MusicBrainz, Discogs, iTunes
-- Hasura GraphQL Engine (database layer)
+| | Version |
+|---|---|
+| Go | 1.27+ (`go.mod` pins the toolchain; `go` downloads it if needed) |
+| Xcode | 27.2 (CI uses the same version) |
+| iOS deployment target | 17.5 |
+| Swift | 6 language mode, `MainActor` default isolation |
 
-**Frontend (iOS):**
-- Swift 5.9+
-- SwiftUI
-- iOS 17.0+
-- Xcode 15.0+
+Dev tools (gqlgen, golangci-lint, govulncheck) are pinned as `tool` directives in `api/go.mod` and run with `go tool`. There's nothing to install globally.
 
-## Project Structure
+## Quick start
 
-### `/api` - Go GraphQL API
-
-The backend API server that acts as a proxy and business logic layer between the iOS app and external services.
-
-**Key Features:**
-- Auto-fetches movie posters from OMDB
-- Auto-fetches album cover art from MusicBrainz
-- Barcode lookup for albums (Discogs, iTunes)
-- Input validation and error handling
-- GraphQL mutations and queries
-
-**Quick Start:**
+### 1. Run the API
 
 ```bash
 cd api
-
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your API keys:
-# - OMDB_API_KEY
-# - DISCOGS_TOKEN
-# - HASURA_ENDPOINT
-# - HASURA_ADMIN_SECRET
-# - API_KEY
-# Keep ENVIRONMENT=development for local work (already set in .env.example)
-
-# Run the server
-make run
-# Server will start on http://localhost:8080
-# GraphQL playground: http://localhost:8080/ (development only)
+cp .env.example .env     # then fill in the values below
+make run                 # http://localhost:8080
 ```
 
-> **Local `/query` calls need the API key.** Every request to `/query` must send an `X-API-Key` header matching `API_KEY`, in development as well as production. Only `GET /health` and, in development, the playground page at `GET /` are open. In the playground, add the header in the Headers panel, e.g. `{"X-API-Key": "your_secure_api_key_here"}`. With curl:
->
-> ```bash
-> curl -X POST http://localhost:8080/query \
->   -H "Content-Type: application/json" \
->   -H "X-API-Key: $API_KEY" \
->   -d '{"query":"{ __typename }"}'
-> ```
+| Variable | Required | Notes |
+|---|---|---|
+| `ENVIRONMENT` | | `development` or `production`. **Defaults to `production`**; any other value stops startup. Use `development` locally: it enables the GraphQL playground at `/` and introspection. |
+| `API_KEY` | ✅ | Every `/query` request must send it as `X-API-Key`. |
+| `JWT_SECRET` | ✅ | Signs session tokens. Generate with `openssl rand -base64 48`. |
+| `HASURA_ENDPOINT`, `HASURA_ADMIN_SECRET` | ✅ | Hasura GraphQL URL and admin secret. |
+| `OMDB_API_KEY` | ✅ | Movie metadata ([get a key](https://www.omdbapi.com/apikey.aspx)). |
+| `DISCOGS_CONSUMER_KEY`, `DISCOGS_CONSUMER_SECRET` | | Album barcode lookup (Discogs → Settings → Developers). |
+| `LASTFM_API_KEY` | | Read by config but not used yet. |
+| `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | | S3 cover uploads and SES login emails. Region defaults to `us-east-1`. |
+| `AWS_SES_FROM_EMAIL` | | Sender for login code emails. In `development` the code is also printed to the server log, so local sign-in works without SES. |
+| `S3_BUCKET`, `S3_URL_PREFIX` | | Where uploaded cover images go. |
+| `MINIMUM_IOS_VERSION` | | Oldest app version allowed (default `1.0.0`; must be 1–3 dot-separated numbers or startup fails). Older apps show a force-update screen. |
+| `FORCE_UPDATE_MESSAGE`, `APP_STORE_URL` | | Text and link for that screen. |
+| `PORT`, `ENABLE_RATE_LIMIT`, `ENABLE_CACHE` | | Defaults: `8080`, `true`, `false`. |
 
-> 💡 **Tip:** A `Makefile` is provided for common development workflows. Run `make help` to see all available commands.
+Check it's up:
 
-**Common Make Commands:**
+```bash
+curl http://localhost:8080/health
+curl -X POST http://localhost:8080/query \
+  -H "Content-Type: application/json" -H "X-API-Key: $API_KEY" \
+  -d '{"query":"{ health { status version } }"}'
+```
 
-| Command | Description |
-|---------|-------------|
-| `make run` | Run the server |
-| `make build` | Build the binary to `./bin/server` |
-| `make test` | Run all tests |
-| `make generate` | Regenerate GraphQL code |
-| `make help` | Show all available commands |
+Only `GET /health` (and, in development, the playground at `GET /`) works without the API key. Signed-in operations also need `Authorization: Bearer <token>` from the `requestLoginCode` → `verifyLoginCode` email sign-in flow.
 
-**Environment Variables:**
-- `OMDB_API_KEY` - API key for OMDB movie database
-- `DISCOGS_TOKEN` - Personal access token for Discogs
-- `HASURA_ENDPOINT` - Hasura GraphQL endpoint URL
-- `HASURA_ADMIN_SECRET` - Hasura admin secret
-- `API_KEY` - Key clients must send in the `X-API-Key` header (compared exactly, case-sensitive)
-- `PORT` - Server port (default: 8080)
-- `ENVIRONMENT` - `development` or `production`. Defaults to `production` when unset; any other value stops the server at startup. Set `ENVIRONMENT=development` for local work.
-
-### `/ios` - iOS Application
-
-Native iOS app built with SwiftUI for managing your media collection.
-
-**Key Features:**
-- Browse movies and albums
-- Add new items with barcode scanning
-- Automatic metadata and cover art fetching
-- Search and filter your collection
-- Clean, modern SwiftUI interface
-
-**Image Caching:**
-
-Cover art images are cached using a two-tier strategy to minimize redundant API requests:
-- **Memory cache** (NSCache): Fast in-memory lookups for recently viewed images
-- **Disk cache**: Persistent storage that survives app restarts, with 30-day expiration
-
-Images are fetched from the network only on first view; subsequent loads use the cache.
-
-**Quick Start:**
+### 2. Run the iOS app
 
 ```bash
 cd ios
-
-# 1. Set up API settings for Debug builds (gitignored)
-cp Configs/Local.secrets.xcconfig.example Configs/Local.secrets.xcconfig
-
-# 2. Edit Configs/Local.secrets.xcconfig:
-# MEDIACLOSET_API_ENDPOINT = http:/$()/localhost:8080/query   ("//" starts a comment in xcconfig)
-# MEDIACLOSET_API_KEY = your-api-key
-# Release builds read Configs/Production.secrets.xcconfig instead. See SECRETS_SETUP.md.
-
-# 3. Open in Xcode
-open MediaCloset.xcodeproj
-
-# 4. Build and run (⌘R)
-# Make sure the Go API server is running first!
+./scripts/setup-secrets.sh          # creates the gitignored Configs/*.secrets.xcconfig files
+# edit Configs/Local.secrets.xcconfig:
+#   MEDIACLOSET_API_ENDPOINT = http:/$()/localhost:8080/query
+#   MEDIACLOSET_API_KEY = <same value as API_KEY>
+open MediaCloset.xcodeproj           # then ⌘R
 ```
 
-**Requirements:**
-- Xcode 15.0 or later
-- iOS 17.0+ deployment target
-- Go API server running locally or deployed
+Write URLs as `https:/$()/host/...`: `//` starts a comment in `.xcconfig` files. The endpoint is built into the app, so rebuild after changing it. [SECRETS_SETUP.md](SECRETS_SETUP.md) explains Debug vs Release config, and pointing the app at a Railway PR environment.
 
-## Getting Started
+A clean clone builds without any secrets files: Debug builds just warn and the app shows a configuration message.
 
-### Development Setup
+## Testing and checks
 
-1. **Start the Go API server:**
-   ```bash
-   cd api
-   cp .env.example .env
-   # Edit .env with your API keys; keep ENVIRONMENT=development
-   make run
-   ```
+**API** (from `api/`):
 
-2. **Configure iOS app:**
-   ```bash
-   cd ios
-   cp Configs/Local.secrets.xcconfig.example Configs/Local.secrets.xcconfig
-   # Edit Local.secrets.xcconfig with your endpoint and API key (see SECRETS_SETUP.md)
-   ```
-
-3. **Run iOS app in Xcode:**
-   ```bash
-   open ios/MediaCloset.xcodeproj
-   # Press ⌘R to build and run
-   ```
-
-### API Keys Required
-
-**OMDB API Key** (for movie metadata):
-- Sign up at https://www.omdbapi.com/apikey.aspx
-- Free tier: 1,000 requests/day
-
-**Discogs Personal Access Token** (for album metadata):
-1. Create account at https://www.discogs.com
-2. Go to Settings → Developers → Generate new token
-3. Copy the personal access token
-
-**Hasura** (database):
-- Set up a Hasura instance (cloud or local)
-- Get the GraphQL endpoint URL and admin secret
-
-## GraphQL API
-
-### Queries
-
-**List all movies:**
-```graphql
-query {
-  movies {
-    id
-    title
-    director
-    year
-    genre
-    coverUrl
-  }
-}
-```
-
-**List all albums:**
-```graphql
-query {
-  albums {
-    id
-    artist
-    album
-    year
-    label
-    genres
-    coverUrl
-  }
-}
-```
-
-**Lookup movie by title:**
-```graphql
-query {
-  movieByTitle(title: "The Matrix", year: 1999) {
-    title
-    director
-    posterUrl
-    plot
-  }
-}
-```
-
-**Lookup album by barcode:**
-```graphql
-query {
-  albumByBarcode(barcode: "075992739429") {
-    artist
-    album
-    year
-    genres
-    coverUrl
-  }
-}
-```
-
-### Mutations
-
-**Save a movie** (auto-fetches poster):
-```graphql
-mutation {
-  saveMovie(input: {
-    title: "Back to the Future"
-    director: "Robert Zemeckis"
-    year: 1985
-    genre: "Sci-Fi"
-  }) {
-    success
-    movie {
-      id
-      title
-      coverUrl
-    }
-    error
-  }
-}
-```
-
-**Save an album** (auto-fetches cover art):
-```graphql
-mutation {
-  saveAlbum(input: {
-    artist: "Pink Floyd"
-    album: "The Dark Side of the Moon"
-    year: 1973
-  }) {
-    success
-    album {
-      id
-      artist
-      album
-      coverUrl
-    }
-    error
-  }
-}
-```
-
-## Features
-
-- VHS/Movie tracking with OMDB integration
-- Vinyl record tracking with MusicBrainz integration
-- Barcode scanning for albums (Discogs + iTunes fallback)
-- Automatic cover art fetching
-- Input validation and error handling
-- Search and filter functionality
-- iOS native interface with SwiftUI
-
-## Development
-
-### Running Tests
-
-**Go API:**
 ```bash
-cd api
-make test              # Run all tests
-make test-coverage     # Run tests with coverage report
+make test     # go test -race ./...
+make lint     # golangci-lint (config: .golangci.yml)
+make vuln     # govulncheck
+make generate # regenerate gqlgen code after editing internal/graph/schema.graphql
 ```
 
-### Building for Production
+**iOS** (unit tests, Swift Testing):
 
-**Go API:**
 ```bash
-cd api
-make build      # Build binary to ./bin/server
-./bin/server    # Run the built binary
+xcodebuild test -project ios/MediaCloset.xcodeproj -scheme MediaCloset \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -only-testing:MediaClosetTests -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
 ```
 
-**iOS App:**
-1. Open in Xcode
-2. Select "Any iOS Device" or your device
-3. Product → Archive
-4. Distribute App
+Or ⌘U in Xcode.
 
-## Contributing
+**CI** (GitHub Actions) runs on pull requests:
+- **API workflow** (changes under `api/`): format, vet, tests, gqlgen drift check, golangci-lint and govulncheck.
+- **iOS workflow** (changes under `ios/`): builds the app and runs the unit tests on Xcode 27.2.
 
-This is a personal project, but suggestions and improvements are welcome!
+Dependabot keeps Go modules, the Docker base image and Actions up to date.
 
-## License
+## Deploying and releasing
 
-Private project - All rights reserved.
+- **API:** Railway deploys `main` automatically, and each PR gets its own environment at `helpful-emotion-mediacloset-pr-<N>.up.railway.app`. See [api/DEPLOYMENT.md](api/DEPLOYMENT.md).
+- **iOS:** Archive in Xcode (Release reads `Configs/Production.secrets.xcconfig`) and upload with the Organizer. The version is `MARKETING_VERSION` (currently 1.0.0). The build number is set automatically from the git commit count. Keep the App Privacy answers in App Store Connect in line with `ios/MediaCloset/PrivacyInfo.xcprivacy`.
+
+## More docs
+
+- [SECRETS_SETUP.md](SECRETS_SETUP.md): iOS API endpoint and key configuration.
+- [api/DEPLOYMENT.md](api/DEPLOYMENT.md): Railway setup, variables, troubleshooting, rollback.
+- [documentation/how_to_perform_an_api_update.md](documentation/how_to_perform_an_api_update.md): changing a field end to end (database → Hasura → API → iOS).
+- [CLAUDE.md](CLAUDE.md): commands and conventions for working in this repo with Claude Code.
+
+The GraphQL schema itself is the reference for queries and mutations: [`api/internal/graph/schema.graphql`](api/internal/graph/schema.graphql).
 
 ## Acknowledgments
 
-- [OMDB API](https://www.omdbapi.com/) - Movie database
-- [MusicBrainz](https://musicbrainz.org/) - Music metadata
-- [Discogs](https://www.discogs.com/) - Music database and marketplace
-- [iTunes Search API](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/) - Apple music catalog
-- [Hasura](https://hasura.io/) - GraphQL database layer
+[OMDB](https://www.omdbapi.com/) · [MusicBrainz](https://musicbrainz.org/) · [Discogs](https://www.discogs.com/) · [iTunes Search API](https://performance-partners.apple.com/search-api) · [Hasura](https://hasura.io/)
+
+## License
+
+Private project. All rights reserved.

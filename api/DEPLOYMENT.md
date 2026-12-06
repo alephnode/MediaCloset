@@ -32,6 +32,7 @@ In Railway dashboard, go to Variables and add the following:
 **Required Variables:**
 ```
 API_KEY=<generate-a-secure-random-key>
+JWT_SECRET=<generate-a-secure-random-key>
 ENVIRONMENT=production
 HASURA_ENDPOINT=<your-hasura-graphql-endpoint>
 HASURA_ADMIN_SECRET=<your-hasura-admin-secret>
@@ -43,10 +44,20 @@ OMDB_API_KEY=<your-omdb-api-key>
 PORT=8080
 DISCOGS_CONSUMER_KEY=<your-discogs-key>
 DISCOGS_CONSUMER_SECRET=<your-discogs-secret>
-LASTFM_API_KEY=<your-lastfm-key>
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=<for S3 uploads and SES email>
+AWS_SECRET_ACCESS_KEY=<...>
+AWS_SES_FROM_EMAIL=<verified SES sender>
+S3_BUCKET=<cover image bucket>
+S3_URL_PREFIX=<public URL prefix for that bucket>
+MINIMUM_IOS_VERSION=1.0.0
+FORCE_UPDATE_MESSAGE=<text for the force-update screen>
+APP_STORE_URL=<App Store link for that screen>
 ENABLE_CACHE=false
 ENABLE_RATE_LIMIT=true
 ```
+
+The README's variable table describes each one. `MINIMUM_IOS_VERSION` must be 1–3 dot-separated numbers (e.g. `1.0.0`), or the server refuses to start.
 
 **Generating a Secure API Key:**
 ```bash
@@ -72,6 +83,12 @@ openssl rand -base64 32
 Your API will be available at:
 - GraphQL endpoint: `https://your-app.railway.app/query`
 - Health check: `https://your-app.railway.app/health`
+
+`railway.json` makes Railway wait for `/health` to pass before switching traffic to a new deploy, and starts `/server` directly (the image is distroless, with no shell). `/health` reports the deployed commit SHA as `version`.
+
+### PR environments
+
+With PR environments enabled, every pull request gets its own deployment at `https://helpful-emotion-mediacloset-pr-<N>.up.railway.app`, using a copy of production's variables. It's deleted when the PR merges or closes. To try the app against one, point `MEDIACLOSET_API_ENDPOINT` in `ios/Configs/Local.secrets.xcconfig` at it and rebuild; switch back once the PR merges.
 
 ## Testing the Deployment
 
@@ -114,13 +131,13 @@ Expected response:
 
 Update your iOS app's configuration to use the production URL:
 
-### In `ios/Configs/Local.secrets.xcconfig`:
+Release builds (Archive) read `ios/Configs/Production.secrets.xcconfig`; Debug builds read `ios/Configs/Local.secrets.xcconfig`:
 ```
-MEDIACLOSET_API_ENDPOINT = https://your-app.railway.app/query
+MEDIACLOSET_API_ENDPOINT = https:/$()/your-app.railway.app/query
 MEDIACLOSET_API_KEY = <your-production-api-key>
 ```
 
-Or create a separate `Production.secrets.xcconfig` for production builds.
+`//` starts a comment in `.xcconfig` files, hence `https:/$()/`. See [SECRETS_SETUP.md](../SECRETS_SETUP.md).
 
 ## Monitoring
 
@@ -138,7 +155,8 @@ Railway provides built-in monitoring:
 
 ### Server Crashes on Startup
 - Check environment variables are set correctly
-- Verify API_KEY, HASURA_ENDPOINT, and HASURA_ADMIN_SECRET are present
+- Verify the required variables are present: `API_KEY`, `JWT_SECRET`, `HASURA_ENDPOINT`, `HASURA_ADMIN_SECRET`, `OMDB_API_KEY`
+- `ENVIRONMENT` must be exactly `development` or `production`, and `MINIMUM_IOS_VERSION` a plain version like `1.0.0`
 - Check the logs for specific error messages
 
 ### API Returns 401 Unauthorized
@@ -147,9 +165,9 @@ Railway provides built-in monitoring:
 - Check the API key doesn't have extra spaces or newlines
 
 ### API Returns 429 Rate Limit Exceeded
-- You're exceeding 100 requests/minute
-- Wait for the rate limit to reset
-- Consider increasing the rate limit in `internal/middleware/ratelimit.go`
+- The general limit is 100 requests/minute (burst 20) per user, or per client IP when signed out
+- Sign-in has its own limits: 3 login code requests per email per 15 minutes, and 5 wrong guesses per code before it's locked
+- Wait for the limit to reset, or adjust `internal/middleware/ratelimit.go` / `internal/services/login_attempts.go`
 
 ## Rollback
 
@@ -170,6 +188,7 @@ docker build -t mediacloset-api .
 # Run the container
 docker run -p 8080:8080 \
   -e API_KEY=test-key \
+  -e JWT_SECRET=test-jwt-secret \
   -e ENVIRONMENT=development \
   -e HASURA_ENDPOINT=your-hasura-url \
   -e HASURA_ADMIN_SECRET=your-secret \
@@ -184,7 +203,7 @@ curl http://localhost:8080/health
 
 Before deploying to production:
 
-- ✅ Generate a strong, unique API_KEY
+- ✅ Generate a strong, unique API_KEY and JWT_SECRET
 - ✅ Use HTTPS only (Railway provides this automatically)
 - ✅ Verify rate limiting is enabled (ENABLE_RATE_LIMIT=true)
 - ✅ Keep HASURA_ADMIN_SECRET secure and don't share it
