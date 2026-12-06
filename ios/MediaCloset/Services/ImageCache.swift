@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import SwiftUI
 
 /// Thread-safe image cache with memory and disk layers
@@ -144,7 +145,7 @@ actor ImageCache {
             
             return image
         } catch {
-            print("[ImageCache] Failed to fetch image: \(error)")
+            Logger.images.error("Failed to fetch image: \(String(describing: error), privacy: .private)")
             return nil
         }
     }

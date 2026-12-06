@@ -5,6 +5,7 @@
 //  Created by Stephen Ward on 10/11/25.
 //
 import SwiftUI
+import os
 
 struct RecordEditView: View {
     let recordId: String
@@ -120,7 +121,7 @@ struct RecordEditView: View {
         defer { isLoading = false }
         do {
             guard let record = try await MediaClosetAPIClient.shared.fetchAlbum(id: recordId) else {
-                print("[RecordEditView] Album not found")
+                Logger.ui.error("Album not found")
                 return
             }
             artist = record.artist
@@ -140,7 +141,7 @@ struct RecordEditView: View {
                 genresCSV = genres.joined(separator: ", ")
             }
         } catch {
-            print("[RecordEditView] Load error:", error)
+            Logger.ui.error("Load error: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -156,9 +157,7 @@ struct RecordEditView: View {
             do {
                 finalCoverUrl = try await ImageUploadService.shared.upload(image)
             } catch {
-                #if DEBUG
-                print("[RecordEditView] Image upload failed: \(error)")
-                #endif
+                Logger.ui.error("Image upload failed: \(String(describing: error), privacy: .private)")
                 errorAlert = "Failed to upload image: \(error.localizedDescription)"
                 showingErrorAlert = true
                 return
@@ -201,16 +200,12 @@ struct RecordEditView: View {
                 dismiss()
             } else {
                 let errorMsg = response.error ?? "Unknown error"
-                #if DEBUG
-                print("[RecordEditView] Failed to update album: \(errorMsg)")
-                #endif
+                Logger.ui.error("Failed to update album: \(errorMsg, privacy: .private)")
                 errorAlert = errorMsg
                 showingErrorAlert = true
             }
         } catch {
-            #if DEBUG
-            print("[RecordEditView] Save error:", error)
-            #endif
+            Logger.ui.error("Save error: \(String(describing: error), privacy: .private)")
             errorAlert = "Failed to save: \(error.localizedDescription)"
             showingErrorAlert = true
         }

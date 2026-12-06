@@ -5,6 +5,7 @@
 //  Created by Stephen Ward on 10/11/25.
 //
 import Foundation
+import os
 import UIKit
 import Combine
 
@@ -117,11 +118,9 @@ final class VHSVM: ObservableObject {
             totalCount = connection.pageInfo.totalCount
             currentOffset = items.count
 
-            #if DEBUG
-            print("[VHSVM] Loaded \(items.count) of \(totalCount) movies, hasNextPage: \(hasNextPage)")
-            #endif
+            Logger.networking.debug("Loaded \(self.items.count, privacy: .public) of \(self.totalCount, privacy: .public) movies, hasNextPage: \(self.hasNextPage, privacy: .public)")
         } catch {
-            print("[VHSVM] VHS fetch error:", error)
+            Logger.networking.error("VHS fetch error: \(String(describing: error), privacy: .private)")
             errorMessage = "Failed to load movies: \(error.localizedDescription)"
         }
     }
@@ -158,11 +157,9 @@ final class VHSVM: ObservableObject {
             hasNextPage = connection.pageInfo.hasNextPage
             currentOffset = items.count
 
-            #if DEBUG
-            print("[VHSVM] Loaded more: now \(items.count) of \(totalCount) movies, hasNextPage: \(hasNextPage)")
-            #endif
+            Logger.networking.debug("Loaded more: now \(self.items.count, privacy: .public) of \(self.totalCount, privacy: .public) movies, hasNextPage: \(self.hasNextPage, privacy: .public)")
         } catch {
-            print("[VHSVM] Load more error:", error)
+            Logger.networking.error("Load more error: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -203,15 +200,13 @@ final class VHSVM: ObservableObject {
                 items.removeAll { $0.id == id }
                 totalCount -= 1
                 currentOffset = items.count
-                #if DEBUG
-                print("[VHSVM] Successfully deleted movie \(id)")
-                #endif
+                Logger.networking.info("Deleted movie \(id, privacy: .private)")
             } else {
                 let errorMsg = response.error ?? "Unknown error"
-                print("[VHSVM] Failed to delete movie: \(errorMsg)")
+                Logger.networking.error("Failed to delete movie: \(errorMsg, privacy: .private)")
             }
         } catch {
-            print("[VHSVM] Delete VHS error:", error)
+            Logger.networking.error("Delete VHS error: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -220,13 +215,11 @@ final class VHSVM: ObservableObject {
     private func retryLoadWithSecretRefresh() async {
         let secretsAvailable = SecretsManager.shared.isConfigured
 
-        #if DEBUG
         if !secretsAvailable {
-            print("[VHSVM] Secrets still not available after refresh attempt")
+            Logger.secrets.error("Secrets still not available after refresh attempt")
         } else {
-            print("[VHSVM] Secrets are now available, retrying load...")
+            Logger.secrets.info("Secrets are now available, retrying load")
         }
-        #endif
 
         await load()
     }

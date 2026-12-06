@@ -3,6 +3,7 @@
 //  MediaCloset
 //
 import Foundation
+import os
 import UIKit
 import Combine
 
@@ -108,11 +109,9 @@ final class CassettesVM: ObservableObject {
             totalCount = connection.pageInfo.totalCount
             currentOffset = items.count
 
-            #if DEBUG
-            print("[CassettesVM] Loaded \(items.count) of \(totalCount) cassettes, hasNextPage: \(hasNextPage)")
-            #endif
+            Logger.networking.debug("Loaded \(self.items.count, privacy: .public) of \(self.totalCount, privacy: .public) cassettes, hasNextPage: \(self.hasNextPage, privacy: .public)")
         } catch {
-            print("[CassettesVM] Cassettes fetch error:", error)
+            Logger.networking.error("Cassettes fetch error: \(String(describing: error), privacy: .private)")
             errorMessage = "Failed to load cassettes: \(error.localizedDescription)"
         }
     }
@@ -149,11 +148,9 @@ final class CassettesVM: ObservableObject {
             hasNextPage = connection.pageInfo.hasNextPage
             currentOffset = items.count
 
-            #if DEBUG
-            print("[CassettesVM] Loaded more: now \(items.count) of \(totalCount) cassettes, hasNextPage: \(hasNextPage)")
-            #endif
+            Logger.networking.debug("Loaded more: now \(self.items.count, privacy: .public) of \(self.totalCount, privacy: .public) cassettes, hasNextPage: \(self.hasNextPage, privacy: .public)")
         } catch {
-            print("[CassettesVM] Load more error:", error)
+            Logger.networking.error("Load more error: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -189,15 +186,13 @@ final class CassettesVM: ObservableObject {
                 items.removeAll { $0.id == id }
                 totalCount -= 1
                 currentOffset = items.count
-                #if DEBUG
-                print("[CassettesVM] Successfully deleted cassette \(id)")
-                #endif
+                Logger.networking.info("Deleted cassette \(id, privacy: .private)")
             } else {
                 let errorMsg = response.error ?? "Unknown error"
-                print("[CassettesVM] Failed to delete cassette: \(errorMsg)")
+                Logger.networking.error("Failed to delete cassette: \(errorMsg, privacy: .private)")
             }
         } catch {
-            print("[CassettesVM] Delete cassette error:", error)
+            Logger.networking.error("Delete cassette error: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -206,13 +201,11 @@ final class CassettesVM: ObservableObject {
     private func retryLoadWithSecretRefresh() async {
         let secretsAvailable = SecretsManager.shared.isConfigured
 
-        #if DEBUG
         if !secretsAvailable {
-            print("[CassettesVM] Secrets still not available after refresh attempt")
+            Logger.secrets.error("Secrets still not available after refresh attempt")
         } else {
-            print("[CassettesVM] Secrets are now available, retrying load...")
+            Logger.secrets.info("Secrets are now available, retrying load")
         }
-        #endif
 
         await load()
     }

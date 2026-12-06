@@ -5,6 +5,7 @@
 //  Created by Stephen Ward on 10/11/25.
 //
 import SwiftUI
+import os
 
 struct VHSFormView: View {
     var existing: VHSListItem? = nil
@@ -174,28 +175,22 @@ struct VHSFormView: View {
             )
 
             if response.success {
-                #if DEBUG
-                print("[VHSFormView] Movie saved successfully")
+                Logger.ui.info("Movie saved successfully")
                 if let movie = response.movie {
-                    print("[VHSFormView] Saved movie: \(movie.title), coverUrl: \(movie.coverUrl ?? "none")")
+                    Logger.ui.debug("Saved movie: \(movie.title, privacy: .private), coverUrl: \(movie.coverUrl ?? "none", privacy: .private)")
                 }
-                #endif
                 onSaved()
                 dismiss()
             } else {
                 // Show error from API
                 let errorMessage = response.error ?? "Unknown error occurred"
-                #if DEBUG
-                print("[VHSFormView] Save failed: \(errorMessage)")
-                #endif
+                Logger.ui.error("Save failed: \(errorMessage, privacy: .private)")
                 errorAlert = errorMessage
                 showingErrorAlert = true
             }
         } catch {
             // Show network/connection error
-            #if DEBUG
-            print("[VHSFormView] Save error: \(error)")
-            #endif
+            Logger.ui.error("Save error: \(String(describing: error), privacy: .private)")
             errorAlert = "Failed to save movie: \(error.localizedDescription)"
             showingErrorAlert = true
         }
@@ -225,14 +220,10 @@ struct VHSFormView: View {
                     coverURL = fetchedPoster
                 }
 
-                #if DEBUG
-                print("[VHSFormView] Fetched movie data from source: \(data.source ?? "unknown")")
-                #endif
+                Logger.ui.debug("Fetched movie data from source: \(data.source ?? "unknown", privacy: .public)")
             }
         } catch {
-            #if DEBUG
-            print("[VHSFormView] Failed to fetch movie data: \(error)")
-            #endif
+            Logger.ui.error("Failed to fetch movie data: \(String(describing: error), privacy: .private)")
         }
 
         isFetchingData = false
@@ -260,20 +251,14 @@ struct VHSFormView: View {
                     coverURL = fetchedPoster
                 }
 
-                #if DEBUG
-                print("[VHSFormView] Populated form with barcode data from source: \(data.source ?? "unknown")")
-                #endif
+                Logger.ui.debug("Populated form with barcode data from source: \(data.source ?? "unknown", privacy: .public)")
             } else {
-                #if DEBUG
-                print("[VHSFormView] No movie data found for barcode: \(barcode)")
-                #endif
+                Logger.ui.debug("No movie data found for barcode: \(barcode, privacy: .private)")
             }
         } catch {
             // Movie barcode lookup is not yet implemented on the backend
-            #if DEBUG
-            print("[VHSFormView] Barcode lookup error: \(error)")
-            print("[VHSFormView] Note: Movie barcode lookup is not yet implemented on the backend")
-            #endif
+            Logger.ui.error("Barcode lookup error: \(String(describing: error), privacy: .private)")
+            Logger.ui.debug("Note: Movie barcode lookup is not yet implemented on the backend")
         }
 
         isFetchingBarcodeData = false

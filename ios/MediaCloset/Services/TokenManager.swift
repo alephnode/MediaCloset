@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import Security
 
 /// Generic-password storage keyed by account name. `KeychainTokenStore` is the real
@@ -88,11 +89,9 @@ final class TokenManager {
 
         let status = store.add(data, account: tokenKey)
 
-        #if DEBUG
         if status != errSecSuccess {
-            print("[TokenManager] Failed to save token: \(status)")
+            Logger.auth.error("Failed to save token: \(status, privacy: .public)")
         }
-        #endif
 
         return status == errSecSuccess
     }
@@ -163,9 +162,7 @@ final class TokenManager {
         deleteUserId()
         deleteUserEmail()
 
-        #if DEBUG
-        print("[TokenManager] Cleared all authentication data")
-        #endif
+        Logger.auth.info("Cleared all authentication data")
     }
 
     // MARK: - Private

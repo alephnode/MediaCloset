@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import os
 
 struct VHSDetailView: View {
     let vhsId: String
@@ -135,7 +136,7 @@ struct VHSDetailView: View {
                 vhs = VHSDetail(from: data)
             }
         } catch {
-            print("[VHSDetailView] Error loading VHS detail:", error)
+            Logger.ui.error("Error loading VHS detail: \(String(describing: error), privacy: .private)")
         }
     }
 }
