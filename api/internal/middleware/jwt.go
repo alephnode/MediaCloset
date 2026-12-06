@@ -36,24 +36,16 @@ func JWTAuth(authService *services.AuthService) func(http.Handler) http.Handler 
 				return
 			}
 
-			// Get token from Authorization header
-			authHeader := r.Header.Get("Authorization")
-			if authHeader == "" {
-				// Try to get from query parameter (for GraphQL playground)
-				authHeader = r.URL.Query().Get("token")
-			}
+			// The token is only read from an "Authorization: Bearer <token>"
+			// header. Tokens in URLs end up in logs, so there is no query
+			// parameter fallback.
+			tokenString, ok := bearerToken(r.Header.Get("Authorization"))
 
 			// If no token provided, continue without authentication
 			// Individual resolvers will check for auth as needed
-			if authHeader == "" {
+			if !ok {
 				next.ServeHTTP(w, r)
 				return
-			}
-
-			// Extract token from "Bearer <token>" format
-			tokenString := authHeader
-			if strings.HasPrefix(authHeader, "Bearer ") {
-				tokenString = strings.TrimPrefix(authHeader, "Bearer ")
 			}
 
 			// Validate token
@@ -75,6 +67,21 @@ func JWTAuth(authService *services.AuthService) func(http.Handler) http.Handler 
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
+}
+
+// bearerToken returns the token from an Authorization header of the form
+// "Bearer <token>". The scheme is case-insensitive (RFC 9110); anything else,
+// including a raw token with no scheme, yields no token.
+func bearerToken(header string) (string, bool) {
+	scheme, token, found := strings.Cut(header, " ")
+	if !found || !strings.EqualFold(scheme, "Bearer") {
+		return "", false
+	}
+	token = strings.TrimSpace(token)
+	if token == "" {
+		return "", false
+	}
+	return token, true
 }
 
 // GetUserFromContext extracts user information from the request context

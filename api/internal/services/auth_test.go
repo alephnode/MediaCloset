@@ -14,7 +14,7 @@ import (
 
 // fakeHasura is an in-memory stand-in for the Hasura login_codes and users
 // tables, served over httptest. It applies the same filters as the real
-// VerifyLoginCode query (matching code, not expired, not used), using now as
+// ConsumeLoginCode mutation (matching code, not expired, not used), using now as
 // the clock so expiry can be tested without sleeping.
 type fakeHasura struct {
 	mu          sync.Mutex
@@ -119,17 +119,14 @@ func (f *fakeHasura) handle(w http.ResponseWriter, r *http.Request) {
 		f.codes[email][code] = &fakeLoginCode{expiresAt: expiresAt}
 		f.latest[email] = code
 		data = map[string]interface{}{"insert_login_codes_one": map[string]interface{}{"id": "code-id"}}
-	case "VerifyLoginCode":
-		rows := []interface{}{}
+	case "ConsumeLoginCode":
+		// Check and mark used under f.mu, like the single UPDATE in Postgres
+		affected := 0
 		if c, ok := f.codes[email][code]; ok && !c.used && c.expiresAt.After(f.now()) {
-			rows = append(rows, map[string]interface{}{"id": "code-id"})
-		}
-		data = map[string]interface{}{"login_codes": rows}
-	case "MarkCodeAsUsed":
-		if c, ok := f.codes[email][code]; ok {
 			c.used = true
+			affected = 1
 		}
-		data = map[string]interface{}{"update_login_codes": map[string]interface{}{"affected_rows": 1}}
+		data = map[string]interface{}{"update_login_codes": map[string]interface{}{"affected_rows": affected}}
 	case "InvalidateLoginCodes":
 		f.invalidated++
 		for _, c := range f.codes[email] {

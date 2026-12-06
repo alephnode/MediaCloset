@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"math/big"
 	"strings"
 	"time"
 
@@ -66,6 +67,9 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
+// tokenIssuer is the iss claim generateToken sets and ValidateToken requires.
+const tokenIssuer = "mediacloset"
+
 // RequestLoginCode generates a login code for the given email
 func (a *AuthService) RequestLoginCode(ctx context.Context, email string) error {
 	// Normalize email (lowercase)
@@ -124,8 +128,9 @@ func (a *AuthService) VerifyLoginCode(ctx context.Context, email string, code st
 		return "", nil, ErrTooManyVerifyAttempts
 	}
 
-	// Verify the code
-	valid, err := a.verifyLoginCode(ctx, email, code)
+	// Check the code and mark it used in one step, so it can only be used once
+	// even when several requests submit it at the same time
+	valid, err := a.consumeLoginCode(ctx, email, code)
 	if err != nil {
 		return "", nil, fmt.Errorf("failed to verify login code: %w", err)
 	}
@@ -153,13 +158,6 @@ func (a *AuthService) VerifyLoginCode(ctx context.Context, email string, code st
 		return "", nil, fmt.Errorf("user not found")
 	}
 
-	// Mark code as used
-	err = a.markCodeAsUsed(ctx, email, code)
-	if err != nil {
-		// Log but don't fail - code is already validated
-		fmt.Printf("[Auth] Warning: failed to mark code as used: %v\n", err)
-	}
-
 	// Generate JWT token
 	token, err := a.generateToken(user.ID, user.Email)
 	if err != nil {
@@ -171,13 +169,15 @@ func (a *AuthService) VerifyLoginCode(ctx context.Context, email string, code st
 
 // ValidateToken validates a JWT token and returns the user ID
 func (a *AuthService) ValidateToken(tokenString string) (string, string, error) {
-	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
-		// Validate signing method
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-		}
+	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(*jwt.Token) (interface{}, error) {
 		return []byte(a.jwtSecret), nil
-	})
+	},
+		// Only the algorithm generateToken uses; this rejects alg "none", RSA
+		// and the other HMAC variants
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
+		jwt.WithIssuer(tokenIssuer),
+		jwt.WithExpirationRequired(),
+	)
 
 	if err != nil {
 		return "", "", fmt.Errorf("failed to parse token: %w", err)
@@ -411,60 +411,18 @@ func (a *AuthService) storeLoginCode(ctx context.Context, email string, code str
 	return nil
 }
 
-func (a *AuthService) verifyLoginCode(ctx context.Context, email string, code string) (bool, error) {
+// consumeLoginCode marks the login code used if it matches email, is unused
+// and has not expired, and reports whether it did. The check and the update
+// are a single Hasura mutation, so concurrent requests can't both use a code.
+func (a *AuthService) consumeLoginCode(ctx context.Context, email string, code string) (bool, error) {
 	query := `
-		query VerifyLoginCode($email: String!, $code: String!) {
-			login_codes(
+		mutation ConsumeLoginCode($email: String!, $code: String!) {
+			update_login_codes(
 				where: {
 					email: {_eq: $email}
 					code: {_eq: $code}
 					expires_at: {_gt: "now()"}
 					used_at: {_is_null: true}
-				}
-				limit: 1
-				order_by: {created_at: desc}
-			) {
-				id
-				expires_at
-			}
-		}
-	`
-
-	req := GraphQLRequest{
-		Query:         query,
-		OperationName: "VerifyLoginCode",
-		Variables: map[string]interface{}{
-			"email": email,
-			"code":  code,
-		},
-	}
-
-	resp, err := a.hasuraClient.Execute(ctx, req)
-	if err != nil {
-		return false, fmt.Errorf("failed to execute query: %w", err)
-	}
-
-	codesData, ok := resp.Data["login_codes"]
-	if !ok {
-		return false, nil
-	}
-
-	codesList, ok := codesData.([]interface{})
-	if !ok || len(codesList) == 0 {
-		return false, nil
-	}
-
-	// Code is valid
-	return true, nil
-}
-
-func (a *AuthService) markCodeAsUsed(ctx context.Context, email string, code string) error {
-	query := `
-		mutation MarkCodeAsUsed($email: String!, $code: String!) {
-			update_login_codes(
-				where: {
-					email: {_eq: $email}
-					code: {_eq: $code}
 				}
 				_set: {used_at: "now()"}
 			) {
@@ -475,19 +433,29 @@ func (a *AuthService) markCodeAsUsed(ctx context.Context, email string, code str
 
 	req := GraphQLRequest{
 		Query:         query,
-		OperationName: "MarkCodeAsUsed",
+		OperationName: "ConsumeLoginCode",
 		Variables: map[string]interface{}{
 			"email": email,
 			"code":  code,
 		},
 	}
 
-	_, err := a.hasuraClient.Execute(ctx, req)
+	resp, err := a.hasuraClient.Execute(ctx, req)
 	if err != nil {
-		return fmt.Errorf("failed to mark code as used: %w", err)
+		return false, fmt.Errorf("failed to execute mutation: %w", err)
 	}
 
-	return nil
+	result, ok := resp.Data["update_login_codes"].(map[string]interface{})
+	if !ok {
+		return false, fmt.Errorf("unexpected update_login_codes response")
+	}
+	// JSON numbers decode as float64
+	affected, ok := result["affected_rows"].(float64)
+	if !ok {
+		return false, fmt.Errorf("unexpected affected_rows in update_login_codes response")
+	}
+
+	return affected > 0, nil
 }
 
 // invalidateLoginCodes marks all unused login codes for email as used, so
@@ -531,7 +499,7 @@ func (a *AuthService) generateToken(userID string, email string) (string, error)
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expirationTime),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			Issuer:    "mediacloset",
+			Issuer:    tokenIssuer,
 		},
 	}
 
@@ -546,14 +514,14 @@ func (a *AuthService) generateToken(userID string, email string) (string, error)
 
 // Helper functions
 
+// generateLoginCode returns a uniformly random 6-digit code (000000-999999).
 func generateLoginCode() string {
-	// Generate a 6-digit code (000000-999999)
-	// Use crypto/rand for secure random number generation
-	bytes := make([]byte, 4)
-	rand.Read(bytes)
-	// Convert bytes to a number and take modulo 1000000
-	codeNum := uint32(bytes[0])<<24 | uint32(bytes[1])<<16 | uint32(bytes[2])<<8 | uint32(bytes[3])
-	return fmt.Sprintf("%06d", codeNum%1000000)
+	n, err := rand.Int(rand.Reader, big.NewInt(1_000_000))
+	if err != nil {
+		// crypto/rand only fails if the OS random source is broken
+		panic(fmt.Sprintf("crypto/rand failed: %v", err))
+	}
+	return fmt.Sprintf("%06d", n.Int64())
 }
 
 func normalizeEmail(email string) string {
