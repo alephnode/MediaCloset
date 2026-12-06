@@ -4,7 +4,7 @@
 //
 //  Created by Stephen Ward on 10/11/25.
 //
-enum GQL {
+nonisolated enum GQL {
     // LIST RECORDS (with optional search)
     static let queryRecords = """
     query Records($pattern: String!, $limit: Int = 50, $offset: Int = 0) {

@@ -8,7 +8,8 @@ import os
 
 /// Shared loggers for the app. Filter Console.app (or Xcode's console) by the
 /// app's bundle identifier as the subsystem, and by category.
-extension Logger {
+/// `Logger` is `Sendable`, so the loggers are usable from any isolation.
+nonisolated extension Logger {
     private static let subsystem = Bundle.main.bundleIdentifier ?? "com.alephnode.MediaCloset"
 
     /// API requests and responses, data loading, version checks.

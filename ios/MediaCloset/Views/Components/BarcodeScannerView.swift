@@ -127,46 +127,44 @@ struct BarcodeScannerRepresentable: UIViewRepresentable {
     }
     
     func updateUIView(_ uiView: UIView, context: Context) {
-        guard let coordinator = context.coordinator as? Coordinator else { return }
-        
+        let coordinator = context.coordinator
+
         // Update preview layer frame when view bounds change
         coordinator.updatePreviewLayerFrame()
-        
+
         if isScanning {
             coordinator.startScanning()
         } else {
             coordinator.stopScanning()
         }
     }
-    
+
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
-    
-    class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
+
+    @MainActor
+    final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         let parent: BarcodeScannerRepresentable
-        var captureSession: AVCaptureSession?
+        private let camera = BarcodeCaptureSession()
         var previewLayer: AVCaptureVideoPreviewLayer?
         var containerView: UIView?
         private var isSessionConfigured = false
-        
+
         init(_ parent: BarcodeScannerRepresentable) {
             self.parent = parent
             super.init()
         }
-        
+
         func setupCamera() {
             // Check camera permission first
             switch AVCaptureDevice.authorizationStatus(for: .video) {
             case .authorized:
                 configureCameraSession()
             case .notDetermined:
-                AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                    DispatchQueue.main.async {
-                        if granted {
-                            self?.configureCameraSession()
-                        }
-                    }
+                Task { [weak self] in
+                    guard await AVCaptureDevice.requestAccess(for: .video) else { return }
+                    self?.configureCameraSession()
                 }
             case .denied, .restricted:
                 Logger.ui.error("Camera access denied")
@@ -174,114 +172,57 @@ struct BarcodeScannerRepresentable: UIViewRepresentable {
                 Logger.ui.error("Unknown camera authorization status")
             }
         }
-        
+
         private func configureCameraSession() {
-            let captureSession = AVCaptureSession()
-            self.captureSession = captureSession
-            
-            // Configure session on background queue
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                guard let self = self else { return }
-                
-                captureSession.beginConfiguration()
-                
-                // Set session preset
-                if captureSession.canSetSessionPreset(.high) {
-                    captureSession.sessionPreset = .high
-                }
-                
-                // Add video input
-                guard let videoCaptureDevice = AVCaptureDevice.default(for: .video) else {
-                    Logger.ui.error("No video capture device available")
-                    captureSession.commitConfiguration()
-                    return
-                }
-                
-                do {
-                    let videoInput = try AVCaptureDeviceInput(device: videoCaptureDevice)
-                    if captureSession.canAddInput(videoInput) {
-                        captureSession.addInput(videoInput)
-                    }
-                } catch {
-                    Logger.ui.error("Error creating video input: \(String(describing: error), privacy: .private)")
-                    captureSession.commitConfiguration()
-                    return
-                }
-                
-                // Add metadata output
-                let metadataOutput = AVCaptureMetadataOutput()
-                if captureSession.canAddOutput(metadataOutput) {
-                    captureSession.addOutput(metadataOutput)
-                    
-                    metadataOutput.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
-                    metadataOutput.metadataObjectTypes = [
-                        .ean8, .ean13, .pdf417, .qr, .code128, .code39, .code93, .upce
-                    ]
-                }
-                
-                captureSession.commitConfiguration()
-                
-                // Mark session as configured
+            camera.configure(metadataDelegate: self) { [weak self] in
+                guard let self else { return }
+                // Mark session as configured, then create the preview layer
                 self.isSessionConfigured = true
-                
-                // Create preview layer on main queue
-                DispatchQueue.main.async { [weak self] in
-                    self?.setupPreviewLayer()
-                }
+                self.setupPreviewLayer()
             }
         }
-        
+
         private func setupPreviewLayer() {
-            guard let captureSession = captureSession,
-                  let containerView = containerView else { return }
-            
-            let previewLayer = AVCaptureVideoPreviewLayer(session: captureSession)
+            guard let containerView = containerView else { return }
+
+            let previewLayer = camera.makePreviewLayer()
             previewLayer.videoGravity = .resizeAspectFill
             previewLayer.frame = containerView.layer.bounds
-            
+
             containerView.layer.addSublayer(previewLayer)
             self.previewLayer = previewLayer
-            
+
             // Start the session only after everything is set up
             startSessionIfReady()
         }
-        
+
         private func startSessionIfReady() {
-            guard isSessionConfigured,
-                  let captureSession = captureSession,
-                  !captureSession.isRunning else { return }
-            
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                self?.captureSession?.startRunning()
-            }
+            guard isSessionConfigured else { return }
+            camera.start()
         }
-        
+
         func updatePreviewLayerFrame() {
             guard let previewLayer = previewLayer,
                   let containerView = containerView else { return }
-            
+
             previewLayer.frame = containerView.layer.bounds
         }
-        
+
         func startScanning() {
             startSessionIfReady()
         }
-        
+
         func stopScanning() {
-            guard let captureSession = captureSession else { return }
-            
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                if captureSession.isRunning {
-                    self?.captureSession?.stopRunning()
-                }
-            }
+            camera.stop()
         }
-        
-        func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
-            if let metadataObject = metadataObjects.first {
-                guard let readableObject = metadataObject as? AVMetadataMachineReadableCodeObject else { return }
-                guard let stringValue = readableObject.stringValue else { return }
-                
+
+        // AVFoundation calls this on the queue given to setMetadataObjectsDelegate,
+        // which is the main queue (see BarcodeCaptureSession.configure).
+        nonisolated func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
+            guard let readableObject = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
+                  let stringValue = readableObject.stringValue else { return }
+
+            MainActor.assumeIsolated {
                 // Stop scanning and return the barcode
                 stopScanning()
                 parent.onBarcodeScanned(stringValue)
@@ -290,3 +231,89 @@ struct BarcodeScannerRepresentable: UIViewRepresentable {
     }
 }
 
+/// Owns the camera capture self.session. Its calls block, so they all run on a private
+/// serial queue instead of the main thread, as AVFoundation recommends.
+///
+/// `@unchecked Sendable`: AVCaptureSession isn't `Sendable`. Every use of `session`
+/// happens on `sessionQueue`, except `makePreviewLayer()`, which hands the session to
+/// a preview layer on the main thread, as AVFoundation documents.
+nonisolated final class BarcodeCaptureSession: @unchecked Sendable {
+    private let session = AVCaptureSession()
+    private let sessionQueue = DispatchQueue(label: "com.alephnode.MediaCloset.barcode-capture", qos: .userInitiated)
+
+    /// Adds the camera input and a barcode output whose results go to `metadataDelegate`
+    /// on the main queue, then calls `onConfigured` on the main actor. If the camera
+    /// can't be used, it logs the problem and doesn't call `onConfigured`.
+    func configure(
+        metadataDelegate: any AVCaptureMetadataOutputObjectsDelegate & Sendable,
+        onConfigured: @escaping @MainActor @Sendable () -> Void
+    ) {
+        sessionQueue.async {
+            self.session.beginConfiguration()
+
+            // Set session preset
+            if self.session.canSetSessionPreset(.high) {
+                self.session.sessionPreset = .high
+            }
+
+            // Add video input
+            guard let videoCaptureDevice = AVCaptureDevice.default(for: .video) else {
+                Logger.ui.error("No video capture device available")
+                self.session.commitConfiguration()
+                return
+            }
+
+            do {
+                let videoInput = try AVCaptureDeviceInput(device: videoCaptureDevice)
+                if self.session.canAddInput(videoInput) {
+                    self.session.addInput(videoInput)
+                }
+            } catch {
+                Logger.ui.error("Error creating video input: \(String(describing: error), privacy: .private)")
+                self.session.commitConfiguration()
+                return
+            }
+
+            // Add metadata output
+            let metadataOutput = AVCaptureMetadataOutput()
+            if self.session.canAddOutput(metadataOutput) {
+                self.session.addOutput(metadataOutput)
+
+                metadataOutput.setMetadataObjectsDelegate(metadataDelegate, queue: DispatchQueue.main)
+                metadataOutput.metadataObjectTypes = [
+                    .ean8, .ean13, .pdf417, .qr, .code128, .code39, .code93, .upce
+                ]
+            }
+
+            self.session.commitConfiguration()
+
+            Task { @MainActor in
+                onConfigured()
+            }
+        }
+    }
+
+    /// A layer that shows what the camera sees.
+    @MainActor
+    func makePreviewLayer() -> AVCaptureVideoPreviewLayer {
+        AVCaptureVideoPreviewLayer(session: session)
+    }
+
+    /// Starts the session if it isn't running.
+    func start() {
+        sessionQueue.async {
+            if !self.session.isRunning {
+                self.session.startRunning()
+            }
+        }
+    }
+
+    /// Stops the session if it's running.
+    func stop() {
+        sessionQueue.async {
+            if self.session.isRunning {
+                self.session.stopRunning()
+            }
+        }
+    }
+}

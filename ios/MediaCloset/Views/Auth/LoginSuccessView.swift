@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct LoginSuccessView: View {
-    @EnvironmentObject private var authManager: AuthManager
+    @Environment(AuthManager.self) private var authManager
     
     @State private var showCheckmark = false
     @State private var showText = false
@@ -70,22 +70,24 @@ struct LoginSuccessView: View {
             circleProgress = 1.0
         }
         
-        // Show checkmark after circle completes
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+        Task {
+            // Each step waits until a fixed time after the start
+            let start = ContinuousClock.now
+
+            // Show checkmark after circle completes
+            try? await Task.sleep(until: start + .seconds(0.4))
             withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
                 showCheckmark = true
             }
-        }
-        
-        // Show text
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+
+            // Show text
+            try? await Task.sleep(until: start + .seconds(0.6))
             withAnimation(.easeOut(duration: 0.3)) {
                 showText = true
             }
-        }
-        
-        // Transition to main app
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+
+            // Transition to main app
+            try? await Task.sleep(until: start + .seconds(2.0))
             authManager.completeAuthentication()
         }
     }
@@ -93,5 +95,5 @@ struct LoginSuccessView: View {
 
 #Preview {
     LoginSuccessView()
-        .environmentObject(AuthManager.shared)
+        .environment(AuthManager.shared)
 }

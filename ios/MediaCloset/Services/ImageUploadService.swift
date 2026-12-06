@@ -8,7 +8,7 @@
 import UIKit
 import os
 
-enum ImageUploadError: LocalizedError {
+nonisolated enum ImageUploadError: LocalizedError {
     case compressionFailed
     case uploadFailed(statusCode: Int)
     case invalidResponse
@@ -24,7 +24,7 @@ enum ImageUploadError: LocalizedError {
 }
 
 /// Compresses, uploads images to S3 via presigned URLs, and returns the public URL.
-final class ImageUploadService {
+nonisolated final class ImageUploadService: Sendable {
     static let shared = ImageUploadService()
     private init() {}
 
@@ -33,7 +33,8 @@ final class ImageUploadService {
 
     /// Uploads a UIImage to S3 and returns the permanent public URL.
     /// The image is resized to max 1200px and compressed to JPEG under 500 KB.
-    func upload(_ image: UIImage) async throws -> String {
+    /// `@concurrent` keeps the resizing and compression off the main actor.
+    @concurrent func upload(_ image: UIImage) async throws -> String {
         Logger.images.debug("Step 1/4: Resizing image...")
         let resized = resize(image, maxDimension: maxDimension)
 

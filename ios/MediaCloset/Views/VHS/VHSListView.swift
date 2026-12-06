@@ -7,7 +7,7 @@
 import SwiftUI
 
 struct VHSListView: View {
-    @StateObject var vm = VHSVM()
+    @State var vm = VHSVM()
     @State private var showNew = false
     @State private var searchText = ""
 

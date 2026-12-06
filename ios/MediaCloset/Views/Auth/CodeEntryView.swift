@@ -5,10 +5,11 @@
 //  6-digit code entry screen with expiration timer
 //
 
+import Combine
 import SwiftUI
 
 struct CodeEntryView: View {
-    @EnvironmentObject private var authManager: AuthManager
+    @Environment(AuthManager.self) private var authManager
     let email: String
     
     @State private var code = ""
@@ -245,6 +246,6 @@ struct CodeDigitBox: View {
 #Preview {
     NavigationStack {
         CodeEntryView(email: "test@example.com")
-            .environmentObject(AuthManager.shared)
+            .environment(AuthManager.shared)
     }
 }

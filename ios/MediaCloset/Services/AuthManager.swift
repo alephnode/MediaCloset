@@ -10,7 +10,7 @@ import os
 import SwiftUI
 
 /// Represents the current authentication state of the app
-enum AuthState: Equatable {
+nonisolated enum AuthState: Equatable {
     case unknown        // Initial state, checking for stored token
     case unauthenticated // No valid token, show welcome/login
     case authenticated   // Valid token, show main app
@@ -19,13 +19,14 @@ enum AuthState: Equatable {
 /// Central manager for authentication state
 /// Observed by the app to determine which view to show
 @MainActor
-final class AuthManager: ObservableObject {
+@Observable
+final class AuthManager {
     static let shared = AuthManager()
     
-    @Published private(set) var authState: AuthState = .unknown
-    @Published private(set) var currentUser: AuthUser?
-    @Published private(set) var isLoading = false
-    @Published var errorMessage: String?
+    private(set) var authState: AuthState = .unknown
+    private(set) var currentUser: AuthUser?
+    private(set) var isLoading = false
+    var errorMessage: String?
     
     private let tokenManager = TokenManager.shared
     
@@ -132,7 +133,7 @@ final class AuthManager: ObservableObject {
     
     // MARK: - Error Types
     
-    enum AuthError: LocalizedError {
+    nonisolated enum AuthError: LocalizedError {
         case requestFailed(String)
         case verificationFailed(String)
         case noToken

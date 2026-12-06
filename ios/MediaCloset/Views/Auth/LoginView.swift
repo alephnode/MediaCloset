@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct LoginView: View {
-    @EnvironmentObject private var authManager: AuthManager
+    @Environment(AuthManager.self) private var authManager
     @State private var email = ""
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -131,6 +131,6 @@ struct LoginView: View {
 #Preview {
     NavigationStack {
         LoginView()
-            .environmentObject(AuthManager.shared)
+            .environment(AuthManager.shared)
     }
 }

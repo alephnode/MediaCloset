@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @EnvironmentObject private var authManager: AuthManager
+    @Environment(AuthManager.self) private var authManager
     @State private var showLogoutConfirmation = false
     
     var body: some View {
@@ -129,5 +129,5 @@ struct ProfileView: View {
 
 #Preview {
     ProfileView()
-        .environmentObject(AuthManager.shared)
+        .environment(AuthManager.shared)
 }

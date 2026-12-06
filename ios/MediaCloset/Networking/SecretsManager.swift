@@ -17,7 +17,7 @@ import Security
 ///
 /// There is deliberately no other source: no Keychain copy, no scheme environment
 /// variables, no localhost fallback. What you build is what the app uses.
-final class SecretsManager {
+nonisolated final class SecretsManager: Sendable {
     static let shared: SecretsManager = {
         let manager = SecretsManager()
         manager.removeLegacyKeychainItems()
@@ -30,11 +30,12 @@ final class SecretsManager {
     static let endpointInfoKey = "MEDIACLOSET_API_ENDPOINT"
     static let apiKeyInfoKey = "MEDIACLOSET_API_KEY"
 
-    private let infoDictionary: [String: Any]
+    /// The string values of the Info.plist. Only strings can hold the settings, so other values are dropped.
+    private let infoStrings: [String: String]
 
     /// - Parameter infoDictionary: The Info.plist values to read. Tests pass their own.
     init(infoDictionary: [String: Any] = Bundle.main.infoDictionary ?? [:]) {
-        self.infoDictionary = infoDictionary
+        self.infoStrings = infoDictionary.compactMapValues { $0 as? String }
     }
 
     // MARK: - Values
@@ -99,7 +100,7 @@ final class SecretsManager {
 
     /// Returns a trimmed, non-empty Info.plist string that isn't an unexpanded `$(VAR)` reference.
     private func value(for key: String) -> String? {
-        guard let raw = infoDictionary[key] as? String else { return nil }
+        guard let raw = infoStrings[key] else { return nil }
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !trimmed.hasPrefix("$(") else { return nil }
         return trimmed

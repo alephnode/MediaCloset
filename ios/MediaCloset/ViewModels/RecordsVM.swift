@@ -7,28 +7,29 @@
 import Foundation
 import os
 import UIKit
-import Combine
+import Observation
 
 @MainActor
-final class RecordsVM: ObservableObject {
-    // MARK: - Published Properties
-    @Published var items: [RecordListItem] = []
-    @Published var search = ""
-    @Published var isLoading = false
-    @Published var isLoadingMore = false
-    @Published var errorMessage: String? = nil
-    @Published var sortField: SortField = .createdAt
-    @Published var sortOrder: SortOrder = .desc
+@Observable
+final class RecordsVM {
+    // MARK: - Observed Properties
+    var items: [RecordListItem] = []
+    var search = ""
+    var isLoading = false
+    var isLoadingMore = false
+    var errorMessage: String? = nil
+    var sortField: SortField = .createdAt
+    var sortOrder: SortOrder = .desc
 
     // MARK: - Pagination State
-    private var hasNextPage = true
-    private var totalCount = 0
-    private var currentOffset = 0
+    @ObservationIgnored private var hasNextPage = true
+    @ObservationIgnored private var totalCount = 0
+    @ObservationIgnored private var currentOffset = 0
     private let pageSize = 25
-    private var hasLoadedOnce = false
+    @ObservationIgnored private var hasLoadedOnce = false
 
     // MARK: - Debounce
-    private var searchDebounceTask: Task<Void, Never>?
+    @ObservationIgnored private var searchDebounceTask: Task<Void, Never>?
     private let debounceDelay: UInt64 = 300_000_000 // 300ms in nanoseconds
     private let skeletonMinDuration: UInt64 = 800_000_000 // 800ms in nanoseconds
 
@@ -47,7 +48,6 @@ final class RecordsVM: ObservableObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-        searchDebounceTask?.cancel()
     }
 
     // MARK: - Public Methods

@@ -10,7 +10,7 @@ import os
 import SwiftUI
 
 /// Represents the result of a version gate check
-enum VersionGateState: Equatable {
+nonisolated enum VersionGateState: Equatable {
     case checking           // Initial state, checking version
     case passed             // Version is supported, allow app
     case blocked(message: String, storeURL: URL?)  // Version too old, block app
@@ -21,12 +21,13 @@ enum VersionGateState: Equatable {
 /// Manages version checking and forced update blocking
 /// Caches version check results for offline resilience
 @MainActor
-final class VersionGateManager: ObservableObject {
+@Observable
+final class VersionGateManager {
     static let shared = VersionGateManager()
 
-    @Published private(set) var gateState: VersionGateState = .checking
-    @Published private(set) var updateMessage: String = ""
-    @Published private(set) var storeURL: URL?
+    private(set) var gateState: VersionGateState = .checking
+    private(set) var updateMessage: String = ""
+    private(set) var storeURL: URL?
 
     // Cache keys
     private let lastCheckDateKey = "VersionGate.lastCheckDate"

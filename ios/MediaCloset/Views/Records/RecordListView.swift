@@ -7,7 +7,7 @@
 import SwiftUI
 
 struct RecordListView: View {
-    @StateObject var vm = RecordsVM()
+    @State var vm = RecordsVM()
     @State private var showNew = false
     @State private var searchText = ""
 
