@@ -17,7 +17,7 @@ import Security
 ///
 /// There is deliberately no other source: no Keychain copy, no scheme environment
 /// variables, no localhost fallback. What you build is what the app uses.
-final class SecretsManager: Sendable {
+nonisolated final class SecretsManager: Sendable {
     static let shared: SecretsManager = {
         let manager = SecretsManager()
         manager.removeLegacyKeychainItems()

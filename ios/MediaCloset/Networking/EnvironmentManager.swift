@@ -8,7 +8,7 @@
 import Foundation
 
 /// Manages different app environments and their configurations
-enum AppEnvironment: String, CaseIterable {
+nonisolated enum AppEnvironment: String, CaseIterable {
     case development = "Development"
     case staging = "Staging"
     case production = "Production"
@@ -46,7 +46,7 @@ enum AppEnvironment: String, CaseIterable {
 }
 
 /// Configuration values that vary by environment
-struct EnvironmentConfig {
+nonisolated struct EnvironmentConfig {
     let environment: AppEnvironment
     let graphqlEndpoint: String
     let hasuraAdminSecret: String

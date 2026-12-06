@@ -5,7 +5,7 @@
 import SwiftUI
 
 /// Maps common vinyl record color keywords to SwiftUI colors.
-enum VinylColor {
+nonisolated enum VinylColor {
 
     /// Known color keywords ordered so more-specific names match first.
     private static let colorMap: [(keyword: String, color: Color)] = [

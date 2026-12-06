@@ -11,7 +11,7 @@ import os
 /// Errors that can occur when using the MediaCloset API.
 /// `errorDescription` is shown to users, so it never contains technical detail;
 /// the underlying cause is logged where the error is thrown.
-enum MediaClosetAPIError: LocalizedError {
+nonisolated enum MediaClosetAPIError: LocalizedError {
     /// The app has no usable API endpoint (a build configuration problem).
     case configurationError(String)
     /// The request did not complete (offline, timeout, unreachable host, ...).
@@ -102,7 +102,7 @@ enum MediaClosetAPIError: LocalizedError {
 }
 
 /// Client for the MediaCloset Go GraphQL API
-final class MediaClosetAPIClient: Sendable {
+nonisolated final class MediaClosetAPIClient: Sendable {
     static let shared = MediaClosetAPIClient()
     private let secretsManager = SecretsManager.shared
 
@@ -183,8 +183,9 @@ final class MediaClosetAPIClient: Sendable {
 
     // MARK: - Private Methods
 
-    /// Executes a GraphQL query against the MediaCloset API
-    private func execute<T: Decodable>(
+    /// Executes a GraphQL query against the MediaCloset API.
+    /// `@concurrent` keeps the Keychain read, encoding and decoding off the caller's actor.
+    @concurrent private func execute<T: Decodable>(
         operationName: String,
         query: String,
         variables: [String: Any]? = nil

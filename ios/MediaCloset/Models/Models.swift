@@ -3,7 +3,7 @@ import Foundation
 // MARK: - Auth Models
 
 /// User information returned from the API
-struct AuthUser: Codable, Equatable {
+nonisolated struct AuthUser: Codable, Equatable {
     let id: String
     let email: String
     let createdAt: String?
@@ -13,7 +13,7 @@ struct AuthUser: Codable, Equatable {
 // MARK: - Pagination Models
 
 /// Sort field options for list queries
-enum SortField: String, Codable, CaseIterable {
+nonisolated enum SortField: String, Codable, CaseIterable {
     case createdAt = "CREATED_AT"
     case title = "TITLE"
     case artist = "ARTIST"
@@ -30,19 +30,19 @@ enum SortField: String, Codable, CaseIterable {
 }
 
 /// Sort order options
-enum SortOrder: String, Codable {
+nonisolated enum SortOrder: String, Codable {
     case asc = "ASC"
     case desc = "DESC"
 }
 
 /// Page info returned from paginated queries
-struct PageInfo: Codable {
+nonisolated struct PageInfo: Codable {
     let hasNextPage: Bool
     let totalCount: Int
 }
 
 /// Paginated response wrapper for movies
-struct MovieConnection: Codable {
+nonisolated struct MovieConnection: Codable {
     let items: [MovieItem]
     let pageInfo: PageInfo
 
@@ -59,7 +59,7 @@ struct MovieConnection: Codable {
 }
 
 /// Paginated response wrapper for albums
-struct AlbumConnection: Codable {
+nonisolated struct AlbumConnection: Codable {
     let items: [AlbumItem]
     let pageInfo: PageInfo
 
@@ -81,7 +81,7 @@ struct AlbumConnection: Codable {
 }
 
 /// Paginated response wrapper for cassettes
-struct CassetteConnection: Codable {
+nonisolated struct CassetteConnection: Codable {
     let items: [CassetteItem]
     let pageInfo: PageInfo
 
@@ -100,7 +100,7 @@ struct CassetteConnection: Codable {
 }
 
 /// Tape type options for the cassette picker UI
-enum TapeTypeOption: String, CaseIterable, Identifiable {
+nonisolated enum TapeTypeOption: String, CaseIterable, Identifiable {
     case standard = "Standard"
     case chrome = "Chrome (CrO₂)"
     case metal = "Metal (Type IV)"
@@ -113,7 +113,7 @@ enum TapeTypeOption: String, CaseIterable, Identifiable {
 // MARK: - Vinyl Size
 
 /// Preset vinyl record sizes for the picker UI
-enum VinylSizeOption: String, CaseIterable, Identifiable {
+nonisolated enum VinylSizeOption: String, CaseIterable, Identifiable {
     case seven = "7"
     case ten = "10"
     case twelve = "12"
@@ -153,7 +153,7 @@ enum VinylSizeOption: String, CaseIterable, Identifiable {
 
 // MARK: - Record Models
 
-struct RecordListItem: Identifiable, Hashable {
+nonisolated struct RecordListItem: Identifiable, Hashable {
     let id: String;
     let artist: String;
     let album: String;
@@ -164,7 +164,7 @@ struct RecordListItem: Identifiable, Hashable {
     let size: Int?
 }
 
-struct VHSListItem: Identifiable, Hashable {
+nonisolated struct VHSListItem: Identifiable, Hashable {
     let id: String;
     let title: String;
     let director: String?;
@@ -173,7 +173,7 @@ struct VHSListItem: Identifiable, Hashable {
     let coverUrl: String?
 }
 
-struct CassetteListItem: Identifiable, Hashable {
+nonisolated struct CassetteListItem: Identifiable, Hashable {
     let id: String
     let artist: String
     let album: String
@@ -183,7 +183,7 @@ struct CassetteListItem: Identifiable, Hashable {
     let tapeType: String?
 }
 
-struct TrackRow: Identifiable {
+nonisolated struct TrackRow: Identifiable {
     let id = UUID();
     var title: String = "";
     var durationSec: Int? = nil;

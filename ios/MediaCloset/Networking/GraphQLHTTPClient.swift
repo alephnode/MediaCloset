@@ -18,12 +18,12 @@
 import Foundation
 
 @available(*, deprecated, message: "Use MediaClosetAPIClient instead. Direct Hasura access has been removed.")
-enum GraphQLError: Error {
+nonisolated enum GraphQLError: Error {
     case deprecated
 }
 
 @available(*, deprecated, message: "Use MediaClosetAPIClient instead. Direct Hasura access has been removed.")
-final class GraphQLHTTPClient: Sendable {
+nonisolated final class GraphQLHTTPClient: Sendable {
     static let shared = GraphQLHTTPClient()
 
     var endpointURL: URL? {

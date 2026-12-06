@@ -237,7 +237,7 @@ struct BarcodeScannerRepresentable: UIViewRepresentable {
 /// `@unchecked Sendable`: AVCaptureSession isn't `Sendable`. Every use of `session`
 /// happens on `sessionQueue`, except `makePreviewLayer()`, which hands the session to
 /// a preview layer on the main thread, as AVFoundation documents.
-final class BarcodeCaptureSession: @unchecked Sendable {
+nonisolated final class BarcodeCaptureSession: @unchecked Sendable {
     private let session = AVCaptureSession()
     private let sessionQueue = DispatchQueue(label: "com.alephnode.MediaCloset.barcode-capture", qos: .userInitiated)
 

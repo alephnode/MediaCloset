@@ -10,7 +10,7 @@ import os
 import SwiftUI
 
 /// Represents the result of a version gate check
-enum VersionGateState: Equatable {
+nonisolated enum VersionGateState: Equatable {
     case checking           // Initial state, checking version
     case passed             // Version is supported, allow app
     case blocked(message: String, storeURL: URL?)  // Version too old, block app

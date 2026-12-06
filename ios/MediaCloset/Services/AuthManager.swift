@@ -10,7 +10,7 @@ import os
 import SwiftUI
 
 /// Represents the current authentication state of the app
-enum AuthState: Equatable {
+nonisolated enum AuthState: Equatable {
     case unknown        // Initial state, checking for stored token
     case unauthenticated // No valid token, show welcome/login
     case authenticated   // Valid token, show main app
@@ -133,7 +133,7 @@ final class AuthManager {
     
     // MARK: - Error Types
     
-    enum AuthError: LocalizedError {
+    nonisolated enum AuthError: LocalizedError {
         case requestFailed(String)
         case verificationFailed(String)
         case noToken
