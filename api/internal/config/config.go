@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"regexp"
 
 	"github.com/spf13/viper"
 )
@@ -51,6 +52,11 @@ const (
 	EnvDevelopment = "development"
 	EnvProduction  = "production"
 )
+
+// iosVersionPattern matches 1 to 3 dot-separated non-negative integers, such
+// as "1", "1.2" or "1.2.3". The iOS app compares versions numerically and
+// ignores parts it cannot parse, so anything else could force or skip updates.
+var iosVersionPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+){0,2}$`)
 
 // Load reads configuration from the environment and an optional .env file.
 // It exits the process if the configuration is invalid.
@@ -149,6 +155,10 @@ func parse(v *viper.Viper) (*Config, error) {
 		if r.value == "" {
 			return nil, fmt.Errorf("%s is required", r.name)
 		}
+	}
+
+	if !iosVersionPattern.MatchString(cfg.MinimumIOSVersion) {
+		return nil, fmt.Errorf("MINIMUM_IOS_VERSION must be 1 to 3 dot-separated numbers such as 1.0.0, got %q", cfg.MinimumIOSVersion)
 	}
 
 	return cfg, nil

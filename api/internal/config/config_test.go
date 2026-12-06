@@ -93,3 +93,60 @@ func TestParseRequiresVariables(t *testing.T) {
 		})
 	}
 }
+
+func TestParseMinimumIOSVersion(t *testing.T) {
+	tests := []struct {
+		name    string
+		unset   bool
+		value   string
+		want    string
+		wantErr bool
+	}{
+		{name: "unset defaults to 1.0.0", unset: true, want: "1.0.0"},
+		{name: "empty defaults to 1.0.0", value: "", want: "1.0.0"},
+		{name: "major only", value: "2", want: "2"},
+		{name: "major and minor", value: "1.2", want: "1.2"},
+		{name: "major, minor and patch", value: "1.2.3", want: "1.2.3"},
+		{name: "multi-digit parts", value: "10.20.30", want: "10.20.30"},
+		{name: "zeros", value: "0.0.0", want: "0.0.0"},
+		{name: "letter in a part", value: "1.x.5", wantErr: true},
+		{name: "too many parts", value: "1.2.3.4", wantErr: true},
+		{name: "prerelease suffix", value: "1.0.0-beta", wantErr: true},
+		{name: "leading v", value: "v1.0.0", wantErr: true},
+		{name: "trailing dot", value: "1.0.", wantErr: true},
+		{name: "empty part", value: "1..0", wantErr: true},
+		{name: "negative part", value: "1.-1.0", wantErr: true},
+		{name: "surrounding whitespace", value: " 1.0.0 ", wantErr: true},
+		{name: "trailing newline", value: "1.0.0\n", wantErr: true},
+		{name: "not a version", value: "latest", wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			setRequired(t)
+			t.Setenv("ENVIRONMENT", "production")
+			if tt.unset {
+				unsetEnv(t, "MINIMUM_IOS_VERSION")
+			} else {
+				t.Setenv("MINIMUM_IOS_VERSION", tt.value)
+			}
+
+			cfg, err := parse(newViper())
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("expected error, got config with MinimumIOSVersion %q", cfg.MinimumIOSVersion)
+				}
+				if !strings.Contains(err.Error(), "MINIMUM_IOS_VERSION") {
+					t.Errorf("error should mention MINIMUM_IOS_VERSION, got %q", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if cfg.MinimumIOSVersion != tt.want {
+				t.Errorf("MinimumIOSVersion = %q, want %q", cfg.MinimumIOSVersion, tt.want)
+			}
+		})
+	}
+}
