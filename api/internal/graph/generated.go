@@ -6,11 +6,10 @@ import (
 	"bytes"
 	"context"
 	"embed"
-	"errors"
 	"fmt"
+	"math"
 	"mediacloset/api/internal/graph/model"
 	"strconv"
-	"sync"
 	"sync/atomic"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -19,24 +18,14 @@ import (
 	"github.com/vektah/gqlparser/v2/ast"
 )
 
-// region    ************************** generated!.gotpl **************************
+// region    ***************************** api!.gotpl *****************************
 
 // NewExecutableSchema creates an ExecutableSchema from the ResolverRoot interface.
 func NewExecutableSchema(cfg Config) graphql.ExecutableSchema {
-	return &executableSchema{
-		schema:     cfg.Schema,
-		resolvers:  cfg.Resolvers,
-		directives: cfg.Directives,
-		complexity: cfg.Complexity,
-	}
+	return &executableSchema{SchemaData: cfg.Schema, Resolvers: cfg.Resolvers, Directives: cfg.Directives, ComplexityRoot: cfg.Complexity}
 }
 
-type Config struct {
-	Schema     *ast.Schema
-	Resolvers  ResolverRoot
-	Directives DirectiveRoot
-	Complexity ComplexityRoot
-}
+type Config = graphql.Config[ResolverRoot, DirectiveRoot, ComplexityRoot]
 
 type ResolverRoot interface {
 	Mutation() MutationResolver
@@ -289,6 +278,10 @@ type ComplexityRoot struct {
 	}
 }
 
+// endregion ***************************** api!.gotpl *****************************
+
+// region    ************************** generated!.gotpl **************************
+
 type MutationResolver interface {
 	RequestLoginCode(ctx context.Context, email string) (*model.RequestLoginCodeResponse, error)
 	VerifyLoginCode(ctx context.Context, email string, code string) (*model.VerifyLoginCodeResponse, error)
@@ -327,405 +320,404 @@ type QueryResolver interface {
 	AppVersionConfig(ctx context.Context) (*model.AppVersionConfig, error)
 }
 
-type executableSchema struct {
-	schema     *ast.Schema
-	resolvers  ResolverRoot
-	directives DirectiveRoot
-	complexity ComplexityRoot
-}
+// endregion ************************** generated!.gotpl **************************
+
+// region    ************************** internal!.gotpl ***************************
+
+type executableSchema graphql.ExecutableSchemaState[ResolverRoot, DirectiveRoot, ComplexityRoot]
 
 func (e *executableSchema) Schema() *ast.Schema {
-	if e.schema != nil {
-		return e.schema
+	if e.SchemaData != nil {
+		return e.SchemaData
 	}
 	return parsedSchema
 }
 
 func (e *executableSchema) Complexity(ctx context.Context, typeName, field string, childComplexity int, rawArgs map[string]any) (int, bool) {
-	ec := executionContext{nil, e, 0, 0, nil}
+	ec := newExecutionContext(nil, e, nil)
 	_ = ec
 	switch typeName + "." + field {
 
 	case "Album.album":
-		if e.complexity.Album.Album == nil {
+		if e.ComplexityRoot.Album.Album == nil {
 			break
 		}
 
-		return e.complexity.Album.Album(childComplexity), true
+		return e.ComplexityRoot.Album.Album(childComplexity), true
 	case "Album.artist":
-		if e.complexity.Album.Artist == nil {
+		if e.ComplexityRoot.Album.Artist == nil {
 			break
 		}
 
-		return e.complexity.Album.Artist(childComplexity), true
+		return e.ComplexityRoot.Album.Artist(childComplexity), true
 	case "Album.color_variants":
-		if e.complexity.Album.ColorVariants == nil {
+		if e.ComplexityRoot.Album.ColorVariants == nil {
 			break
 		}
 
-		return e.complexity.Album.ColorVariants(childComplexity), true
+		return e.ComplexityRoot.Album.ColorVariants(childComplexity), true
 	case "Album.coverUrl":
-		if e.complexity.Album.CoverURL == nil {
+		if e.ComplexityRoot.Album.CoverURL == nil {
 			break
 		}
 
-		return e.complexity.Album.CoverURL(childComplexity), true
+		return e.ComplexityRoot.Album.CoverURL(childComplexity), true
 	case "Album.createdAt":
-		if e.complexity.Album.CreatedAt == nil {
+		if e.ComplexityRoot.Album.CreatedAt == nil {
 			break
 		}
 
-		return e.complexity.Album.CreatedAt(childComplexity), true
+		return e.ComplexityRoot.Album.CreatedAt(childComplexity), true
 	case "Album.genres":
-		if e.complexity.Album.Genres == nil {
+		if e.ComplexityRoot.Album.Genres == nil {
 			break
 		}
 
-		return e.complexity.Album.Genres(childComplexity), true
+		return e.ComplexityRoot.Album.Genres(childComplexity), true
 	case "Album.id":
-		if e.complexity.Album.ID == nil {
+		if e.ComplexityRoot.Album.ID == nil {
 			break
 		}
 
-		return e.complexity.Album.ID(childComplexity), true
+		return e.ComplexityRoot.Album.ID(childComplexity), true
 	case "Album.label":
-		if e.complexity.Album.Label == nil {
+		if e.ComplexityRoot.Album.Label == nil {
 			break
 		}
 
-		return e.complexity.Album.Label(childComplexity), true
+		return e.ComplexityRoot.Album.Label(childComplexity), true
 	case "Album.size":
-		if e.complexity.Album.Size == nil {
+		if e.ComplexityRoot.Album.Size == nil {
 			break
 		}
 
-		return e.complexity.Album.Size(childComplexity), true
+		return e.ComplexityRoot.Album.Size(childComplexity), true
 	case "Album.updatedAt":
-		if e.complexity.Album.UpdatedAt == nil {
+		if e.ComplexityRoot.Album.UpdatedAt == nil {
 			break
 		}
 
-		return e.complexity.Album.UpdatedAt(childComplexity), true
+		return e.ComplexityRoot.Album.UpdatedAt(childComplexity), true
 	case "Album.year":
-		if e.complexity.Album.Year == nil {
+		if e.ComplexityRoot.Album.Year == nil {
 			break
 		}
 
-		return e.complexity.Album.Year(childComplexity), true
+		return e.ComplexityRoot.Album.Year(childComplexity), true
 
 	case "AlbumConnection.items":
-		if e.complexity.AlbumConnection.Items == nil {
+		if e.ComplexityRoot.AlbumConnection.Items == nil {
 			break
 		}
 
-		return e.complexity.AlbumConnection.Items(childComplexity), true
+		return e.ComplexityRoot.AlbumConnection.Items(childComplexity), true
 	case "AlbumConnection.pageInfo":
-		if e.complexity.AlbumConnection.PageInfo == nil {
+		if e.ComplexityRoot.AlbumConnection.PageInfo == nil {
 			break
 		}
 
-		return e.complexity.AlbumConnection.PageInfo(childComplexity), true
+		return e.ComplexityRoot.AlbumConnection.PageInfo(childComplexity), true
 
 	case "AlbumData.album":
-		if e.complexity.AlbumData.Album == nil {
+		if e.ComplexityRoot.AlbumData.Album == nil {
 			break
 		}
 
-		return e.complexity.AlbumData.Album(childComplexity), true
+		return e.ComplexityRoot.AlbumData.Album(childComplexity), true
 	case "AlbumData.artist":
-		if e.complexity.AlbumData.Artist == nil {
+		if e.ComplexityRoot.AlbumData.Artist == nil {
 			break
 		}
 
-		return e.complexity.AlbumData.Artist(childComplexity), true
+		return e.ComplexityRoot.AlbumData.Artist(childComplexity), true
 	case "AlbumData.coverUrl":
-		if e.complexity.AlbumData.CoverURL == nil {
+		if e.ComplexityRoot.AlbumData.CoverURL == nil {
 			break
 		}
 
-		return e.complexity.AlbumData.CoverURL(childComplexity), true
+		return e.ComplexityRoot.AlbumData.CoverURL(childComplexity), true
 	case "AlbumData.genres":
-		if e.complexity.AlbumData.Genres == nil {
+		if e.ComplexityRoot.AlbumData.Genres == nil {
 			break
 		}
 
-		return e.complexity.AlbumData.Genres(childComplexity), true
+		return e.ComplexityRoot.AlbumData.Genres(childComplexity), true
 	case "AlbumData.label":
-		if e.complexity.AlbumData.Label == nil {
+		if e.ComplexityRoot.AlbumData.Label == nil {
 			break
 		}
 
-		return e.complexity.AlbumData.Label(childComplexity), true
+		return e.ComplexityRoot.AlbumData.Label(childComplexity), true
 	case "AlbumData.source":
-		if e.complexity.AlbumData.Source == nil {
+		if e.ComplexityRoot.AlbumData.Source == nil {
 			break
 		}
 
-		return e.complexity.AlbumData.Source(childComplexity), true
+		return e.ComplexityRoot.AlbumData.Source(childComplexity), true
 	case "AlbumData.tracks":
-		if e.complexity.AlbumData.Tracks == nil {
+		if e.ComplexityRoot.AlbumData.Tracks == nil {
 			break
 		}
 
-		return e.complexity.AlbumData.Tracks(childComplexity), true
+		return e.ComplexityRoot.AlbumData.Tracks(childComplexity), true
 	case "AlbumData.year":
-		if e.complexity.AlbumData.Year == nil {
+		if e.ComplexityRoot.AlbumData.Year == nil {
 			break
 		}
 
-		return e.complexity.AlbumData.Year(childComplexity), true
+		return e.ComplexityRoot.AlbumData.Year(childComplexity), true
 
 	case "AppVersionConfig.forceUpdate":
-		if e.complexity.AppVersionConfig.ForceUpdate == nil {
+		if e.ComplexityRoot.AppVersionConfig.ForceUpdate == nil {
 			break
 		}
 
-		return e.complexity.AppVersionConfig.ForceUpdate(childComplexity), true
+		return e.ComplexityRoot.AppVersionConfig.ForceUpdate(childComplexity), true
 	case "AppVersionConfig.minimumIOSVersion":
-		if e.complexity.AppVersionConfig.MinimumIOSVersion == nil {
+		if e.ComplexityRoot.AppVersionConfig.MinimumIOSVersion == nil {
 			break
 		}
 
-		return e.complexity.AppVersionConfig.MinimumIOSVersion(childComplexity), true
+		return e.ComplexityRoot.AppVersionConfig.MinimumIOSVersion(childComplexity), true
 	case "AppVersionConfig.storeURL":
-		if e.complexity.AppVersionConfig.StoreURL == nil {
+		if e.ComplexityRoot.AppVersionConfig.StoreURL == nil {
 			break
 		}
 
-		return e.complexity.AppVersionConfig.StoreURL(childComplexity), true
+		return e.ComplexityRoot.AppVersionConfig.StoreURL(childComplexity), true
 	case "AppVersionConfig.updateMessage":
-		if e.complexity.AppVersionConfig.UpdateMessage == nil {
+		if e.ComplexityRoot.AppVersionConfig.UpdateMessage == nil {
 			break
 		}
 
-		return e.complexity.AppVersionConfig.UpdateMessage(childComplexity), true
+		return e.ComplexityRoot.AppVersionConfig.UpdateMessage(childComplexity), true
 
 	case "Cassette.album":
-		if e.complexity.Cassette.Album == nil {
+		if e.ComplexityRoot.Cassette.Album == nil {
 			break
 		}
 
-		return e.complexity.Cassette.Album(childComplexity), true
+		return e.ComplexityRoot.Cassette.Album(childComplexity), true
 	case "Cassette.artist":
-		if e.complexity.Cassette.Artist == nil {
+		if e.ComplexityRoot.Cassette.Artist == nil {
 			break
 		}
 
-		return e.complexity.Cassette.Artist(childComplexity), true
+		return e.ComplexityRoot.Cassette.Artist(childComplexity), true
 	case "Cassette.coverUrl":
-		if e.complexity.Cassette.CoverURL == nil {
+		if e.ComplexityRoot.Cassette.CoverURL == nil {
 			break
 		}
 
-		return e.complexity.Cassette.CoverURL(childComplexity), true
+		return e.ComplexityRoot.Cassette.CoverURL(childComplexity), true
 	case "Cassette.createdAt":
-		if e.complexity.Cassette.CreatedAt == nil {
+		if e.ComplexityRoot.Cassette.CreatedAt == nil {
 			break
 		}
 
-		return e.complexity.Cassette.CreatedAt(childComplexity), true
+		return e.ComplexityRoot.Cassette.CreatedAt(childComplexity), true
 	case "Cassette.genres":
-		if e.complexity.Cassette.Genres == nil {
+		if e.ComplexityRoot.Cassette.Genres == nil {
 			break
 		}
 
-		return e.complexity.Cassette.Genres(childComplexity), true
+		return e.ComplexityRoot.Cassette.Genres(childComplexity), true
 	case "Cassette.id":
-		if e.complexity.Cassette.ID == nil {
+		if e.ComplexityRoot.Cassette.ID == nil {
 			break
 		}
 
-		return e.complexity.Cassette.ID(childComplexity), true
+		return e.ComplexityRoot.Cassette.ID(childComplexity), true
 	case "Cassette.label":
-		if e.complexity.Cassette.Label == nil {
+		if e.ComplexityRoot.Cassette.Label == nil {
 			break
 		}
 
-		return e.complexity.Cassette.Label(childComplexity), true
+		return e.ComplexityRoot.Cassette.Label(childComplexity), true
 	case "Cassette.tapeType":
-		if e.complexity.Cassette.TapeType == nil {
+		if e.ComplexityRoot.Cassette.TapeType == nil {
 			break
 		}
 
-		return e.complexity.Cassette.TapeType(childComplexity), true
+		return e.ComplexityRoot.Cassette.TapeType(childComplexity), true
 	case "Cassette.updatedAt":
-		if e.complexity.Cassette.UpdatedAt == nil {
+		if e.ComplexityRoot.Cassette.UpdatedAt == nil {
 			break
 		}
 
-		return e.complexity.Cassette.UpdatedAt(childComplexity), true
+		return e.ComplexityRoot.Cassette.UpdatedAt(childComplexity), true
 	case "Cassette.year":
-		if e.complexity.Cassette.Year == nil {
+		if e.ComplexityRoot.Cassette.Year == nil {
 			break
 		}
 
-		return e.complexity.Cassette.Year(childComplexity), true
+		return e.ComplexityRoot.Cassette.Year(childComplexity), true
 
 	case "CassetteConnection.items":
-		if e.complexity.CassetteConnection.Items == nil {
+		if e.ComplexityRoot.CassetteConnection.Items == nil {
 			break
 		}
 
-		return e.complexity.CassetteConnection.Items(childComplexity), true
+		return e.ComplexityRoot.CassetteConnection.Items(childComplexity), true
 	case "CassetteConnection.pageInfo":
-		if e.complexity.CassetteConnection.PageInfo == nil {
+		if e.ComplexityRoot.CassetteConnection.PageInfo == nil {
 			break
 		}
 
-		return e.complexity.CassetteConnection.PageInfo(childComplexity), true
+		return e.ComplexityRoot.CassetteConnection.PageInfo(childComplexity), true
 
 	case "DeleteResponse.error":
-		if e.complexity.DeleteResponse.Error == nil {
+		if e.ComplexityRoot.DeleteResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.DeleteResponse.Error(childComplexity), true
+		return e.ComplexityRoot.DeleteResponse.Error(childComplexity), true
 	case "DeleteResponse.success":
-		if e.complexity.DeleteResponse.Success == nil {
+		if e.ComplexityRoot.DeleteResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.DeleteResponse.Success(childComplexity), true
+		return e.ComplexityRoot.DeleteResponse.Success(childComplexity), true
 
 	case "Health.status":
-		if e.complexity.Health.Status == nil {
+		if e.ComplexityRoot.Health.Status == nil {
 			break
 		}
 
-		return e.complexity.Health.Status(childComplexity), true
+		return e.ComplexityRoot.Health.Status(childComplexity), true
 	case "Health.uptime":
-		if e.complexity.Health.Uptime == nil {
+		if e.ComplexityRoot.Health.Uptime == nil {
 			break
 		}
 
-		return e.complexity.Health.Uptime(childComplexity), true
+		return e.ComplexityRoot.Health.Uptime(childComplexity), true
 	case "Health.version":
-		if e.complexity.Health.Version == nil {
+		if e.ComplexityRoot.Health.Version == nil {
 			break
 		}
 
-		return e.complexity.Health.Version(childComplexity), true
+		return e.ComplexityRoot.Health.Version(childComplexity), true
 
 	case "ImageUploadURL.imageUrl":
-		if e.complexity.ImageUploadURL.ImageURL == nil {
+		if e.ComplexityRoot.ImageUploadURL.ImageURL == nil {
 			break
 		}
 
-		return e.complexity.ImageUploadURL.ImageURL(childComplexity), true
+		return e.ComplexityRoot.ImageUploadURL.ImageURL(childComplexity), true
 	case "ImageUploadURL.uploadUrl":
-		if e.complexity.ImageUploadURL.UploadURL == nil {
+		if e.ComplexityRoot.ImageUploadURL.UploadURL == nil {
 			break
 		}
 
-		return e.complexity.ImageUploadURL.UploadURL(childComplexity), true
+		return e.ComplexityRoot.ImageUploadURL.UploadURL(childComplexity), true
 
 	case "Movie.coverUrl":
-		if e.complexity.Movie.CoverURL == nil {
+		if e.ComplexityRoot.Movie.CoverURL == nil {
 			break
 		}
 
-		return e.complexity.Movie.CoverURL(childComplexity), true
+		return e.ComplexityRoot.Movie.CoverURL(childComplexity), true
 	case "Movie.createdAt":
-		if e.complexity.Movie.CreatedAt == nil {
+		if e.ComplexityRoot.Movie.CreatedAt == nil {
 			break
 		}
 
-		return e.complexity.Movie.CreatedAt(childComplexity), true
+		return e.ComplexityRoot.Movie.CreatedAt(childComplexity), true
 	case "Movie.director":
-		if e.complexity.Movie.Director == nil {
+		if e.ComplexityRoot.Movie.Director == nil {
 			break
 		}
 
-		return e.complexity.Movie.Director(childComplexity), true
+		return e.ComplexityRoot.Movie.Director(childComplexity), true
 	case "Movie.genre":
-		if e.complexity.Movie.Genre == nil {
+		if e.ComplexityRoot.Movie.Genre == nil {
 			break
 		}
 
-		return e.complexity.Movie.Genre(childComplexity), true
+		return e.ComplexityRoot.Movie.Genre(childComplexity), true
 	case "Movie.id":
-		if e.complexity.Movie.ID == nil {
+		if e.ComplexityRoot.Movie.ID == nil {
 			break
 		}
 
-		return e.complexity.Movie.ID(childComplexity), true
+		return e.ComplexityRoot.Movie.ID(childComplexity), true
 	case "Movie.title":
-		if e.complexity.Movie.Title == nil {
+		if e.ComplexityRoot.Movie.Title == nil {
 			break
 		}
 
-		return e.complexity.Movie.Title(childComplexity), true
+		return e.ComplexityRoot.Movie.Title(childComplexity), true
 	case "Movie.updatedAt":
-		if e.complexity.Movie.UpdatedAt == nil {
+		if e.ComplexityRoot.Movie.UpdatedAt == nil {
 			break
 		}
 
-		return e.complexity.Movie.UpdatedAt(childComplexity), true
+		return e.ComplexityRoot.Movie.UpdatedAt(childComplexity), true
 	case "Movie.year":
-		if e.complexity.Movie.Year == nil {
+		if e.ComplexityRoot.Movie.Year == nil {
 			break
 		}
 
-		return e.complexity.Movie.Year(childComplexity), true
+		return e.ComplexityRoot.Movie.Year(childComplexity), true
 
 	case "MovieConnection.items":
-		if e.complexity.MovieConnection.Items == nil {
+		if e.ComplexityRoot.MovieConnection.Items == nil {
 			break
 		}
 
-		return e.complexity.MovieConnection.Items(childComplexity), true
+		return e.ComplexityRoot.MovieConnection.Items(childComplexity), true
 	case "MovieConnection.pageInfo":
-		if e.complexity.MovieConnection.PageInfo == nil {
+		if e.ComplexityRoot.MovieConnection.PageInfo == nil {
 			break
 		}
 
-		return e.complexity.MovieConnection.PageInfo(childComplexity), true
+		return e.ComplexityRoot.MovieConnection.PageInfo(childComplexity), true
 
 	case "MovieData.director":
-		if e.complexity.MovieData.Director == nil {
+		if e.ComplexityRoot.MovieData.Director == nil {
 			break
 		}
 
-		return e.complexity.MovieData.Director(childComplexity), true
+		return e.ComplexityRoot.MovieData.Director(childComplexity), true
 	case "MovieData.genre":
-		if e.complexity.MovieData.Genre == nil {
+		if e.ComplexityRoot.MovieData.Genre == nil {
 			break
 		}
 
-		return e.complexity.MovieData.Genre(childComplexity), true
+		return e.ComplexityRoot.MovieData.Genre(childComplexity), true
 	case "MovieData.plot":
-		if e.complexity.MovieData.Plot == nil {
+		if e.ComplexityRoot.MovieData.Plot == nil {
 			break
 		}
 
-		return e.complexity.MovieData.Plot(childComplexity), true
+		return e.ComplexityRoot.MovieData.Plot(childComplexity), true
 	case "MovieData.posterUrl":
-		if e.complexity.MovieData.PosterURL == nil {
+		if e.ComplexityRoot.MovieData.PosterURL == nil {
 			break
 		}
 
-		return e.complexity.MovieData.PosterURL(childComplexity), true
+		return e.ComplexityRoot.MovieData.PosterURL(childComplexity), true
 	case "MovieData.source":
-		if e.complexity.MovieData.Source == nil {
+		if e.ComplexityRoot.MovieData.Source == nil {
 			break
 		}
 
-		return e.complexity.MovieData.Source(childComplexity), true
+		return e.ComplexityRoot.MovieData.Source(childComplexity), true
 	case "MovieData.title":
-		if e.complexity.MovieData.Title == nil {
+		if e.ComplexityRoot.MovieData.Title == nil {
 			break
 		}
 
-		return e.complexity.MovieData.Title(childComplexity), true
+		return e.ComplexityRoot.MovieData.Title(childComplexity), true
 	case "MovieData.year":
-		if e.complexity.MovieData.Year == nil {
+		if e.ComplexityRoot.MovieData.Year == nil {
 			break
 		}
 
-		return e.complexity.MovieData.Year(childComplexity), true
+		return e.ComplexityRoot.MovieData.Year(childComplexity), true
 
 	case "Mutation.deleteAlbum":
-		if e.complexity.Mutation.DeleteAlbum == nil {
+		if e.ComplexityRoot.Mutation.DeleteAlbum == nil {
 			break
 		}
 
@@ -734,9 +726,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.DeleteAlbum(childComplexity, args["id"].(string)), true
+		return e.ComplexityRoot.Mutation.DeleteAlbum(childComplexity, args["id"].(string)), true
 	case "Mutation.deleteCassette":
-		if e.complexity.Mutation.DeleteCassette == nil {
+		if e.ComplexityRoot.Mutation.DeleteCassette == nil {
 			break
 		}
 
@@ -745,9 +737,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.DeleteCassette(childComplexity, args["id"].(string)), true
+		return e.ComplexityRoot.Mutation.DeleteCassette(childComplexity, args["id"].(string)), true
 	case "Mutation.deleteMovie":
-		if e.complexity.Mutation.DeleteMovie == nil {
+		if e.ComplexityRoot.Mutation.DeleteMovie == nil {
 			break
 		}
 
@@ -756,9 +748,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.DeleteMovie(childComplexity, args["id"].(string)), true
+		return e.ComplexityRoot.Mutation.DeleteMovie(childComplexity, args["id"].(string)), true
 	case "Mutation.requestImageUploadURL":
-		if e.complexity.Mutation.RequestImageUploadURL == nil {
+		if e.ComplexityRoot.Mutation.RequestImageUploadURL == nil {
 			break
 		}
 
@@ -767,9 +759,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.RequestImageUploadURL(childComplexity, args["contentType"].(string)), true
+		return e.ComplexityRoot.Mutation.RequestImageUploadURL(childComplexity, args["contentType"].(string)), true
 	case "Mutation.requestLoginCode":
-		if e.complexity.Mutation.RequestLoginCode == nil {
+		if e.ComplexityRoot.Mutation.RequestLoginCode == nil {
 			break
 		}
 
@@ -778,9 +770,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.RequestLoginCode(childComplexity, args["email"].(string)), true
+		return e.ComplexityRoot.Mutation.RequestLoginCode(childComplexity, args["email"].(string)), true
 	case "Mutation.saveAlbum":
-		if e.complexity.Mutation.SaveAlbum == nil {
+		if e.ComplexityRoot.Mutation.SaveAlbum == nil {
 			break
 		}
 
@@ -789,9 +781,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.SaveAlbum(childComplexity, args["input"].(model.SaveAlbumInput)), true
+		return e.ComplexityRoot.Mutation.SaveAlbum(childComplexity, args["input"].(model.SaveAlbumInput)), true
 	case "Mutation.saveCassette":
-		if e.complexity.Mutation.SaveCassette == nil {
+		if e.ComplexityRoot.Mutation.SaveCassette == nil {
 			break
 		}
 
@@ -800,9 +792,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.SaveCassette(childComplexity, args["input"].(model.SaveCassetteInput)), true
+		return e.ComplexityRoot.Mutation.SaveCassette(childComplexity, args["input"].(model.SaveCassetteInput)), true
 	case "Mutation.saveMovie":
-		if e.complexity.Mutation.SaveMovie == nil {
+		if e.ComplexityRoot.Mutation.SaveMovie == nil {
 			break
 		}
 
@@ -811,9 +803,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.SaveMovie(childComplexity, args["input"].(model.SaveMovieInput)), true
+		return e.ComplexityRoot.Mutation.SaveMovie(childComplexity, args["input"].(model.SaveMovieInput)), true
 	case "Mutation.updateAlbum":
-		if e.complexity.Mutation.UpdateAlbum == nil {
+		if e.ComplexityRoot.Mutation.UpdateAlbum == nil {
 			break
 		}
 
@@ -822,9 +814,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.UpdateAlbum(childComplexity, args["id"].(string), args["input"].(model.UpdateAlbumInput)), true
+		return e.ComplexityRoot.Mutation.UpdateAlbum(childComplexity, args["id"].(string), args["input"].(model.UpdateAlbumInput)), true
 	case "Mutation.updateCassette":
-		if e.complexity.Mutation.UpdateCassette == nil {
+		if e.ComplexityRoot.Mutation.UpdateCassette == nil {
 			break
 		}
 
@@ -833,9 +825,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.UpdateCassette(childComplexity, args["id"].(string), args["input"].(model.UpdateCassetteInput)), true
+		return e.ComplexityRoot.Mutation.UpdateCassette(childComplexity, args["id"].(string), args["input"].(model.UpdateCassetteInput)), true
 	case "Mutation.updateMovie":
-		if e.complexity.Mutation.UpdateMovie == nil {
+		if e.ComplexityRoot.Mutation.UpdateMovie == nil {
 			break
 		}
 
@@ -844,9 +836,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.UpdateMovie(childComplexity, args["id"].(string), args["input"].(model.UpdateMovieInput)), true
+		return e.ComplexityRoot.Mutation.UpdateMovie(childComplexity, args["id"].(string), args["input"].(model.UpdateMovieInput)), true
 	case "Mutation.verifyLoginCode":
-		if e.complexity.Mutation.VerifyLoginCode == nil {
+		if e.ComplexityRoot.Mutation.VerifyLoginCode == nil {
 			break
 		}
 
@@ -855,23 +847,23 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.VerifyLoginCode(childComplexity, args["email"].(string), args["code"].(string)), true
+		return e.ComplexityRoot.Mutation.VerifyLoginCode(childComplexity, args["email"].(string), args["code"].(string)), true
 
 	case "PageInfo.hasNextPage":
-		if e.complexity.PageInfo.HasNextPage == nil {
+		if e.ComplexityRoot.PageInfo.HasNextPage == nil {
 			break
 		}
 
-		return e.complexity.PageInfo.HasNextPage(childComplexity), true
+		return e.ComplexityRoot.PageInfo.HasNextPage(childComplexity), true
 	case "PageInfo.totalCount":
-		if e.complexity.PageInfo.TotalCount == nil {
+		if e.ComplexityRoot.PageInfo.TotalCount == nil {
 			break
 		}
 
-		return e.complexity.PageInfo.TotalCount(childComplexity), true
+		return e.ComplexityRoot.PageInfo.TotalCount(childComplexity), true
 
 	case "Query.album":
-		if e.complexity.Query.Album == nil {
+		if e.ComplexityRoot.Query.Album == nil {
 			break
 		}
 
@@ -880,9 +872,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.Album(childComplexity, args["id"].(string)), true
+		return e.ComplexityRoot.Query.Album(childComplexity, args["id"].(string)), true
 	case "Query.albumByArtistAndTitle":
-		if e.complexity.Query.AlbumByArtistAndTitle == nil {
+		if e.ComplexityRoot.Query.AlbumByArtistAndTitle == nil {
 			break
 		}
 
@@ -891,9 +883,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.AlbumByArtistAndTitle(childComplexity, args["artist"].(string), args["album"].(string)), true
+		return e.ComplexityRoot.Query.AlbumByArtistAndTitle(childComplexity, args["artist"].(string), args["album"].(string)), true
 	case "Query.albumByBarcode":
-		if e.complexity.Query.AlbumByBarcode == nil {
+		if e.ComplexityRoot.Query.AlbumByBarcode == nil {
 			break
 		}
 
@@ -902,21 +894,21 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.AlbumByBarcode(childComplexity, args["barcode"].(string)), true
+		return e.ComplexityRoot.Query.AlbumByBarcode(childComplexity, args["barcode"].(string)), true
 	case "Query.albums":
-		if e.complexity.Query.Albums == nil {
+		if e.ComplexityRoot.Query.Albums == nil {
 			break
 		}
 
-		return e.complexity.Query.Albums(childComplexity), true
+		return e.ComplexityRoot.Query.Albums(childComplexity), true
 	case "Query.appVersionConfig":
-		if e.complexity.Query.AppVersionConfig == nil {
+		if e.ComplexityRoot.Query.AppVersionConfig == nil {
 			break
 		}
 
-		return e.complexity.Query.AppVersionConfig(childComplexity), true
+		return e.ComplexityRoot.Query.AppVersionConfig(childComplexity), true
 	case "Query.cassette":
-		if e.complexity.Query.Cassette == nil {
+		if e.ComplexityRoot.Query.Cassette == nil {
 			break
 		}
 
@@ -925,9 +917,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.Cassette(childComplexity, args["id"].(string)), true
+		return e.ComplexityRoot.Query.Cassette(childComplexity, args["id"].(string)), true
 	case "Query.cassetteByArtistAndTitle":
-		if e.complexity.Query.CassetteByArtistAndTitle == nil {
+		if e.ComplexityRoot.Query.CassetteByArtistAndTitle == nil {
 			break
 		}
 
@@ -936,9 +928,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.CassetteByArtistAndTitle(childComplexity, args["artist"].(string), args["album"].(string)), true
+		return e.ComplexityRoot.Query.CassetteByArtistAndTitle(childComplexity, args["artist"].(string), args["album"].(string)), true
 	case "Query.cassetteByBarcode":
-		if e.complexity.Query.CassetteByBarcode == nil {
+		if e.ComplexityRoot.Query.CassetteByBarcode == nil {
 			break
 		}
 
@@ -947,21 +939,22 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.CassetteByBarcode(childComplexity, args["barcode"].(string)), true
+		return e.ComplexityRoot.Query.CassetteByBarcode(childComplexity, args["barcode"].(string)), true
 	case "Query.health":
-		if e.complexity.Query.Health == nil {
+		if e.ComplexityRoot.Query.Health == nil {
 			break
 		}
 
-		return e.complexity.Query.Health(childComplexity), true
+		return e.ComplexityRoot.Query.Health(childComplexity), true
+
 	case "Query.me":
-		if e.complexity.Query.Me == nil {
+		if e.ComplexityRoot.Query.Me == nil {
 			break
 		}
 
-		return e.complexity.Query.Me(childComplexity), true
+		return e.ComplexityRoot.Query.Me(childComplexity), true
 	case "Query.movie":
-		if e.complexity.Query.Movie == nil {
+		if e.ComplexityRoot.Query.Movie == nil {
 			break
 		}
 
@@ -970,9 +963,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.Movie(childComplexity, args["id"].(string)), true
+		return e.ComplexityRoot.Query.Movie(childComplexity, args["id"].(string)), true
 	case "Query.movieByBarcode":
-		if e.complexity.Query.MovieByBarcode == nil {
+		if e.ComplexityRoot.Query.MovieByBarcode == nil {
 			break
 		}
 
@@ -981,9 +974,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.MovieByBarcode(childComplexity, args["barcode"].(string)), true
+		return e.ComplexityRoot.Query.MovieByBarcode(childComplexity, args["barcode"].(string)), true
 	case "Query.movieByTitle":
-		if e.complexity.Query.MovieByTitle == nil {
+		if e.ComplexityRoot.Query.MovieByTitle == nil {
 			break
 		}
 
@@ -992,15 +985,15 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.MovieByTitle(childComplexity, args["title"].(string), args["director"].(*string), args["year"].(*int)), true
+		return e.ComplexityRoot.Query.MovieByTitle(childComplexity, args["title"].(string), args["director"].(*string), args["year"].(*int)), true
 	case "Query.movies":
-		if e.complexity.Query.Movies == nil {
+		if e.ComplexityRoot.Query.Movies == nil {
 			break
 		}
 
-		return e.complexity.Query.Movies(childComplexity), true
+		return e.ComplexityRoot.Query.Movies(childComplexity), true
 	case "Query.user":
-		if e.complexity.Query.User == nil {
+		if e.ComplexityRoot.Query.User == nil {
 			break
 		}
 
@@ -1009,9 +1002,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.User(childComplexity, args["id"].(string)), true
+		return e.ComplexityRoot.Query.User(childComplexity, args["id"].(string)), true
 	case "Query.userAlbums":
-		if e.complexity.Query.UserAlbums == nil {
+		if e.ComplexityRoot.Query.UserAlbums == nil {
 			break
 		}
 
@@ -1020,9 +1013,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.UserAlbums(childComplexity, args["userId"].(string)), true
+		return e.ComplexityRoot.Query.UserAlbums(childComplexity, args["userId"].(string)), true
 	case "Query.userAlbumsPaginated":
-		if e.complexity.Query.UserAlbumsPaginated == nil {
+		if e.ComplexityRoot.Query.UserAlbumsPaginated == nil {
 			break
 		}
 
@@ -1031,9 +1024,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.UserAlbumsPaginated(childComplexity, args["userId"].(string), args["pagination"].(*model.PaginationInput), args["sort"].(*model.SortInput), args["search"].(*string)), true
+		return e.ComplexityRoot.Query.UserAlbumsPaginated(childComplexity, args["userId"].(string), args["pagination"].(*model.PaginationInput), args["sort"].(*model.SortInput), args["search"].(*string)), true
 	case "Query.userCassettes":
-		if e.complexity.Query.UserCassettes == nil {
+		if e.ComplexityRoot.Query.UserCassettes == nil {
 			break
 		}
 
@@ -1042,9 +1035,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.UserCassettes(childComplexity, args["userId"].(string)), true
+		return e.ComplexityRoot.Query.UserCassettes(childComplexity, args["userId"].(string)), true
 	case "Query.userCassettesPaginated":
-		if e.complexity.Query.UserCassettesPaginated == nil {
+		if e.ComplexityRoot.Query.UserCassettesPaginated == nil {
 			break
 		}
 
@@ -1053,9 +1046,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.UserCassettesPaginated(childComplexity, args["userId"].(string), args["pagination"].(*model.PaginationInput), args["sort"].(*model.SortInput), args["search"].(*string)), true
+		return e.ComplexityRoot.Query.UserCassettesPaginated(childComplexity, args["userId"].(string), args["pagination"].(*model.PaginationInput), args["sort"].(*model.SortInput), args["search"].(*string)), true
 	case "Query.userMovies":
-		if e.complexity.Query.UserMovies == nil {
+		if e.ComplexityRoot.Query.UserMovies == nil {
 			break
 		}
 
@@ -1064,9 +1057,9 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.UserMovies(childComplexity, args["userId"].(string)), true
+		return e.ComplexityRoot.Query.UserMovies(childComplexity, args["userId"].(string)), true
 	case "Query.userMoviesPaginated":
-		if e.complexity.Query.UserMoviesPaginated == nil {
+		if e.ComplexityRoot.Query.UserMoviesPaginated == nil {
 			break
 		}
 
@@ -1075,386 +1068,386 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.UserMoviesPaginated(childComplexity, args["userId"].(string), args["pagination"].(*model.PaginationInput), args["sort"].(*model.SortInput), args["search"].(*string)), true
+		return e.ComplexityRoot.Query.UserMoviesPaginated(childComplexity, args["userId"].(string), args["pagination"].(*model.PaginationInput), args["sort"].(*model.SortInput), args["search"].(*string)), true
 
 	case "RequestLoginCodeResponse.error":
-		if e.complexity.RequestLoginCodeResponse.Error == nil {
+		if e.ComplexityRoot.RequestLoginCodeResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.RequestLoginCodeResponse.Error(childComplexity), true
+		return e.ComplexityRoot.RequestLoginCodeResponse.Error(childComplexity), true
 	case "RequestLoginCodeResponse.message":
-		if e.complexity.RequestLoginCodeResponse.Message == nil {
+		if e.ComplexityRoot.RequestLoginCodeResponse.Message == nil {
 			break
 		}
 
-		return e.complexity.RequestLoginCodeResponse.Message(childComplexity), true
+		return e.ComplexityRoot.RequestLoginCodeResponse.Message(childComplexity), true
 	case "RequestLoginCodeResponse.success":
-		if e.complexity.RequestLoginCodeResponse.Success == nil {
+		if e.ComplexityRoot.RequestLoginCodeResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.RequestLoginCodeResponse.Success(childComplexity), true
+		return e.ComplexityRoot.RequestLoginCodeResponse.Success(childComplexity), true
 
 	case "SaveAlbumResponse.album":
-		if e.complexity.SaveAlbumResponse.Album == nil {
+		if e.ComplexityRoot.SaveAlbumResponse.Album == nil {
 			break
 		}
 
-		return e.complexity.SaveAlbumResponse.Album(childComplexity), true
+		return e.ComplexityRoot.SaveAlbumResponse.Album(childComplexity), true
 	case "SaveAlbumResponse.error":
-		if e.complexity.SaveAlbumResponse.Error == nil {
+		if e.ComplexityRoot.SaveAlbumResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.SaveAlbumResponse.Error(childComplexity), true
+		return e.ComplexityRoot.SaveAlbumResponse.Error(childComplexity), true
 	case "SaveAlbumResponse.id":
-		if e.complexity.SaveAlbumResponse.ID == nil {
+		if e.ComplexityRoot.SaveAlbumResponse.ID == nil {
 			break
 		}
 
-		return e.complexity.SaveAlbumResponse.ID(childComplexity), true
+		return e.ComplexityRoot.SaveAlbumResponse.ID(childComplexity), true
 	case "SaveAlbumResponse.success":
-		if e.complexity.SaveAlbumResponse.Success == nil {
+		if e.ComplexityRoot.SaveAlbumResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.SaveAlbumResponse.Success(childComplexity), true
+		return e.ComplexityRoot.SaveAlbumResponse.Success(childComplexity), true
 
 	case "SaveCassetteResponse.cassette":
-		if e.complexity.SaveCassetteResponse.Cassette == nil {
+		if e.ComplexityRoot.SaveCassetteResponse.Cassette == nil {
 			break
 		}
 
-		return e.complexity.SaveCassetteResponse.Cassette(childComplexity), true
+		return e.ComplexityRoot.SaveCassetteResponse.Cassette(childComplexity), true
 	case "SaveCassetteResponse.error":
-		if e.complexity.SaveCassetteResponse.Error == nil {
+		if e.ComplexityRoot.SaveCassetteResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.SaveCassetteResponse.Error(childComplexity), true
+		return e.ComplexityRoot.SaveCassetteResponse.Error(childComplexity), true
 	case "SaveCassetteResponse.id":
-		if e.complexity.SaveCassetteResponse.ID == nil {
+		if e.ComplexityRoot.SaveCassetteResponse.ID == nil {
 			break
 		}
 
-		return e.complexity.SaveCassetteResponse.ID(childComplexity), true
+		return e.ComplexityRoot.SaveCassetteResponse.ID(childComplexity), true
 	case "SaveCassetteResponse.success":
-		if e.complexity.SaveCassetteResponse.Success == nil {
+		if e.ComplexityRoot.SaveCassetteResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.SaveCassetteResponse.Success(childComplexity), true
+		return e.ComplexityRoot.SaveCassetteResponse.Success(childComplexity), true
 
 	case "SaveMovieResponse.error":
-		if e.complexity.SaveMovieResponse.Error == nil {
+		if e.ComplexityRoot.SaveMovieResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.SaveMovieResponse.Error(childComplexity), true
+		return e.ComplexityRoot.SaveMovieResponse.Error(childComplexity), true
 	case "SaveMovieResponse.id":
-		if e.complexity.SaveMovieResponse.ID == nil {
+		if e.ComplexityRoot.SaveMovieResponse.ID == nil {
 			break
 		}
 
-		return e.complexity.SaveMovieResponse.ID(childComplexity), true
+		return e.ComplexityRoot.SaveMovieResponse.ID(childComplexity), true
 	case "SaveMovieResponse.movie":
-		if e.complexity.SaveMovieResponse.Movie == nil {
+		if e.ComplexityRoot.SaveMovieResponse.Movie == nil {
 			break
 		}
 
-		return e.complexity.SaveMovieResponse.Movie(childComplexity), true
+		return e.ComplexityRoot.SaveMovieResponse.Movie(childComplexity), true
 	case "SaveMovieResponse.success":
-		if e.complexity.SaveMovieResponse.Success == nil {
+		if e.ComplexityRoot.SaveMovieResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.SaveMovieResponse.Success(childComplexity), true
+		return e.ComplexityRoot.SaveMovieResponse.Success(childComplexity), true
 
 	case "SavedAlbum.album":
-		if e.complexity.SavedAlbum.Album == nil {
+		if e.ComplexityRoot.SavedAlbum.Album == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.Album(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.Album(childComplexity), true
 	case "SavedAlbum.artist":
-		if e.complexity.SavedAlbum.Artist == nil {
+		if e.ComplexityRoot.SavedAlbum.Artist == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.Artist(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.Artist(childComplexity), true
 	case "SavedAlbum.color_variants":
-		if e.complexity.SavedAlbum.ColorVariants == nil {
+		if e.ComplexityRoot.SavedAlbum.ColorVariants == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.ColorVariants(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.ColorVariants(childComplexity), true
 	case "SavedAlbum.coverUrl":
-		if e.complexity.SavedAlbum.CoverURL == nil {
+		if e.ComplexityRoot.SavedAlbum.CoverURL == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.CoverURL(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.CoverURL(childComplexity), true
 	case "SavedAlbum.genres":
-		if e.complexity.SavedAlbum.Genres == nil {
+		if e.ComplexityRoot.SavedAlbum.Genres == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.Genres(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.Genres(childComplexity), true
 	case "SavedAlbum.id":
-		if e.complexity.SavedAlbum.ID == nil {
+		if e.ComplexityRoot.SavedAlbum.ID == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.ID(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.ID(childComplexity), true
 	case "SavedAlbum.label":
-		if e.complexity.SavedAlbum.Label == nil {
+		if e.ComplexityRoot.SavedAlbum.Label == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.Label(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.Label(childComplexity), true
 	case "SavedAlbum.size":
-		if e.complexity.SavedAlbum.Size == nil {
+		if e.ComplexityRoot.SavedAlbum.Size == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.Size(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.Size(childComplexity), true
 	case "SavedAlbum.year":
-		if e.complexity.SavedAlbum.Year == nil {
+		if e.ComplexityRoot.SavedAlbum.Year == nil {
 			break
 		}
 
-		return e.complexity.SavedAlbum.Year(childComplexity), true
+		return e.ComplexityRoot.SavedAlbum.Year(childComplexity), true
 
 	case "SavedCassette.album":
-		if e.complexity.SavedCassette.Album == nil {
+		if e.ComplexityRoot.SavedCassette.Album == nil {
 			break
 		}
 
-		return e.complexity.SavedCassette.Album(childComplexity), true
+		return e.ComplexityRoot.SavedCassette.Album(childComplexity), true
 	case "SavedCassette.artist":
-		if e.complexity.SavedCassette.Artist == nil {
+		if e.ComplexityRoot.SavedCassette.Artist == nil {
 			break
 		}
 
-		return e.complexity.SavedCassette.Artist(childComplexity), true
+		return e.ComplexityRoot.SavedCassette.Artist(childComplexity), true
 	case "SavedCassette.coverUrl":
-		if e.complexity.SavedCassette.CoverURL == nil {
+		if e.ComplexityRoot.SavedCassette.CoverURL == nil {
 			break
 		}
 
-		return e.complexity.SavedCassette.CoverURL(childComplexity), true
+		return e.ComplexityRoot.SavedCassette.CoverURL(childComplexity), true
 	case "SavedCassette.genres":
-		if e.complexity.SavedCassette.Genres == nil {
+		if e.ComplexityRoot.SavedCassette.Genres == nil {
 			break
 		}
 
-		return e.complexity.SavedCassette.Genres(childComplexity), true
+		return e.ComplexityRoot.SavedCassette.Genres(childComplexity), true
 	case "SavedCassette.id":
-		if e.complexity.SavedCassette.ID == nil {
+		if e.ComplexityRoot.SavedCassette.ID == nil {
 			break
 		}
 
-		return e.complexity.SavedCassette.ID(childComplexity), true
+		return e.ComplexityRoot.SavedCassette.ID(childComplexity), true
 	case "SavedCassette.label":
-		if e.complexity.SavedCassette.Label == nil {
+		if e.ComplexityRoot.SavedCassette.Label == nil {
 			break
 		}
 
-		return e.complexity.SavedCassette.Label(childComplexity), true
+		return e.ComplexityRoot.SavedCassette.Label(childComplexity), true
 	case "SavedCassette.tapeType":
-		if e.complexity.SavedCassette.TapeType == nil {
+		if e.ComplexityRoot.SavedCassette.TapeType == nil {
 			break
 		}
 
-		return e.complexity.SavedCassette.TapeType(childComplexity), true
+		return e.ComplexityRoot.SavedCassette.TapeType(childComplexity), true
 	case "SavedCassette.year":
-		if e.complexity.SavedCassette.Year == nil {
+		if e.ComplexityRoot.SavedCassette.Year == nil {
 			break
 		}
 
-		return e.complexity.SavedCassette.Year(childComplexity), true
+		return e.ComplexityRoot.SavedCassette.Year(childComplexity), true
 
 	case "SavedMovie.coverUrl":
-		if e.complexity.SavedMovie.CoverURL == nil {
+		if e.ComplexityRoot.SavedMovie.CoverURL == nil {
 			break
 		}
 
-		return e.complexity.SavedMovie.CoverURL(childComplexity), true
+		return e.ComplexityRoot.SavedMovie.CoverURL(childComplexity), true
 	case "SavedMovie.director":
-		if e.complexity.SavedMovie.Director == nil {
+		if e.ComplexityRoot.SavedMovie.Director == nil {
 			break
 		}
 
-		return e.complexity.SavedMovie.Director(childComplexity), true
+		return e.ComplexityRoot.SavedMovie.Director(childComplexity), true
 	case "SavedMovie.genre":
-		if e.complexity.SavedMovie.Genre == nil {
+		if e.ComplexityRoot.SavedMovie.Genre == nil {
 			break
 		}
 
-		return e.complexity.SavedMovie.Genre(childComplexity), true
+		return e.ComplexityRoot.SavedMovie.Genre(childComplexity), true
 	case "SavedMovie.id":
-		if e.complexity.SavedMovie.ID == nil {
+		if e.ComplexityRoot.SavedMovie.ID == nil {
 			break
 		}
 
-		return e.complexity.SavedMovie.ID(childComplexity), true
+		return e.ComplexityRoot.SavedMovie.ID(childComplexity), true
 	case "SavedMovie.title":
-		if e.complexity.SavedMovie.Title == nil {
+		if e.ComplexityRoot.SavedMovie.Title == nil {
 			break
 		}
 
-		return e.complexity.SavedMovie.Title(childComplexity), true
+		return e.ComplexityRoot.SavedMovie.Title(childComplexity), true
 	case "SavedMovie.year":
-		if e.complexity.SavedMovie.Year == nil {
+		if e.ComplexityRoot.SavedMovie.Year == nil {
 			break
 		}
 
-		return e.complexity.SavedMovie.Year(childComplexity), true
+		return e.ComplexityRoot.SavedMovie.Year(childComplexity), true
 
 	case "TrackData.durationSeconds":
-		if e.complexity.TrackData.DurationSeconds == nil {
+		if e.ComplexityRoot.TrackData.DurationSeconds == nil {
 			break
 		}
 
-		return e.complexity.TrackData.DurationSeconds(childComplexity), true
+		return e.ComplexityRoot.TrackData.DurationSeconds(childComplexity), true
 	case "TrackData.title":
-		if e.complexity.TrackData.Title == nil {
+		if e.ComplexityRoot.TrackData.Title == nil {
 			break
 		}
 
-		return e.complexity.TrackData.Title(childComplexity), true
+		return e.ComplexityRoot.TrackData.Title(childComplexity), true
 	case "TrackData.trackNumber":
-		if e.complexity.TrackData.TrackNumber == nil {
+		if e.ComplexityRoot.TrackData.TrackNumber == nil {
 			break
 		}
 
-		return e.complexity.TrackData.TrackNumber(childComplexity), true
+		return e.ComplexityRoot.TrackData.TrackNumber(childComplexity), true
 
 	case "UpdateAlbumResponse.album":
-		if e.complexity.UpdateAlbumResponse.Album == nil {
+		if e.ComplexityRoot.UpdateAlbumResponse.Album == nil {
 			break
 		}
 
-		return e.complexity.UpdateAlbumResponse.Album(childComplexity), true
+		return e.ComplexityRoot.UpdateAlbumResponse.Album(childComplexity), true
 	case "UpdateAlbumResponse.error":
-		if e.complexity.UpdateAlbumResponse.Error == nil {
+		if e.ComplexityRoot.UpdateAlbumResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.UpdateAlbumResponse.Error(childComplexity), true
+		return e.ComplexityRoot.UpdateAlbumResponse.Error(childComplexity), true
 	case "UpdateAlbumResponse.success":
-		if e.complexity.UpdateAlbumResponse.Success == nil {
+		if e.ComplexityRoot.UpdateAlbumResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.UpdateAlbumResponse.Success(childComplexity), true
+		return e.ComplexityRoot.UpdateAlbumResponse.Success(childComplexity), true
 
 	case "UpdateCassetteResponse.cassette":
-		if e.complexity.UpdateCassetteResponse.Cassette == nil {
+		if e.ComplexityRoot.UpdateCassetteResponse.Cassette == nil {
 			break
 		}
 
-		return e.complexity.UpdateCassetteResponse.Cassette(childComplexity), true
+		return e.ComplexityRoot.UpdateCassetteResponse.Cassette(childComplexity), true
 	case "UpdateCassetteResponse.error":
-		if e.complexity.UpdateCassetteResponse.Error == nil {
+		if e.ComplexityRoot.UpdateCassetteResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.UpdateCassetteResponse.Error(childComplexity), true
+		return e.ComplexityRoot.UpdateCassetteResponse.Error(childComplexity), true
 	case "UpdateCassetteResponse.success":
-		if e.complexity.UpdateCassetteResponse.Success == nil {
+		if e.ComplexityRoot.UpdateCassetteResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.UpdateCassetteResponse.Success(childComplexity), true
+		return e.ComplexityRoot.UpdateCassetteResponse.Success(childComplexity), true
 
 	case "UpdateMovieResponse.error":
-		if e.complexity.UpdateMovieResponse.Error == nil {
+		if e.ComplexityRoot.UpdateMovieResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.UpdateMovieResponse.Error(childComplexity), true
+		return e.ComplexityRoot.UpdateMovieResponse.Error(childComplexity), true
 	case "UpdateMovieResponse.movie":
-		if e.complexity.UpdateMovieResponse.Movie == nil {
+		if e.ComplexityRoot.UpdateMovieResponse.Movie == nil {
 			break
 		}
 
-		return e.complexity.UpdateMovieResponse.Movie(childComplexity), true
+		return e.ComplexityRoot.UpdateMovieResponse.Movie(childComplexity), true
 	case "UpdateMovieResponse.success":
-		if e.complexity.UpdateMovieResponse.Success == nil {
+		if e.ComplexityRoot.UpdateMovieResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.UpdateMovieResponse.Success(childComplexity), true
+		return e.ComplexityRoot.UpdateMovieResponse.Success(childComplexity), true
 
 	case "User.albums":
-		if e.complexity.User.Albums == nil {
+		if e.ComplexityRoot.User.Albums == nil {
 			break
 		}
 
-		return e.complexity.User.Albums(childComplexity), true
+		return e.ComplexityRoot.User.Albums(childComplexity), true
 	case "User.cassettes":
-		if e.complexity.User.Cassettes == nil {
+		if e.ComplexityRoot.User.Cassettes == nil {
 			break
 		}
 
-		return e.complexity.User.Cassettes(childComplexity), true
+		return e.ComplexityRoot.User.Cassettes(childComplexity), true
 	case "User.createdAt":
-		if e.complexity.User.CreatedAt == nil {
+		if e.ComplexityRoot.User.CreatedAt == nil {
 			break
 		}
 
-		return e.complexity.User.CreatedAt(childComplexity), true
+		return e.ComplexityRoot.User.CreatedAt(childComplexity), true
 	case "User.email":
-		if e.complexity.User.Email == nil {
+		if e.ComplexityRoot.User.Email == nil {
 			break
 		}
 
-		return e.complexity.User.Email(childComplexity), true
+		return e.ComplexityRoot.User.Email(childComplexity), true
 	case "User.id":
-		if e.complexity.User.ID == nil {
+		if e.ComplexityRoot.User.ID == nil {
 			break
 		}
 
-		return e.complexity.User.ID(childComplexity), true
+		return e.ComplexityRoot.User.ID(childComplexity), true
 	case "User.movies":
-		if e.complexity.User.Movies == nil {
+		if e.ComplexityRoot.User.Movies == nil {
 			break
 		}
 
-		return e.complexity.User.Movies(childComplexity), true
+		return e.ComplexityRoot.User.Movies(childComplexity), true
 	case "User.updatedAt":
-		if e.complexity.User.UpdatedAt == nil {
+		if e.ComplexityRoot.User.UpdatedAt == nil {
 			break
 		}
 
-		return e.complexity.User.UpdatedAt(childComplexity), true
+		return e.ComplexityRoot.User.UpdatedAt(childComplexity), true
 
 	case "VerifyLoginCodeResponse.error":
-		if e.complexity.VerifyLoginCodeResponse.Error == nil {
+		if e.ComplexityRoot.VerifyLoginCodeResponse.Error == nil {
 			break
 		}
 
-		return e.complexity.VerifyLoginCodeResponse.Error(childComplexity), true
+		return e.ComplexityRoot.VerifyLoginCodeResponse.Error(childComplexity), true
 	case "VerifyLoginCodeResponse.success":
-		if e.complexity.VerifyLoginCodeResponse.Success == nil {
+		if e.ComplexityRoot.VerifyLoginCodeResponse.Success == nil {
 			break
 		}
 
-		return e.complexity.VerifyLoginCodeResponse.Success(childComplexity), true
+		return e.ComplexityRoot.VerifyLoginCodeResponse.Success(childComplexity), true
 	case "VerifyLoginCodeResponse.token":
-		if e.complexity.VerifyLoginCodeResponse.Token == nil {
+		if e.ComplexityRoot.VerifyLoginCodeResponse.Token == nil {
 			break
 		}
 
-		return e.complexity.VerifyLoginCodeResponse.Token(childComplexity), true
+		return e.ComplexityRoot.VerifyLoginCodeResponse.Token(childComplexity), true
 	case "VerifyLoginCodeResponse.user":
-		if e.complexity.VerifyLoginCodeResponse.User == nil {
+		if e.ComplexityRoot.VerifyLoginCodeResponse.User == nil {
 			break
 		}
 
-		return e.complexity.VerifyLoginCodeResponse.User(childComplexity), true
+		return e.ComplexityRoot.VerifyLoginCodeResponse.User(childComplexity), true
 
 	}
 	return 0, false
@@ -1462,17 +1455,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	opCtx := graphql.GetOperationContext(ctx)
-	ec := executionContext{opCtx, e, 0, 0, make(chan graphql.DeferredResult)}
-	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
-		ec.unmarshalInputPaginationInput,
-		ec.unmarshalInputSaveAlbumInput,
-		ec.unmarshalInputSaveCassetteInput,
-		ec.unmarshalInputSaveMovieInput,
-		ec.unmarshalInputSortInput,
-		ec.unmarshalInputUpdateAlbumInput,
-		ec.unmarshalInputUpdateCassetteInput,
-		ec.unmarshalInputUpdateMovieInput,
-	)
+	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
+	inputUnmarshalers := func() *graphql.InputUnmarshalerIndex {
+		return graphql.NewInputUnmarshalerIndex(
+			graphql.NewInputUnmarshaler("PaginationInput", ec.unmarshalInputPaginationInput),
+			graphql.NewInputUnmarshaler("SaveAlbumInput", ec.unmarshalInputSaveAlbumInput),
+			graphql.NewInputUnmarshaler("SaveCassetteInput", ec.unmarshalInputSaveCassetteInput),
+			graphql.NewInputUnmarshaler("SaveMovieInput", ec.unmarshalInputSaveMovieInput),
+			graphql.NewInputUnmarshaler("SortInput", ec.unmarshalInputSortInput),
+			graphql.NewInputUnmarshaler("UpdateAlbumInput", ec.unmarshalInputUpdateAlbumInput),
+			graphql.NewInputUnmarshaler("UpdateCassetteInput", ec.unmarshalInputUpdateCassetteInput),
+			graphql.NewInputUnmarshaler("UpdateMovieInput", ec.unmarshalInputUpdateMovieInput),
+		)
+	}
 	first := true
 
 	switch opCtx.Operation.Operation {
@@ -1482,12 +1477,12 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			var data graphql.Marshaler
 			if first {
 				first = false
-				ctx = graphql.WithUnmarshalerMap(ctx, inputUnmarshalMap)
+				ctx = graphql.WithLazyInputUnmarshalerIndex(ctx, inputUnmarshalers)
 				data = ec._Query(ctx, opCtx.Operation.SelectionSet)
 			} else {
-				if atomic.LoadInt32(&ec.pendingDeferred) > 0 {
-					result := <-ec.deferredResults
-					atomic.AddInt32(&ec.pendingDeferred, -1)
+				if atomic.LoadInt32(&ec.PendingDeferred) > 0 {
+					result := <-ec.DeferredResults
+					atomic.AddInt32(&ec.PendingDeferred, -1)
 					data = result.Result
 					response.Path = result.Path
 					response.Label = result.Label
@@ -1499,8 +1494,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			var buf bytes.Buffer
 			data.MarshalGQL(&buf)
 			response.Data = buf.Bytes()
-			if atomic.LoadInt32(&ec.deferred) > 0 {
-				hasNext := atomic.LoadInt32(&ec.pendingDeferred) > 0
+			if atomic.LoadInt32(&ec.Deferred) > 0 {
+				hasNext := atomic.LoadInt32(&ec.PendingDeferred) > 0
 				response.HasNext = &hasNext
 			}
 
@@ -1512,7 +1507,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 				return nil
 			}
 			first = false
-			ctx = graphql.WithUnmarshalerMap(ctx, inputUnmarshalMap)
+			ctx = graphql.WithLazyInputUnmarshalerIndex(ctx, inputUnmarshalers)
 			data := ec._Mutation(ctx, opCtx.Operation.SelectionSet)
 			var buf bytes.Buffer
 			data.MarshalGQL(&buf)
@@ -1528,44 +1523,22 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 }
 
 type executionContext struct {
-	*graphql.OperationContext
-	*executableSchema
-	deferred        int32
-	pendingDeferred int32
-	deferredResults chan graphql.DeferredResult
+	*graphql.ExecutionContextState[ResolverRoot, DirectiveRoot, ComplexityRoot]
 }
 
-func (ec *executionContext) processDeferredGroup(dg graphql.DeferredGroup) {
-	atomic.AddInt32(&ec.pendingDeferred, 1)
-	go func() {
-		ctx := graphql.WithFreshResponseContext(dg.Context)
-		dg.FieldSet.Dispatch(ctx)
-		ds := graphql.DeferredResult{
-			Path:   dg.Path,
-			Label:  dg.Label,
-			Result: dg.FieldSet,
-			Errors: graphql.GetErrors(ctx),
-		}
-		// null fields should bubble up
-		if dg.FieldSet.Invalids > 0 {
-			ds.Result = graphql.Null
-		}
-		ec.deferredResults <- ds
-	}()
-}
-
-func (ec *executionContext) introspectSchema() (*introspection.Schema, error) {
-	if ec.DisableIntrospection {
-		return nil, errors.New("introspection disabled")
+func newExecutionContext(
+	opCtx *graphql.OperationContext,
+	execSchema *executableSchema,
+	deferredResults chan graphql.DeferredResult,
+) *executionContext {
+	return &executionContext{
+		ExecutionContextState: graphql.NewExecutionContextState[ResolverRoot, DirectiveRoot, ComplexityRoot](
+			opCtx,
+			(*graphql.ExecutableSchemaState[ResolverRoot, DirectiveRoot, ComplexityRoot])(execSchema),
+			parsedSchema,
+			deferredResults,
+		),
 	}
-	return introspection.WrapSchema(ec.Schema()), nil
-}
-
-func (ec *executionContext) introspectType(name string) (*introspection.Type, error) {
-	if ec.DisableIntrospection {
-		return nil, errors.New("introspection disabled")
-	}
-	return introspection.WrapTypeFromDef(ec.Schema(), ec.Schema().Types[name]), nil
 }
 
 //go:embed "schema.graphql"
@@ -1584,14 +1557,537 @@ var sources = []*ast.Source{
 }
 var parsedSchema = gqlparser.MustLoadSchema(sources...)
 
-// endregion ************************** generated!.gotpl **************************
+// childFields_* functions provide shared child field context lookups.
+// Each function is generated once per unique object type, deduplicating the
+// switch statements that were previously inlined in every fieldContext_* function.
+
+func (ec *executionContext) childFields_Album(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Album_id(ctx, field)
+	case "artist":
+		return ec.fieldContext_Album_artist(ctx, field)
+	case "album":
+		return ec.fieldContext_Album_album(ctx, field)
+	case "year":
+		return ec.fieldContext_Album_year(ctx, field)
+	case "label":
+		return ec.fieldContext_Album_label(ctx, field)
+	case "color_variants":
+		return ec.fieldContext_Album_color_variants(ctx, field)
+	case "genres":
+		return ec.fieldContext_Album_genres(ctx, field)
+	case "coverUrl":
+		return ec.fieldContext_Album_coverUrl(ctx, field)
+	case "size":
+		return ec.fieldContext_Album_size(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_Album_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_Album_updatedAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Album", field.Name)
+}
+
+func (ec *executionContext) childFields_AlbumConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "items":
+		return ec.fieldContext_AlbumConnection_items(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_AlbumConnection_pageInfo(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AlbumConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_AlbumData(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "artist":
+		return ec.fieldContext_AlbumData_artist(ctx, field)
+	case "album":
+		return ec.fieldContext_AlbumData_album(ctx, field)
+	case "year":
+		return ec.fieldContext_AlbumData_year(ctx, field)
+	case "label":
+		return ec.fieldContext_AlbumData_label(ctx, field)
+	case "genres":
+		return ec.fieldContext_AlbumData_genres(ctx, field)
+	case "coverUrl":
+		return ec.fieldContext_AlbumData_coverUrl(ctx, field)
+	case "tracks":
+		return ec.fieldContext_AlbumData_tracks(ctx, field)
+	case "source":
+		return ec.fieldContext_AlbumData_source(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AlbumData", field.Name)
+}
+
+func (ec *executionContext) childFields_AppVersionConfig(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "minimumIOSVersion":
+		return ec.fieldContext_AppVersionConfig_minimumIOSVersion(ctx, field)
+	case "updateMessage":
+		return ec.fieldContext_AppVersionConfig_updateMessage(ctx, field)
+	case "forceUpdate":
+		return ec.fieldContext_AppVersionConfig_forceUpdate(ctx, field)
+	case "storeURL":
+		return ec.fieldContext_AppVersionConfig_storeURL(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AppVersionConfig", field.Name)
+}
+
+func (ec *executionContext) childFields_Cassette(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Cassette_id(ctx, field)
+	case "artist":
+		return ec.fieldContext_Cassette_artist(ctx, field)
+	case "album":
+		return ec.fieldContext_Cassette_album(ctx, field)
+	case "year":
+		return ec.fieldContext_Cassette_year(ctx, field)
+	case "label":
+		return ec.fieldContext_Cassette_label(ctx, field)
+	case "genres":
+		return ec.fieldContext_Cassette_genres(ctx, field)
+	case "coverUrl":
+		return ec.fieldContext_Cassette_coverUrl(ctx, field)
+	case "tapeType":
+		return ec.fieldContext_Cassette_tapeType(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_Cassette_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_Cassette_updatedAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Cassette", field.Name)
+}
+
+func (ec *executionContext) childFields_CassetteConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "items":
+		return ec.fieldContext_CassetteConnection_items(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_CassetteConnection_pageInfo(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CassetteConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_DeleteResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_DeleteResponse_success(ctx, field)
+	case "error":
+		return ec.fieldContext_DeleteResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DeleteResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_Health(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "status":
+		return ec.fieldContext_Health_status(ctx, field)
+	case "version":
+		return ec.fieldContext_Health_version(ctx, field)
+	case "uptime":
+		return ec.fieldContext_Health_uptime(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Health", field.Name)
+}
+
+func (ec *executionContext) childFields_ImageUploadURL(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "uploadUrl":
+		return ec.fieldContext_ImageUploadURL_uploadUrl(ctx, field)
+	case "imageUrl":
+		return ec.fieldContext_ImageUploadURL_imageUrl(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ImageUploadURL", field.Name)
+}
+
+func (ec *executionContext) childFields_Movie(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Movie_id(ctx, field)
+	case "title":
+		return ec.fieldContext_Movie_title(ctx, field)
+	case "director":
+		return ec.fieldContext_Movie_director(ctx, field)
+	case "year":
+		return ec.fieldContext_Movie_year(ctx, field)
+	case "genre":
+		return ec.fieldContext_Movie_genre(ctx, field)
+	case "coverUrl":
+		return ec.fieldContext_Movie_coverUrl(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_Movie_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_Movie_updatedAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Movie", field.Name)
+}
+
+func (ec *executionContext) childFields_MovieConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "items":
+		return ec.fieldContext_MovieConnection_items(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_MovieConnection_pageInfo(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type MovieConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_MovieData(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "title":
+		return ec.fieldContext_MovieData_title(ctx, field)
+	case "director":
+		return ec.fieldContext_MovieData_director(ctx, field)
+	case "year":
+		return ec.fieldContext_MovieData_year(ctx, field)
+	case "genre":
+		return ec.fieldContext_MovieData_genre(ctx, field)
+	case "posterUrl":
+		return ec.fieldContext_MovieData_posterUrl(ctx, field)
+	case "plot":
+		return ec.fieldContext_MovieData_plot(ctx, field)
+	case "source":
+		return ec.fieldContext_MovieData_source(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type MovieData", field.Name)
+}
+
+func (ec *executionContext) childFields_PageInfo(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "hasNextPage":
+		return ec.fieldContext_PageInfo_hasNextPage(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_PageInfo_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type PageInfo", field.Name)
+}
+
+func (ec *executionContext) childFields_RequestLoginCodeResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_RequestLoginCodeResponse_success(ctx, field)
+	case "message":
+		return ec.fieldContext_RequestLoginCodeResponse_message(ctx, field)
+	case "error":
+		return ec.fieldContext_RequestLoginCodeResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RequestLoginCodeResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_SaveAlbumResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_SaveAlbumResponse_success(ctx, field)
+	case "id":
+		return ec.fieldContext_SaveAlbumResponse_id(ctx, field)
+	case "album":
+		return ec.fieldContext_SaveAlbumResponse_album(ctx, field)
+	case "error":
+		return ec.fieldContext_SaveAlbumResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SaveAlbumResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_SaveCassetteResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_SaveCassetteResponse_success(ctx, field)
+	case "id":
+		return ec.fieldContext_SaveCassetteResponse_id(ctx, field)
+	case "cassette":
+		return ec.fieldContext_SaveCassetteResponse_cassette(ctx, field)
+	case "error":
+		return ec.fieldContext_SaveCassetteResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SaveCassetteResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_SaveMovieResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_SaveMovieResponse_success(ctx, field)
+	case "id":
+		return ec.fieldContext_SaveMovieResponse_id(ctx, field)
+	case "movie":
+		return ec.fieldContext_SaveMovieResponse_movie(ctx, field)
+	case "error":
+		return ec.fieldContext_SaveMovieResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SaveMovieResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_SavedAlbum(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_SavedAlbum_id(ctx, field)
+	case "artist":
+		return ec.fieldContext_SavedAlbum_artist(ctx, field)
+	case "album":
+		return ec.fieldContext_SavedAlbum_album(ctx, field)
+	case "year":
+		return ec.fieldContext_SavedAlbum_year(ctx, field)
+	case "label":
+		return ec.fieldContext_SavedAlbum_label(ctx, field)
+	case "color_variants":
+		return ec.fieldContext_SavedAlbum_color_variants(ctx, field)
+	case "genres":
+		return ec.fieldContext_SavedAlbum_genres(ctx, field)
+	case "coverUrl":
+		return ec.fieldContext_SavedAlbum_coverUrl(ctx, field)
+	case "size":
+		return ec.fieldContext_SavedAlbum_size(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SavedAlbum", field.Name)
+}
+
+func (ec *executionContext) childFields_SavedCassette(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_SavedCassette_id(ctx, field)
+	case "artist":
+		return ec.fieldContext_SavedCassette_artist(ctx, field)
+	case "album":
+		return ec.fieldContext_SavedCassette_album(ctx, field)
+	case "year":
+		return ec.fieldContext_SavedCassette_year(ctx, field)
+	case "label":
+		return ec.fieldContext_SavedCassette_label(ctx, field)
+	case "genres":
+		return ec.fieldContext_SavedCassette_genres(ctx, field)
+	case "coverUrl":
+		return ec.fieldContext_SavedCassette_coverUrl(ctx, field)
+	case "tapeType":
+		return ec.fieldContext_SavedCassette_tapeType(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SavedCassette", field.Name)
+}
+
+func (ec *executionContext) childFields_SavedMovie(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_SavedMovie_id(ctx, field)
+	case "title":
+		return ec.fieldContext_SavedMovie_title(ctx, field)
+	case "director":
+		return ec.fieldContext_SavedMovie_director(ctx, field)
+	case "year":
+		return ec.fieldContext_SavedMovie_year(ctx, field)
+	case "genre":
+		return ec.fieldContext_SavedMovie_genre(ctx, field)
+	case "coverUrl":
+		return ec.fieldContext_SavedMovie_coverUrl(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SavedMovie", field.Name)
+}
+
+func (ec *executionContext) childFields_TrackData(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "title":
+		return ec.fieldContext_TrackData_title(ctx, field)
+	case "trackNumber":
+		return ec.fieldContext_TrackData_trackNumber(ctx, field)
+	case "durationSeconds":
+		return ec.fieldContext_TrackData_durationSeconds(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TrackData", field.Name)
+}
+
+func (ec *executionContext) childFields_UpdateAlbumResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_UpdateAlbumResponse_success(ctx, field)
+	case "album":
+		return ec.fieldContext_UpdateAlbumResponse_album(ctx, field)
+	case "error":
+		return ec.fieldContext_UpdateAlbumResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type UpdateAlbumResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_UpdateCassetteResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_UpdateCassetteResponse_success(ctx, field)
+	case "cassette":
+		return ec.fieldContext_UpdateCassetteResponse_cassette(ctx, field)
+	case "error":
+		return ec.fieldContext_UpdateCassetteResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type UpdateCassetteResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_UpdateMovieResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_UpdateMovieResponse_success(ctx, field)
+	case "movie":
+		return ec.fieldContext_UpdateMovieResponse_movie(ctx, field)
+	case "error":
+		return ec.fieldContext_UpdateMovieResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type UpdateMovieResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_User(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_User_id(ctx, field)
+	case "email":
+		return ec.fieldContext_User_email(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_User_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_User_updatedAt(ctx, field)
+	case "movies":
+		return ec.fieldContext_User_movies(ctx, field)
+	case "albums":
+		return ec.fieldContext_User_albums(ctx, field)
+	case "cassettes":
+		return ec.fieldContext_User_cassettes(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
+}
+
+func (ec *executionContext) childFields_VerifyLoginCodeResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_VerifyLoginCodeResponse_success(ctx, field)
+	case "token":
+		return ec.fieldContext_VerifyLoginCodeResponse_token(ctx, field)
+	case "user":
+		return ec.fieldContext_VerifyLoginCodeResponse_user(ctx, field)
+	case "error":
+		return ec.fieldContext_VerifyLoginCodeResponse_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type VerifyLoginCodeResponse", field.Name)
+}
+
+func (ec *executionContext) childFields___Directive(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "name":
+		return ec.fieldContext___Directive_name(ctx, field)
+	case "description":
+		return ec.fieldContext___Directive_description(ctx, field)
+	case "isRepeatable":
+		return ec.fieldContext___Directive_isRepeatable(ctx, field)
+	case "locations":
+		return ec.fieldContext___Directive_locations(ctx, field)
+	case "args":
+		return ec.fieldContext___Directive_args(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type __Directive", field.Name)
+}
+
+func (ec *executionContext) childFields___EnumValue(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "name":
+		return ec.fieldContext___EnumValue_name(ctx, field)
+	case "description":
+		return ec.fieldContext___EnumValue_description(ctx, field)
+	case "isDeprecated":
+		return ec.fieldContext___EnumValue_isDeprecated(ctx, field)
+	case "deprecationReason":
+		return ec.fieldContext___EnumValue_deprecationReason(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type __EnumValue", field.Name)
+}
+
+func (ec *executionContext) childFields___Field(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "name":
+		return ec.fieldContext___Field_name(ctx, field)
+	case "description":
+		return ec.fieldContext___Field_description(ctx, field)
+	case "args":
+		return ec.fieldContext___Field_args(ctx, field)
+	case "type":
+		return ec.fieldContext___Field_type(ctx, field)
+	case "isDeprecated":
+		return ec.fieldContext___Field_isDeprecated(ctx, field)
+	case "deprecationReason":
+		return ec.fieldContext___Field_deprecationReason(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type __Field", field.Name)
+}
+
+func (ec *executionContext) childFields___InputValue(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "name":
+		return ec.fieldContext___InputValue_name(ctx, field)
+	case "description":
+		return ec.fieldContext___InputValue_description(ctx, field)
+	case "type":
+		return ec.fieldContext___InputValue_type(ctx, field)
+	case "defaultValue":
+		return ec.fieldContext___InputValue_defaultValue(ctx, field)
+	case "isDeprecated":
+		return ec.fieldContext___InputValue_isDeprecated(ctx, field)
+	case "deprecationReason":
+		return ec.fieldContext___InputValue_deprecationReason(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type __InputValue", field.Name)
+}
+
+func (ec *executionContext) childFields___Schema(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "description":
+		return ec.fieldContext___Schema_description(ctx, field)
+	case "types":
+		return ec.fieldContext___Schema_types(ctx, field)
+	case "queryType":
+		return ec.fieldContext___Schema_queryType(ctx, field)
+	case "mutationType":
+		return ec.fieldContext___Schema_mutationType(ctx, field)
+	case "subscriptionType":
+		return ec.fieldContext___Schema_subscriptionType(ctx, field)
+	case "directives":
+		return ec.fieldContext___Schema_directives(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type __Schema", field.Name)
+}
+
+func (ec *executionContext) childFields___Type(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "kind":
+		return ec.fieldContext___Type_kind(ctx, field)
+	case "name":
+		return ec.fieldContext___Type_name(ctx, field)
+	case "description":
+		return ec.fieldContext___Type_description(ctx, field)
+	case "specifiedByURL":
+		return ec.fieldContext___Type_specifiedByURL(ctx, field)
+	case "fields":
+		return ec.fieldContext___Type_fields(ctx, field)
+	case "interfaces":
+		return ec.fieldContext___Type_interfaces(ctx, field)
+	case "possibleTypes":
+		return ec.fieldContext___Type_possibleTypes(ctx, field)
+	case "enumValues":
+		return ec.fieldContext___Type_enumValues(ctx, field)
+	case "inputFields":
+		return ec.fieldContext___Type_inputFields(ctx, field)
+	case "ofType":
+		return ec.fieldContext___Type_ofType(ctx, field)
+	case "isOneOf":
+		return ec.fieldContext___Type_isOneOf(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+}
+
+// endregion ************************** internal!.gotpl ***************************
 
 // region    ***************************** args.gotpl *****************************
 
 func (ec *executionContext) field_Mutation_deleteAlbum_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1602,7 +2098,10 @@ func (ec *executionContext) field_Mutation_deleteAlbum_args(ctx context.Context,
 func (ec *executionContext) field_Mutation_deleteCassette_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1613,7 +2112,10 @@ func (ec *executionContext) field_Mutation_deleteCassette_args(ctx context.Conte
 func (ec *executionContext) field_Mutation_deleteMovie_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1624,7 +2126,10 @@ func (ec *executionContext) field_Mutation_deleteMovie_args(ctx context.Context,
 func (ec *executionContext) field_Mutation_requestImageUploadURL_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "contentType", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "contentType",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1635,7 +2140,10 @@ func (ec *executionContext) field_Mutation_requestImageUploadURL_args(ctx contex
 func (ec *executionContext) field_Mutation_requestLoginCode_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "email", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "email",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1646,7 +2154,10 @@ func (ec *executionContext) field_Mutation_requestLoginCode_args(ctx context.Con
 func (ec *executionContext) field_Mutation_saveAlbum_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNSaveAlbumInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveAlbumInput)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.SaveAlbumInput, error) {
+			return ec.unmarshalNSaveAlbumInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveAlbumInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1657,7 +2168,10 @@ func (ec *executionContext) field_Mutation_saveAlbum_args(ctx context.Context, r
 func (ec *executionContext) field_Mutation_saveCassette_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNSaveCassetteInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveCassetteInput)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.SaveCassetteInput, error) {
+			return ec.unmarshalNSaveCassetteInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveCassetteInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1668,7 +2182,10 @@ func (ec *executionContext) field_Mutation_saveCassette_args(ctx context.Context
 func (ec *executionContext) field_Mutation_saveMovie_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNSaveMovieInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveMovieInput)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.SaveMovieInput, error) {
+			return ec.unmarshalNSaveMovieInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveMovieInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1679,12 +2196,18 @@ func (ec *executionContext) field_Mutation_saveMovie_args(ctx context.Context, r
 func (ec *executionContext) field_Mutation_updateAlbum_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["id"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNUpdateAlbumInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateAlbumInput)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.UpdateAlbumInput, error) {
+			return ec.unmarshalNUpdateAlbumInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateAlbumInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1695,12 +2218,18 @@ func (ec *executionContext) field_Mutation_updateAlbum_args(ctx context.Context,
 func (ec *executionContext) field_Mutation_updateCassette_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["id"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNUpdateCassetteInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateCassetteInput)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.UpdateCassetteInput, error) {
+			return ec.unmarshalNUpdateCassetteInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateCassetteInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1711,12 +2240,18 @@ func (ec *executionContext) field_Mutation_updateCassette_args(ctx context.Conte
 func (ec *executionContext) field_Mutation_updateMovie_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["id"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input", ec.unmarshalNUpdateMovieInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateMovieInput)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.UpdateMovieInput, error) {
+			return ec.unmarshalNUpdateMovieInput2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateMovieInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1727,12 +2262,18 @@ func (ec *executionContext) field_Mutation_updateMovie_args(ctx context.Context,
 func (ec *executionContext) field_Mutation_verifyLoginCode_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "email", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "email",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["email"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "code", ec.unmarshalNString2string)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "code",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1743,7 +2284,10 @@ func (ec *executionContext) field_Mutation_verifyLoginCode_args(ctx context.Cont
 func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "name", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "name",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1754,12 +2298,18 @@ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs
 func (ec *executionContext) field_Query_albumByArtistAndTitle_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "artist", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "artist",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["artist"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "album", ec.unmarshalNString2string)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "album",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1770,7 +2320,10 @@ func (ec *executionContext) field_Query_albumByArtistAndTitle_args(ctx context.C
 func (ec *executionContext) field_Query_albumByBarcode_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "barcode", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "barcode",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1781,7 +2334,10 @@ func (ec *executionContext) field_Query_albumByBarcode_args(ctx context.Context,
 func (ec *executionContext) field_Query_album_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1792,12 +2348,18 @@ func (ec *executionContext) field_Query_album_args(ctx context.Context, rawArgs 
 func (ec *executionContext) field_Query_cassetteByArtistAndTitle_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "artist", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "artist",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["artist"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "album", ec.unmarshalNString2string)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "album",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1808,7 +2370,10 @@ func (ec *executionContext) field_Query_cassetteByArtistAndTitle_args(ctx contex
 func (ec *executionContext) field_Query_cassetteByBarcode_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "barcode", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "barcode",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1819,7 +2384,10 @@ func (ec *executionContext) field_Query_cassetteByBarcode_args(ctx context.Conte
 func (ec *executionContext) field_Query_cassette_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1830,7 +2398,10 @@ func (ec *executionContext) field_Query_cassette_args(ctx context.Context, rawAr
 func (ec *executionContext) field_Query_movieByBarcode_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "barcode", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "barcode",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1841,17 +2412,26 @@ func (ec *executionContext) field_Query_movieByBarcode_args(ctx context.Context,
 func (ec *executionContext) field_Query_movieByTitle_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "title", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "title",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["title"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "director", ec.unmarshalOString2ᚖstring)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "director",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOString2ᚖstring(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["director"] = arg1
-	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "year", ec.unmarshalOInt2ᚖint)
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "year",
+		func(ctx context.Context, v any) (*int, error) {
+			return ec.unmarshalOInt2ᚖint(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1862,7 +2442,10 @@ func (ec *executionContext) field_Query_movieByTitle_args(ctx context.Context, r
 func (ec *executionContext) field_Query_movie_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1873,22 +2456,34 @@ func (ec *executionContext) field_Query_movie_args(ctx context.Context, rawArgs 
 func (ec *executionContext) field_Query_userAlbumsPaginated_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["userId"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "pagination", ec.unmarshalOPaginationInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPaginationInput)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "pagination",
+		func(ctx context.Context, v any) (*model.PaginationInput, error) {
+			return ec.unmarshalOPaginationInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPaginationInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["pagination"] = arg1
-	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "sort", ec.unmarshalOSortInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSortInput)
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "sort",
+		func(ctx context.Context, v any) (*model.SortInput, error) {
+			return ec.unmarshalOSortInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSortInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["sort"] = arg2
-	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "search", ec.unmarshalOString2ᚖstring)
+	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "search",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOString2ᚖstring(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1899,7 +2494,10 @@ func (ec *executionContext) field_Query_userAlbumsPaginated_args(ctx context.Con
 func (ec *executionContext) field_Query_userAlbums_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1910,22 +2508,34 @@ func (ec *executionContext) field_Query_userAlbums_args(ctx context.Context, raw
 func (ec *executionContext) field_Query_userCassettesPaginated_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["userId"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "pagination", ec.unmarshalOPaginationInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPaginationInput)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "pagination",
+		func(ctx context.Context, v any) (*model.PaginationInput, error) {
+			return ec.unmarshalOPaginationInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPaginationInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["pagination"] = arg1
-	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "sort", ec.unmarshalOSortInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSortInput)
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "sort",
+		func(ctx context.Context, v any) (*model.SortInput, error) {
+			return ec.unmarshalOSortInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSortInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["sort"] = arg2
-	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "search", ec.unmarshalOString2ᚖstring)
+	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "search",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOString2ᚖstring(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1936,7 +2546,10 @@ func (ec *executionContext) field_Query_userCassettesPaginated_args(ctx context.
 func (ec *executionContext) field_Query_userCassettes_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1947,22 +2560,34 @@ func (ec *executionContext) field_Query_userCassettes_args(ctx context.Context, 
 func (ec *executionContext) field_Query_userMoviesPaginated_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["userId"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "pagination", ec.unmarshalOPaginationInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPaginationInput)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "pagination",
+		func(ctx context.Context, v any) (*model.PaginationInput, error) {
+			return ec.unmarshalOPaginationInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPaginationInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["pagination"] = arg1
-	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "sort", ec.unmarshalOSortInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSortInput)
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "sort",
+		func(ctx context.Context, v any) (*model.SortInput, error) {
+			return ec.unmarshalOSortInput2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSortInput(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
 	args["sort"] = arg2
-	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "search", ec.unmarshalOString2ᚖstring)
+	arg3, err := graphql.ProcessArgField(ctx, rawArgs, "search",
+		func(ctx context.Context, v any) (*string, error) {
+			return ec.unmarshalOString2ᚖstring(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1973,7 +2598,10 @@ func (ec *executionContext) field_Query_userMoviesPaginated_args(ctx context.Con
 func (ec *executionContext) field_Query_userMovies_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userId",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1984,7 +2612,10 @@ func (ec *executionContext) field_Query_userMovies_args(ctx context.Context, raw
 func (ec *executionContext) field_Query_user_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNString2string)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -1995,7 +2626,10 @@ func (ec *executionContext) field_Query_user_args(ctx context.Context, rawArgs m
 func (ec *executionContext) field___Directive_args_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated", ec.unmarshalOBoolean2ᚖbool)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalOBoolean2bool(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -2006,7 +2640,10 @@ func (ec *executionContext) field___Directive_args_args(ctx context.Context, raw
 func (ec *executionContext) field___Field_args_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated", ec.unmarshalOBoolean2ᚖbool)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalOBoolean2bool(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -2017,7 +2654,10 @@ func (ec *executionContext) field___Field_args_args(ctx context.Context, rawArgs
 func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated", ec.unmarshalOBoolean2bool)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalOBoolean2bool(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -2028,7 +2668,24 @@ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, ra
 func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated", ec.unmarshalOBoolean2bool)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalOBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["includeDeprecated"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field___Type_inputFields_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalOBoolean2bool(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
@@ -2038,10 +2695,6 @@ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArg
 
 // endregion ***************************** args.gotpl *****************************
 
-// region    ************************** directives.gotpl **************************
-
-// endregion ************************** directives.gotpl **************************
-
 // region    **************************** field.gotpl *****************************
 
 func (ec *executionContext) _Album_id(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2049,28 +2702,22 @@ func (ec *executionContext) _Album_id(ctx context.Context, field graphql.Collect
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _Album_artist(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2078,28 +2725,22 @@ func (ec *executionContext) _Album_artist(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_artist,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_artist(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Artist, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_artist(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _Album_album(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2107,28 +2748,22 @@ func (ec *executionContext) _Album_album(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_album,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_album(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Album, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_album(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _Album_year(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2136,28 +2771,22 @@ func (ec *executionContext) _Album_year(ctx context.Context, field graphql.Colle
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_year,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_year(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Year, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Album_label(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2165,28 +2794,22 @@ func (ec *executionContext) _Album_label(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_label,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_label(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Label, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_label(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _Album_color_variants(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2194,28 +2817,22 @@ func (ec *executionContext) _Album_color_variants(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_color_variants,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_color_variants(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ColorVariants, nil
 		},
 		nil,
-		ec.marshalOString2ᚕstringᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_color_variants(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _Album_genres(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2223,28 +2840,22 @@ func (ec *executionContext) _Album_genres(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_genres,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_genres(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Genres, nil
 		},
 		nil,
-		ec.marshalOString2ᚕstringᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_genres(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _Album_coverUrl(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2252,28 +2863,22 @@ func (ec *executionContext) _Album_coverUrl(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_coverUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_coverUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CoverURL, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_coverUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _Album_size(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2281,28 +2886,22 @@ func (ec *executionContext) _Album_size(ctx context.Context, field graphql.Colle
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_size,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_size(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Size, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Album_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2310,28 +2909,22 @@ func (ec *executionContext) _Album_createdAt(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_createdAt,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_createdAt(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CreatedAt, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _Album_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.Album) (ret graphql.Marshaler) {
@@ -2339,28 +2932,22 @@ func (ec *executionContext) _Album_updatedAt(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Album_updatedAt,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Album_updatedAt(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.UpdatedAt, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Album_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Album",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Album", field, false, false, "String")
 }
 
 func (ec *executionContext) _AlbumConnection_items(ctx context.Context, field graphql.CollectedField, obj *model.AlbumConnection) (ret graphql.Marshaler) {
@@ -2368,17 +2955,20 @@ func (ec *executionContext) _AlbumConnection_items(ctx context.Context, field gr
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumConnection_items,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumConnection_items(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Items, nil
 		},
 		nil,
-		ec.marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Album) graphql.Marshaler {
+			return ec.marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumConnection_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "AlbumConnection",
@@ -2386,31 +2976,7 @@ func (ec *executionContext) fieldContext_AlbumConnection_items(_ context.Context
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Album_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Album_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Album_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Album_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Album_label(ctx, field)
-			case "color_variants":
-				return ec.fieldContext_Album_color_variants(ctx, field)
-			case "genres":
-				return ec.fieldContext_Album_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Album_coverUrl(ctx, field)
-			case "size":
-				return ec.fieldContext_Album_size(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Album_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Album_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Album", field.Name)
+			return ec.childFields_Album(ctx, field)
 		},
 	}
 	return fc, nil
@@ -2421,17 +2987,20 @@ func (ec *executionContext) _AlbumConnection_pageInfo(ctx context.Context, field
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumConnection_pageInfo,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumConnection_pageInfo(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.PageInfo, nil
 		},
 		nil,
-		ec.marshalNPageInfo2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPageInfo,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.PageInfo) graphql.Marshaler {
+			return ec.marshalNPageInfo2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPageInfo(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumConnection_pageInfo(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "AlbumConnection",
@@ -2439,13 +3008,7 @@ func (ec *executionContext) fieldContext_AlbumConnection_pageInfo(_ context.Cont
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "hasNextPage":
-				return ec.fieldContext_PageInfo_hasNextPage(ctx, field)
-			case "totalCount":
-				return ec.fieldContext_PageInfo_totalCount(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type PageInfo", field.Name)
+			return ec.childFields_PageInfo(ctx, field)
 		},
 	}
 	return fc, nil
@@ -2456,28 +3019,22 @@ func (ec *executionContext) _AlbumData_artist(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumData_artist,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumData_artist(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Artist, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumData_artist(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AlbumData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AlbumData", field, false, false, "String")
 }
 
 func (ec *executionContext) _AlbumData_album(ctx context.Context, field graphql.CollectedField, obj *model.AlbumData) (ret graphql.Marshaler) {
@@ -2485,28 +3042,22 @@ func (ec *executionContext) _AlbumData_album(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumData_album,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumData_album(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Album, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumData_album(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AlbumData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AlbumData", field, false, false, "String")
 }
 
 func (ec *executionContext) _AlbumData_year(ctx context.Context, field graphql.CollectedField, obj *model.AlbumData) (ret graphql.Marshaler) {
@@ -2514,28 +3065,22 @@ func (ec *executionContext) _AlbumData_year(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumData_year,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumData_year(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Year, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumData_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AlbumData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AlbumData", field, false, false, "Int")
 }
 
 func (ec *executionContext) _AlbumData_label(ctx context.Context, field graphql.CollectedField, obj *model.AlbumData) (ret graphql.Marshaler) {
@@ -2543,28 +3088,22 @@ func (ec *executionContext) _AlbumData_label(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumData_label,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumData_label(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Label, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumData_label(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AlbumData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AlbumData", field, false, false, "String")
 }
 
 func (ec *executionContext) _AlbumData_genres(ctx context.Context, field graphql.CollectedField, obj *model.AlbumData) (ret graphql.Marshaler) {
@@ -2572,28 +3111,22 @@ func (ec *executionContext) _AlbumData_genres(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumData_genres,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumData_genres(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Genres, nil
 		},
 		nil,
-		ec.marshalOString2ᚕstringᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumData_genres(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AlbumData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AlbumData", field, false, false, "String")
 }
 
 func (ec *executionContext) _AlbumData_coverUrl(ctx context.Context, field graphql.CollectedField, obj *model.AlbumData) (ret graphql.Marshaler) {
@@ -2601,28 +3134,22 @@ func (ec *executionContext) _AlbumData_coverUrl(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumData_coverUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumData_coverUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CoverURL, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumData_coverUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AlbumData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AlbumData", field, false, false, "String")
 }
 
 func (ec *executionContext) _AlbumData_tracks(ctx context.Context, field graphql.CollectedField, obj *model.AlbumData) (ret graphql.Marshaler) {
@@ -2630,17 +3157,20 @@ func (ec *executionContext) _AlbumData_tracks(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumData_tracks,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumData_tracks(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Tracks, nil
 		},
 		nil,
-		ec.marshalOTrackData2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐTrackDataᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.TrackData) graphql.Marshaler {
+			return ec.marshalOTrackData2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐTrackDataᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumData_tracks(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "AlbumData",
@@ -2648,15 +3178,7 @@ func (ec *executionContext) fieldContext_AlbumData_tracks(_ context.Context, fie
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "title":
-				return ec.fieldContext_TrackData_title(ctx, field)
-			case "trackNumber":
-				return ec.fieldContext_TrackData_trackNumber(ctx, field)
-			case "durationSeconds":
-				return ec.fieldContext_TrackData_durationSeconds(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type TrackData", field.Name)
+			return ec.childFields_TrackData(ctx, field)
 		},
 	}
 	return fc, nil
@@ -2667,28 +3189,22 @@ func (ec *executionContext) _AlbumData_source(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AlbumData_source,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AlbumData_source(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Source, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_AlbumData_source(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AlbumData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AlbumData", field, false, false, "String")
 }
 
 func (ec *executionContext) _AppVersionConfig_minimumIOSVersion(ctx context.Context, field graphql.CollectedField, obj *model.AppVersionConfig) (ret graphql.Marshaler) {
@@ -2696,28 +3212,22 @@ func (ec *executionContext) _AppVersionConfig_minimumIOSVersion(ctx context.Cont
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AppVersionConfig_minimumIOSVersion,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppVersionConfig_minimumIOSVersion(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.MinimumIOSVersion, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_AppVersionConfig_minimumIOSVersion(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AppVersionConfig",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AppVersionConfig", field, false, false, "String")
 }
 
 func (ec *executionContext) _AppVersionConfig_updateMessage(ctx context.Context, field graphql.CollectedField, obj *model.AppVersionConfig) (ret graphql.Marshaler) {
@@ -2725,28 +3235,22 @@ func (ec *executionContext) _AppVersionConfig_updateMessage(ctx context.Context,
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AppVersionConfig_updateMessage,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppVersionConfig_updateMessage(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.UpdateMessage, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_AppVersionConfig_updateMessage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AppVersionConfig",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AppVersionConfig", field, false, false, "String")
 }
 
 func (ec *executionContext) _AppVersionConfig_forceUpdate(ctx context.Context, field graphql.CollectedField, obj *model.AppVersionConfig) (ret graphql.Marshaler) {
@@ -2754,28 +3258,22 @@ func (ec *executionContext) _AppVersionConfig_forceUpdate(ctx context.Context, f
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AppVersionConfig_forceUpdate,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppVersionConfig_forceUpdate(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ForceUpdate, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_AppVersionConfig_forceUpdate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AppVersionConfig",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AppVersionConfig", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _AppVersionConfig_storeURL(ctx context.Context, field graphql.CollectedField, obj *model.AppVersionConfig) (ret graphql.Marshaler) {
@@ -2783,28 +3281,22 @@ func (ec *executionContext) _AppVersionConfig_storeURL(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_AppVersionConfig_storeURL,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AppVersionConfig_storeURL(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.StoreURL, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_AppVersionConfig_storeURL(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AppVersionConfig",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AppVersionConfig", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_id(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -2812,28 +3304,22 @@ func (ec *executionContext) _Cassette_id(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_artist(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -2841,28 +3327,22 @@ func (ec *executionContext) _Cassette_artist(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_artist,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_artist(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Artist, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_artist(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_album(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -2870,28 +3350,22 @@ func (ec *executionContext) _Cassette_album(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_album,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_album(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Album, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_album(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_year(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -2899,28 +3373,22 @@ func (ec *executionContext) _Cassette_year(ctx context.Context, field graphql.Co
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_year,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_year(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Year, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Cassette_label(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -2928,28 +3396,22 @@ func (ec *executionContext) _Cassette_label(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_label,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_label(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Label, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_label(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_genres(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -2957,28 +3419,22 @@ func (ec *executionContext) _Cassette_genres(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_genres,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_genres(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Genres, nil
 		},
 		nil,
-		ec.marshalOString2ᚕstringᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_genres(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_coverUrl(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -2986,28 +3442,22 @@ func (ec *executionContext) _Cassette_coverUrl(ctx context.Context, field graphq
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_coverUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_coverUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CoverURL, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_coverUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_tapeType(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -3015,28 +3465,22 @@ func (ec *executionContext) _Cassette_tapeType(ctx context.Context, field graphq
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_tapeType,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_tapeType(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.TapeType, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_tapeType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -3044,28 +3488,22 @@ func (ec *executionContext) _Cassette_createdAt(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_createdAt,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_createdAt(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CreatedAt, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _Cassette_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.Cassette) (ret graphql.Marshaler) {
@@ -3073,28 +3511,22 @@ func (ec *executionContext) _Cassette_updatedAt(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Cassette_updatedAt,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Cassette_updatedAt(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.UpdatedAt, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Cassette_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Cassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Cassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _CassetteConnection_items(ctx context.Context, field graphql.CollectedField, obj *model.CassetteConnection) (ret graphql.Marshaler) {
@@ -3102,17 +3534,20 @@ func (ec *executionContext) _CassetteConnection_items(ctx context.Context, field
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_CassetteConnection_items,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CassetteConnection_items(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Items, nil
 		},
 		nil,
-		ec.marshalNCassette2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Cassette) graphql.Marshaler {
+			return ec.marshalNCassette2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_CassetteConnection_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "CassetteConnection",
@@ -3120,29 +3555,7 @@ func (ec *executionContext) fieldContext_CassetteConnection_items(_ context.Cont
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Cassette_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Cassette_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Cassette_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Cassette_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Cassette_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_Cassette_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Cassette_coverUrl(ctx, field)
-			case "tapeType":
-				return ec.fieldContext_Cassette_tapeType(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Cassette_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Cassette_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Cassette", field.Name)
+			return ec.childFields_Cassette(ctx, field)
 		},
 	}
 	return fc, nil
@@ -3153,17 +3566,20 @@ func (ec *executionContext) _CassetteConnection_pageInfo(ctx context.Context, fi
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_CassetteConnection_pageInfo,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CassetteConnection_pageInfo(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.PageInfo, nil
 		},
 		nil,
-		ec.marshalNPageInfo2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPageInfo,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.PageInfo) graphql.Marshaler {
+			return ec.marshalNPageInfo2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPageInfo(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_CassetteConnection_pageInfo(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "CassetteConnection",
@@ -3171,13 +3587,7 @@ func (ec *executionContext) fieldContext_CassetteConnection_pageInfo(_ context.C
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "hasNextPage":
-				return ec.fieldContext_PageInfo_hasNextPage(ctx, field)
-			case "totalCount":
-				return ec.fieldContext_PageInfo_totalCount(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type PageInfo", field.Name)
+			return ec.childFields_PageInfo(ctx, field)
 		},
 	}
 	return fc, nil
@@ -3188,28 +3598,22 @@ func (ec *executionContext) _DeleteResponse_success(ctx context.Context, field g
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_DeleteResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DeleteResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_DeleteResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "DeleteResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("DeleteResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _DeleteResponse_error(ctx context.Context, field graphql.CollectedField, obj *model.DeleteResponse) (ret graphql.Marshaler) {
@@ -3217,28 +3621,22 @@ func (ec *executionContext) _DeleteResponse_error(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_DeleteResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_DeleteResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_DeleteResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "DeleteResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("DeleteResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _Health_status(ctx context.Context, field graphql.CollectedField, obj *model.Health) (ret graphql.Marshaler) {
@@ -3246,28 +3644,22 @@ func (ec *executionContext) _Health_status(ctx context.Context, field graphql.Co
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Health_status,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Health_status(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Status, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Health_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Health",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Health", field, false, false, "String")
 }
 
 func (ec *executionContext) _Health_version(ctx context.Context, field graphql.CollectedField, obj *model.Health) (ret graphql.Marshaler) {
@@ -3275,28 +3667,22 @@ func (ec *executionContext) _Health_version(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Health_version,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Health_version(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Version, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Health_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Health",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Health", field, false, false, "String")
 }
 
 func (ec *executionContext) _Health_uptime(ctx context.Context, field graphql.CollectedField, obj *model.Health) (ret graphql.Marshaler) {
@@ -3304,28 +3690,22 @@ func (ec *executionContext) _Health_uptime(ctx context.Context, field graphql.Co
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Health_uptime,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Health_uptime(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Uptime, nil
 		},
 		nil,
-		ec.marshalNInt2int,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Health_uptime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Health",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Health", field, false, false, "Int")
 }
 
 func (ec *executionContext) _ImageUploadURL_uploadUrl(ctx context.Context, field graphql.CollectedField, obj *model.ImageUploadURL) (ret graphql.Marshaler) {
@@ -3333,28 +3713,22 @@ func (ec *executionContext) _ImageUploadURL_uploadUrl(ctx context.Context, field
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_ImageUploadURL_uploadUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ImageUploadURL_uploadUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.UploadURL, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_ImageUploadURL_uploadUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "ImageUploadURL",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("ImageUploadURL", field, false, false, "String")
 }
 
 func (ec *executionContext) _ImageUploadURL_imageUrl(ctx context.Context, field graphql.CollectedField, obj *model.ImageUploadURL) (ret graphql.Marshaler) {
@@ -3362,28 +3736,22 @@ func (ec *executionContext) _ImageUploadURL_imageUrl(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_ImageUploadURL_imageUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ImageUploadURL_imageUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ImageURL, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_ImageUploadURL_imageUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "ImageUploadURL",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("ImageUploadURL", field, false, false, "String")
 }
 
 func (ec *executionContext) _Movie_id(ctx context.Context, field graphql.CollectedField, obj *model.Movie) (ret graphql.Marshaler) {
@@ -3391,28 +3759,22 @@ func (ec *executionContext) _Movie_id(ctx context.Context, field graphql.Collect
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Movie_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Movie_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Movie_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Movie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Movie", field, false, false, "String")
 }
 
 func (ec *executionContext) _Movie_title(ctx context.Context, field graphql.CollectedField, obj *model.Movie) (ret graphql.Marshaler) {
@@ -3420,28 +3782,22 @@ func (ec *executionContext) _Movie_title(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Movie_title,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Movie_title(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Title, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Movie_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Movie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Movie", field, false, false, "String")
 }
 
 func (ec *executionContext) _Movie_director(ctx context.Context, field graphql.CollectedField, obj *model.Movie) (ret graphql.Marshaler) {
@@ -3449,28 +3805,22 @@ func (ec *executionContext) _Movie_director(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Movie_director,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Movie_director(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Director, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Movie_director(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Movie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Movie", field, false, false, "String")
 }
 
 func (ec *executionContext) _Movie_year(ctx context.Context, field graphql.CollectedField, obj *model.Movie) (ret graphql.Marshaler) {
@@ -3478,28 +3828,22 @@ func (ec *executionContext) _Movie_year(ctx context.Context, field graphql.Colle
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Movie_year,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Movie_year(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Year, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Movie_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Movie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Movie", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Movie_genre(ctx context.Context, field graphql.CollectedField, obj *model.Movie) (ret graphql.Marshaler) {
@@ -3507,28 +3851,22 @@ func (ec *executionContext) _Movie_genre(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Movie_genre,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Movie_genre(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Genre, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Movie_genre(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Movie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Movie", field, false, false, "String")
 }
 
 func (ec *executionContext) _Movie_coverUrl(ctx context.Context, field graphql.CollectedField, obj *model.Movie) (ret graphql.Marshaler) {
@@ -3536,28 +3874,22 @@ func (ec *executionContext) _Movie_coverUrl(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Movie_coverUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Movie_coverUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CoverURL, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Movie_coverUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Movie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Movie", field, false, false, "String")
 }
 
 func (ec *executionContext) _Movie_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Movie) (ret graphql.Marshaler) {
@@ -3565,28 +3897,22 @@ func (ec *executionContext) _Movie_createdAt(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Movie_createdAt,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Movie_createdAt(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CreatedAt, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Movie_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Movie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Movie", field, false, false, "String")
 }
 
 func (ec *executionContext) _Movie_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.Movie) (ret graphql.Marshaler) {
@@ -3594,28 +3920,22 @@ func (ec *executionContext) _Movie_updatedAt(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Movie_updatedAt,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Movie_updatedAt(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.UpdatedAt, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Movie_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Movie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("Movie", field, false, false, "String")
 }
 
 func (ec *executionContext) _MovieConnection_items(ctx context.Context, field graphql.CollectedField, obj *model.MovieConnection) (ret graphql.Marshaler) {
@@ -3623,17 +3943,20 @@ func (ec *executionContext) _MovieConnection_items(ctx context.Context, field gr
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieConnection_items,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieConnection_items(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Items, nil
 		},
 		nil,
-		ec.marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Movie) graphql.Marshaler {
+			return ec.marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieConnection_items(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "MovieConnection",
@@ -3641,25 +3964,7 @@ func (ec *executionContext) fieldContext_MovieConnection_items(_ context.Context
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Movie_id(ctx, field)
-			case "title":
-				return ec.fieldContext_Movie_title(ctx, field)
-			case "director":
-				return ec.fieldContext_Movie_director(ctx, field)
-			case "year":
-				return ec.fieldContext_Movie_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_Movie_genre(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Movie_coverUrl(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Movie_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Movie_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Movie", field.Name)
+			return ec.childFields_Movie(ctx, field)
 		},
 	}
 	return fc, nil
@@ -3670,17 +3975,20 @@ func (ec *executionContext) _MovieConnection_pageInfo(ctx context.Context, field
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieConnection_pageInfo,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieConnection_pageInfo(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.PageInfo, nil
 		},
 		nil,
-		ec.marshalNPageInfo2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPageInfo,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.PageInfo) graphql.Marshaler {
+			return ec.marshalNPageInfo2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPageInfo(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieConnection_pageInfo(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "MovieConnection",
@@ -3688,13 +3996,7 @@ func (ec *executionContext) fieldContext_MovieConnection_pageInfo(_ context.Cont
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "hasNextPage":
-				return ec.fieldContext_PageInfo_hasNextPage(ctx, field)
-			case "totalCount":
-				return ec.fieldContext_PageInfo_totalCount(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type PageInfo", field.Name)
+			return ec.childFields_PageInfo(ctx, field)
 		},
 	}
 	return fc, nil
@@ -3705,28 +4007,22 @@ func (ec *executionContext) _MovieData_title(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieData_title,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieData_title(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Title, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieData_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "MovieData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("MovieData", field, false, false, "String")
 }
 
 func (ec *executionContext) _MovieData_director(ctx context.Context, field graphql.CollectedField, obj *model.MovieData) (ret graphql.Marshaler) {
@@ -3734,28 +4030,22 @@ func (ec *executionContext) _MovieData_director(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieData_director,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieData_director(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Director, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieData_director(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "MovieData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("MovieData", field, false, false, "String")
 }
 
 func (ec *executionContext) _MovieData_year(ctx context.Context, field graphql.CollectedField, obj *model.MovieData) (ret graphql.Marshaler) {
@@ -3763,28 +4053,22 @@ func (ec *executionContext) _MovieData_year(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieData_year,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieData_year(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Year, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieData_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "MovieData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("MovieData", field, false, false, "Int")
 }
 
 func (ec *executionContext) _MovieData_genre(ctx context.Context, field graphql.CollectedField, obj *model.MovieData) (ret graphql.Marshaler) {
@@ -3792,28 +4076,22 @@ func (ec *executionContext) _MovieData_genre(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieData_genre,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieData_genre(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Genre, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieData_genre(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "MovieData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("MovieData", field, false, false, "String")
 }
 
 func (ec *executionContext) _MovieData_posterUrl(ctx context.Context, field graphql.CollectedField, obj *model.MovieData) (ret graphql.Marshaler) {
@@ -3821,28 +4099,22 @@ func (ec *executionContext) _MovieData_posterUrl(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieData_posterUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieData_posterUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.PosterURL, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieData_posterUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "MovieData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("MovieData", field, false, false, "String")
 }
 
 func (ec *executionContext) _MovieData_plot(ctx context.Context, field graphql.CollectedField, obj *model.MovieData) (ret graphql.Marshaler) {
@@ -3850,28 +4122,22 @@ func (ec *executionContext) _MovieData_plot(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieData_plot,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieData_plot(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Plot, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieData_plot(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "MovieData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("MovieData", field, false, false, "String")
 }
 
 func (ec *executionContext) _MovieData_source(ctx context.Context, field graphql.CollectedField, obj *model.MovieData) (ret graphql.Marshaler) {
@@ -3879,28 +4145,22 @@ func (ec *executionContext) _MovieData_source(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_MovieData_source,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MovieData_source(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Source, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_MovieData_source(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "MovieData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("MovieData", field, false, false, "String")
 }
 
 func (ec *executionContext) _Mutation_requestLoginCode(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -3908,18 +4168,21 @@ func (ec *executionContext) _Mutation_requestLoginCode(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_requestLoginCode,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_requestLoginCode(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().RequestLoginCode(ctx, fc.Args["email"].(string))
+			return ec.Resolvers.Mutation().RequestLoginCode(ctx, fc.Args["email"].(string))
 		},
 		nil,
-		ec.marshalNRequestLoginCodeResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐRequestLoginCodeResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.RequestLoginCodeResponse) graphql.Marshaler {
+			return ec.marshalNRequestLoginCodeResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐRequestLoginCodeResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_requestLoginCode(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -3927,15 +4190,7 @@ func (ec *executionContext) fieldContext_Mutation_requestLoginCode(ctx context.C
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_RequestLoginCodeResponse_success(ctx, field)
-			case "message":
-				return ec.fieldContext_RequestLoginCodeResponse_message(ctx, field)
-			case "error":
-				return ec.fieldContext_RequestLoginCodeResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type RequestLoginCodeResponse", field.Name)
+			return ec.childFields_RequestLoginCodeResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -3957,18 +4212,21 @@ func (ec *executionContext) _Mutation_verifyLoginCode(ctx context.Context, field
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_verifyLoginCode,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_verifyLoginCode(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().VerifyLoginCode(ctx, fc.Args["email"].(string), fc.Args["code"].(string))
+			return ec.Resolvers.Mutation().VerifyLoginCode(ctx, fc.Args["email"].(string), fc.Args["code"].(string))
 		},
 		nil,
-		ec.marshalNVerifyLoginCodeResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐVerifyLoginCodeResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.VerifyLoginCodeResponse) graphql.Marshaler {
+			return ec.marshalNVerifyLoginCodeResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐVerifyLoginCodeResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_verifyLoginCode(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -3976,17 +4234,7 @@ func (ec *executionContext) fieldContext_Mutation_verifyLoginCode(ctx context.Co
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_VerifyLoginCodeResponse_success(ctx, field)
-			case "token":
-				return ec.fieldContext_VerifyLoginCodeResponse_token(ctx, field)
-			case "user":
-				return ec.fieldContext_VerifyLoginCodeResponse_user(ctx, field)
-			case "error":
-				return ec.fieldContext_VerifyLoginCodeResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type VerifyLoginCodeResponse", field.Name)
+			return ec.childFields_VerifyLoginCodeResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4008,18 +4256,21 @@ func (ec *executionContext) _Mutation_saveMovie(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_saveMovie,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_saveMovie(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().SaveMovie(ctx, fc.Args["input"].(model.SaveMovieInput))
+			return ec.Resolvers.Mutation().SaveMovie(ctx, fc.Args["input"].(model.SaveMovieInput))
 		},
 		nil,
-		ec.marshalNSaveMovieResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveMovieResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SaveMovieResponse) graphql.Marshaler {
+			return ec.marshalNSaveMovieResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveMovieResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_saveMovie(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4027,17 +4278,7 @@ func (ec *executionContext) fieldContext_Mutation_saveMovie(ctx context.Context,
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_SaveMovieResponse_success(ctx, field)
-			case "id":
-				return ec.fieldContext_SaveMovieResponse_id(ctx, field)
-			case "movie":
-				return ec.fieldContext_SaveMovieResponse_movie(ctx, field)
-			case "error":
-				return ec.fieldContext_SaveMovieResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type SaveMovieResponse", field.Name)
+			return ec.childFields_SaveMovieResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4059,18 +4300,21 @@ func (ec *executionContext) _Mutation_updateMovie(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_updateMovie,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateMovie(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().UpdateMovie(ctx, fc.Args["id"].(string), fc.Args["input"].(model.UpdateMovieInput))
+			return ec.Resolvers.Mutation().UpdateMovie(ctx, fc.Args["id"].(string), fc.Args["input"].(model.UpdateMovieInput))
 		},
 		nil,
-		ec.marshalNUpdateMovieResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateMovieResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.UpdateMovieResponse) graphql.Marshaler {
+			return ec.marshalNUpdateMovieResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateMovieResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_updateMovie(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4078,15 +4322,7 @@ func (ec *executionContext) fieldContext_Mutation_updateMovie(ctx context.Contex
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_UpdateMovieResponse_success(ctx, field)
-			case "movie":
-				return ec.fieldContext_UpdateMovieResponse_movie(ctx, field)
-			case "error":
-				return ec.fieldContext_UpdateMovieResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type UpdateMovieResponse", field.Name)
+			return ec.childFields_UpdateMovieResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4108,18 +4344,21 @@ func (ec *executionContext) _Mutation_deleteMovie(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_deleteMovie,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteMovie(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().DeleteMovie(ctx, fc.Args["id"].(string))
+			return ec.Resolvers.Mutation().DeleteMovie(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalNDeleteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐDeleteResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DeleteResponse) graphql.Marshaler {
+			return ec.marshalNDeleteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐDeleteResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_deleteMovie(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4127,13 +4366,7 @@ func (ec *executionContext) fieldContext_Mutation_deleteMovie(ctx context.Contex
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_DeleteResponse_success(ctx, field)
-			case "error":
-				return ec.fieldContext_DeleteResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type DeleteResponse", field.Name)
+			return ec.childFields_DeleteResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4155,18 +4388,21 @@ func (ec *executionContext) _Mutation_saveAlbum(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_saveAlbum,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_saveAlbum(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().SaveAlbum(ctx, fc.Args["input"].(model.SaveAlbumInput))
+			return ec.Resolvers.Mutation().SaveAlbum(ctx, fc.Args["input"].(model.SaveAlbumInput))
 		},
 		nil,
-		ec.marshalNSaveAlbumResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveAlbumResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SaveAlbumResponse) graphql.Marshaler {
+			return ec.marshalNSaveAlbumResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveAlbumResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_saveAlbum(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4174,17 +4410,7 @@ func (ec *executionContext) fieldContext_Mutation_saveAlbum(ctx context.Context,
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_SaveAlbumResponse_success(ctx, field)
-			case "id":
-				return ec.fieldContext_SaveAlbumResponse_id(ctx, field)
-			case "album":
-				return ec.fieldContext_SaveAlbumResponse_album(ctx, field)
-			case "error":
-				return ec.fieldContext_SaveAlbumResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type SaveAlbumResponse", field.Name)
+			return ec.childFields_SaveAlbumResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4206,18 +4432,21 @@ func (ec *executionContext) _Mutation_updateAlbum(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_updateAlbum,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateAlbum(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().UpdateAlbum(ctx, fc.Args["id"].(string), fc.Args["input"].(model.UpdateAlbumInput))
+			return ec.Resolvers.Mutation().UpdateAlbum(ctx, fc.Args["id"].(string), fc.Args["input"].(model.UpdateAlbumInput))
 		},
 		nil,
-		ec.marshalNUpdateAlbumResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateAlbumResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.UpdateAlbumResponse) graphql.Marshaler {
+			return ec.marshalNUpdateAlbumResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateAlbumResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_updateAlbum(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4225,15 +4454,7 @@ func (ec *executionContext) fieldContext_Mutation_updateAlbum(ctx context.Contex
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_UpdateAlbumResponse_success(ctx, field)
-			case "album":
-				return ec.fieldContext_UpdateAlbumResponse_album(ctx, field)
-			case "error":
-				return ec.fieldContext_UpdateAlbumResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type UpdateAlbumResponse", field.Name)
+			return ec.childFields_UpdateAlbumResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4255,18 +4476,21 @@ func (ec *executionContext) _Mutation_deleteAlbum(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_deleteAlbum,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteAlbum(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().DeleteAlbum(ctx, fc.Args["id"].(string))
+			return ec.Resolvers.Mutation().DeleteAlbum(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalNDeleteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐDeleteResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DeleteResponse) graphql.Marshaler {
+			return ec.marshalNDeleteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐDeleteResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_deleteAlbum(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4274,13 +4498,7 @@ func (ec *executionContext) fieldContext_Mutation_deleteAlbum(ctx context.Contex
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_DeleteResponse_success(ctx, field)
-			case "error":
-				return ec.fieldContext_DeleteResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type DeleteResponse", field.Name)
+			return ec.childFields_DeleteResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4302,18 +4520,21 @@ func (ec *executionContext) _Mutation_saveCassette(ctx context.Context, field gr
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_saveCassette,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_saveCassette(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().SaveCassette(ctx, fc.Args["input"].(model.SaveCassetteInput))
+			return ec.Resolvers.Mutation().SaveCassette(ctx, fc.Args["input"].(model.SaveCassetteInput))
 		},
 		nil,
-		ec.marshalNSaveCassetteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveCassetteResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SaveCassetteResponse) graphql.Marshaler {
+			return ec.marshalNSaveCassetteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveCassetteResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_saveCassette(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4321,17 +4542,7 @@ func (ec *executionContext) fieldContext_Mutation_saveCassette(ctx context.Conte
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_SaveCassetteResponse_success(ctx, field)
-			case "id":
-				return ec.fieldContext_SaveCassetteResponse_id(ctx, field)
-			case "cassette":
-				return ec.fieldContext_SaveCassetteResponse_cassette(ctx, field)
-			case "error":
-				return ec.fieldContext_SaveCassetteResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type SaveCassetteResponse", field.Name)
+			return ec.childFields_SaveCassetteResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4353,18 +4564,21 @@ func (ec *executionContext) _Mutation_updateCassette(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_updateCassette,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateCassette(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().UpdateCassette(ctx, fc.Args["id"].(string), fc.Args["input"].(model.UpdateCassetteInput))
+			return ec.Resolvers.Mutation().UpdateCassette(ctx, fc.Args["id"].(string), fc.Args["input"].(model.UpdateCassetteInput))
 		},
 		nil,
-		ec.marshalNUpdateCassetteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateCassetteResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.UpdateCassetteResponse) graphql.Marshaler {
+			return ec.marshalNUpdateCassetteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateCassetteResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_updateCassette(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4372,15 +4586,7 @@ func (ec *executionContext) fieldContext_Mutation_updateCassette(ctx context.Con
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_UpdateCassetteResponse_success(ctx, field)
-			case "cassette":
-				return ec.fieldContext_UpdateCassetteResponse_cassette(ctx, field)
-			case "error":
-				return ec.fieldContext_UpdateCassetteResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type UpdateCassetteResponse", field.Name)
+			return ec.childFields_UpdateCassetteResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4402,18 +4608,21 @@ func (ec *executionContext) _Mutation_deleteCassette(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_deleteCassette,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteCassette(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().DeleteCassette(ctx, fc.Args["id"].(string))
+			return ec.Resolvers.Mutation().DeleteCassette(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalNDeleteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐDeleteResponse,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.DeleteResponse) graphql.Marshaler {
+			return ec.marshalNDeleteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐDeleteResponse(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_deleteCassette(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4421,13 +4630,7 @@ func (ec *executionContext) fieldContext_Mutation_deleteCassette(ctx context.Con
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "success":
-				return ec.fieldContext_DeleteResponse_success(ctx, field)
-			case "error":
-				return ec.fieldContext_DeleteResponse_error(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type DeleteResponse", field.Name)
+			return ec.childFields_DeleteResponse(ctx, field)
 		},
 	}
 	defer func() {
@@ -4449,18 +4652,21 @@ func (ec *executionContext) _Mutation_requestImageUploadURL(ctx context.Context,
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Mutation_requestImageUploadURL,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_requestImageUploadURL(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().RequestImageUploadURL(ctx, fc.Args["contentType"].(string))
+			return ec.Resolvers.Mutation().RequestImageUploadURL(ctx, fc.Args["contentType"].(string))
 		},
 		nil,
-		ec.marshalNImageUploadURL2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐImageUploadURL,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.ImageUploadURL) graphql.Marshaler {
+			return ec.marshalNImageUploadURL2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐImageUploadURL(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Mutation_requestImageUploadURL(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
@@ -4468,13 +4674,7 @@ func (ec *executionContext) fieldContext_Mutation_requestImageUploadURL(ctx cont
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "uploadUrl":
-				return ec.fieldContext_ImageUploadURL_uploadUrl(ctx, field)
-			case "imageUrl":
-				return ec.fieldContext_ImageUploadURL_imageUrl(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type ImageUploadURL", field.Name)
+			return ec.childFields_ImageUploadURL(ctx, field)
 		},
 	}
 	defer func() {
@@ -4496,28 +4696,22 @@ func (ec *executionContext) _PageInfo_hasNextPage(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_PageInfo_hasNextPage,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PageInfo_hasNextPage(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.HasNextPage, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_PageInfo_hasNextPage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "PageInfo",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("PageInfo", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _PageInfo_totalCount(ctx context.Context, field graphql.CollectedField, obj *model.PageInfo) (ret graphql.Marshaler) {
@@ -4525,28 +4719,22 @@ func (ec *executionContext) _PageInfo_totalCount(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_PageInfo_totalCount,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PageInfo_totalCount(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.TotalCount, nil
 		},
 		nil,
-		ec.marshalNInt2int,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_PageInfo_totalCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "PageInfo",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("PageInfo", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Query_movieByTitle(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -4554,18 +4742,21 @@ func (ec *executionContext) _Query_movieByTitle(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_movieByTitle,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_movieByTitle(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().MovieByTitle(ctx, fc.Args["title"].(string), fc.Args["director"].(*string), fc.Args["year"].(*int))
+			return ec.Resolvers.Query().MovieByTitle(ctx, fc.Args["title"].(string), fc.Args["director"].(*string), fc.Args["year"].(*int))
 		},
 		nil,
-		ec.marshalOMovieData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieData,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MovieData) graphql.Marshaler {
+			return ec.marshalOMovieData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieData(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_movieByTitle(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -4573,23 +4764,7 @@ func (ec *executionContext) fieldContext_Query_movieByTitle(ctx context.Context,
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "title":
-				return ec.fieldContext_MovieData_title(ctx, field)
-			case "director":
-				return ec.fieldContext_MovieData_director(ctx, field)
-			case "year":
-				return ec.fieldContext_MovieData_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_MovieData_genre(ctx, field)
-			case "posterUrl":
-				return ec.fieldContext_MovieData_posterUrl(ctx, field)
-			case "plot":
-				return ec.fieldContext_MovieData_plot(ctx, field)
-			case "source":
-				return ec.fieldContext_MovieData_source(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type MovieData", field.Name)
+			return ec.childFields_MovieData(ctx, field)
 		},
 	}
 	defer func() {
@@ -4611,18 +4786,21 @@ func (ec *executionContext) _Query_movieByBarcode(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_movieByBarcode,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_movieByBarcode(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().MovieByBarcode(ctx, fc.Args["barcode"].(string))
+			return ec.Resolvers.Query().MovieByBarcode(ctx, fc.Args["barcode"].(string))
 		},
 		nil,
-		ec.marshalOMovieData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieData,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MovieData) graphql.Marshaler {
+			return ec.marshalOMovieData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieData(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_movieByBarcode(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -4630,23 +4808,7 @@ func (ec *executionContext) fieldContext_Query_movieByBarcode(ctx context.Contex
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "title":
-				return ec.fieldContext_MovieData_title(ctx, field)
-			case "director":
-				return ec.fieldContext_MovieData_director(ctx, field)
-			case "year":
-				return ec.fieldContext_MovieData_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_MovieData_genre(ctx, field)
-			case "posterUrl":
-				return ec.fieldContext_MovieData_posterUrl(ctx, field)
-			case "plot":
-				return ec.fieldContext_MovieData_plot(ctx, field)
-			case "source":
-				return ec.fieldContext_MovieData_source(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type MovieData", field.Name)
+			return ec.childFields_MovieData(ctx, field)
 		},
 	}
 	defer func() {
@@ -4668,18 +4830,21 @@ func (ec *executionContext) _Query_movie(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_movie,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_movie(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().Movie(ctx, fc.Args["id"].(string))
+			return ec.Resolvers.Query().Movie(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalOMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovie,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Movie) graphql.Marshaler {
+			return ec.marshalOMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovie(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_movie(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -4687,25 +4852,7 @@ func (ec *executionContext) fieldContext_Query_movie(ctx context.Context, field 
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Movie_id(ctx, field)
-			case "title":
-				return ec.fieldContext_Movie_title(ctx, field)
-			case "director":
-				return ec.fieldContext_Movie_director(ctx, field)
-			case "year":
-				return ec.fieldContext_Movie_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_Movie_genre(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Movie_coverUrl(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Movie_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Movie_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Movie", field.Name)
+			return ec.childFields_Movie(ctx, field)
 		},
 	}
 	defer func() {
@@ -4727,18 +4874,21 @@ func (ec *executionContext) _Query_albumByArtistAndTitle(ctx context.Context, fi
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_albumByArtistAndTitle,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_albumByArtistAndTitle(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().AlbumByArtistAndTitle(ctx, fc.Args["artist"].(string), fc.Args["album"].(string))
+			return ec.Resolvers.Query().AlbumByArtistAndTitle(ctx, fc.Args["artist"].(string), fc.Args["album"].(string))
 		},
 		nil,
-		ec.marshalOAlbumData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumData,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AlbumData) graphql.Marshaler {
+			return ec.marshalOAlbumData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumData(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_albumByArtistAndTitle(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -4746,25 +4896,7 @@ func (ec *executionContext) fieldContext_Query_albumByArtistAndTitle(ctx context
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "artist":
-				return ec.fieldContext_AlbumData_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_AlbumData_album(ctx, field)
-			case "year":
-				return ec.fieldContext_AlbumData_year(ctx, field)
-			case "label":
-				return ec.fieldContext_AlbumData_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_AlbumData_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_AlbumData_coverUrl(ctx, field)
-			case "tracks":
-				return ec.fieldContext_AlbumData_tracks(ctx, field)
-			case "source":
-				return ec.fieldContext_AlbumData_source(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type AlbumData", field.Name)
+			return ec.childFields_AlbumData(ctx, field)
 		},
 	}
 	defer func() {
@@ -4786,18 +4918,21 @@ func (ec *executionContext) _Query_albumByBarcode(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_albumByBarcode,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_albumByBarcode(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().AlbumByBarcode(ctx, fc.Args["barcode"].(string))
+			return ec.Resolvers.Query().AlbumByBarcode(ctx, fc.Args["barcode"].(string))
 		},
 		nil,
-		ec.marshalOAlbumData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumData,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AlbumData) graphql.Marshaler {
+			return ec.marshalOAlbumData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumData(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_albumByBarcode(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -4805,25 +4940,7 @@ func (ec *executionContext) fieldContext_Query_albumByBarcode(ctx context.Contex
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "artist":
-				return ec.fieldContext_AlbumData_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_AlbumData_album(ctx, field)
-			case "year":
-				return ec.fieldContext_AlbumData_year(ctx, field)
-			case "label":
-				return ec.fieldContext_AlbumData_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_AlbumData_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_AlbumData_coverUrl(ctx, field)
-			case "tracks":
-				return ec.fieldContext_AlbumData_tracks(ctx, field)
-			case "source":
-				return ec.fieldContext_AlbumData_source(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type AlbumData", field.Name)
+			return ec.childFields_AlbumData(ctx, field)
 		},
 	}
 	defer func() {
@@ -4845,18 +4962,21 @@ func (ec *executionContext) _Query_album(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_album,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_album(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().Album(ctx, fc.Args["id"].(string))
+			return ec.Resolvers.Query().Album(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalOAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbum,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Album) graphql.Marshaler {
+			return ec.marshalOAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbum(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_album(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -4864,31 +4984,7 @@ func (ec *executionContext) fieldContext_Query_album(ctx context.Context, field 
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Album_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Album_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Album_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Album_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Album_label(ctx, field)
-			case "color_variants":
-				return ec.fieldContext_Album_color_variants(ctx, field)
-			case "genres":
-				return ec.fieldContext_Album_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Album_coverUrl(ctx, field)
-			case "size":
-				return ec.fieldContext_Album_size(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Album_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Album_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Album", field.Name)
+			return ec.childFields_Album(ctx, field)
 		},
 	}
 	defer func() {
@@ -4910,18 +5006,21 @@ func (ec *executionContext) _Query_cassetteByArtistAndTitle(ctx context.Context,
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_cassetteByArtistAndTitle,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_cassetteByArtistAndTitle(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().CassetteByArtistAndTitle(ctx, fc.Args["artist"].(string), fc.Args["album"].(string))
+			return ec.Resolvers.Query().CassetteByArtistAndTitle(ctx, fc.Args["artist"].(string), fc.Args["album"].(string))
 		},
 		nil,
-		ec.marshalOAlbumData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumData,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AlbumData) graphql.Marshaler {
+			return ec.marshalOAlbumData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumData(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_cassetteByArtistAndTitle(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -4929,25 +5028,7 @@ func (ec *executionContext) fieldContext_Query_cassetteByArtistAndTitle(ctx cont
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "artist":
-				return ec.fieldContext_AlbumData_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_AlbumData_album(ctx, field)
-			case "year":
-				return ec.fieldContext_AlbumData_year(ctx, field)
-			case "label":
-				return ec.fieldContext_AlbumData_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_AlbumData_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_AlbumData_coverUrl(ctx, field)
-			case "tracks":
-				return ec.fieldContext_AlbumData_tracks(ctx, field)
-			case "source":
-				return ec.fieldContext_AlbumData_source(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type AlbumData", field.Name)
+			return ec.childFields_AlbumData(ctx, field)
 		},
 	}
 	defer func() {
@@ -4969,18 +5050,21 @@ func (ec *executionContext) _Query_cassetteByBarcode(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_cassetteByBarcode,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_cassetteByBarcode(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().CassetteByBarcode(ctx, fc.Args["barcode"].(string))
+			return ec.Resolvers.Query().CassetteByBarcode(ctx, fc.Args["barcode"].(string))
 		},
 		nil,
-		ec.marshalOAlbumData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumData,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AlbumData) graphql.Marshaler {
+			return ec.marshalOAlbumData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumData(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_cassetteByBarcode(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -4988,25 +5072,7 @@ func (ec *executionContext) fieldContext_Query_cassetteByBarcode(ctx context.Con
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "artist":
-				return ec.fieldContext_AlbumData_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_AlbumData_album(ctx, field)
-			case "year":
-				return ec.fieldContext_AlbumData_year(ctx, field)
-			case "label":
-				return ec.fieldContext_AlbumData_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_AlbumData_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_AlbumData_coverUrl(ctx, field)
-			case "tracks":
-				return ec.fieldContext_AlbumData_tracks(ctx, field)
-			case "source":
-				return ec.fieldContext_AlbumData_source(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type AlbumData", field.Name)
+			return ec.childFields_AlbumData(ctx, field)
 		},
 	}
 	defer func() {
@@ -5028,18 +5094,21 @@ func (ec *executionContext) _Query_cassette(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_cassette,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_cassette(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().Cassette(ctx, fc.Args["id"].(string))
+			return ec.Resolvers.Query().Cassette(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalOCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassette,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Cassette) graphql.Marshaler {
+			return ec.marshalOCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassette(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_cassette(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5047,29 +5116,7 @@ func (ec *executionContext) fieldContext_Query_cassette(ctx context.Context, fie
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Cassette_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Cassette_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Cassette_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Cassette_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Cassette_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_Cassette_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Cassette_coverUrl(ctx, field)
-			case "tapeType":
-				return ec.fieldContext_Cassette_tapeType(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Cassette_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Cassette_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Cassette", field.Name)
+			return ec.childFields_Cassette(ctx, field)
 		},
 	}
 	defer func() {
@@ -5091,17 +5138,20 @@ func (ec *executionContext) _Query_movies(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_movies,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_movies(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Query().Movies(ctx)
+			return ec.Resolvers.Query().Movies(ctx)
 		},
 		nil,
-		ec.marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Movie) graphql.Marshaler {
+			return ec.marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_movies(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5109,25 +5159,7 @@ func (ec *executionContext) fieldContext_Query_movies(_ context.Context, field g
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Movie_id(ctx, field)
-			case "title":
-				return ec.fieldContext_Movie_title(ctx, field)
-			case "director":
-				return ec.fieldContext_Movie_director(ctx, field)
-			case "year":
-				return ec.fieldContext_Movie_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_Movie_genre(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Movie_coverUrl(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Movie_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Movie_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Movie", field.Name)
+			return ec.childFields_Movie(ctx, field)
 		},
 	}
 	return fc, nil
@@ -5138,17 +5170,20 @@ func (ec *executionContext) _Query_albums(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_albums,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_albums(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Query().Albums(ctx)
+			return ec.Resolvers.Query().Albums(ctx)
 		},
 		nil,
-		ec.marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Album) graphql.Marshaler {
+			return ec.marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_albums(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5156,31 +5191,7 @@ func (ec *executionContext) fieldContext_Query_albums(_ context.Context, field g
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Album_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Album_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Album_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Album_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Album_label(ctx, field)
-			case "color_variants":
-				return ec.fieldContext_Album_color_variants(ctx, field)
-			case "genres":
-				return ec.fieldContext_Album_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Album_coverUrl(ctx, field)
-			case "size":
-				return ec.fieldContext_Album_size(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Album_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Album_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Album", field.Name)
+			return ec.childFields_Album(ctx, field)
 		},
 	}
 	return fc, nil
@@ -5191,17 +5202,20 @@ func (ec *executionContext) _Query_me(ctx context.Context, field graphql.Collect
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_me,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_me(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Query().Me(ctx)
+			return ec.Resolvers.Query().Me(ctx)
 		},
 		nil,
-		ec.marshalOUser2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUser,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.User) graphql.Marshaler {
+			return ec.marshalOUser2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUser(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_me(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5209,23 +5223,7 @@ func (ec *executionContext) fieldContext_Query_me(_ context.Context, field graph
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_User_id(ctx, field)
-			case "email":
-				return ec.fieldContext_User_email(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_User_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_User_updatedAt(ctx, field)
-			case "movies":
-				return ec.fieldContext_User_movies(ctx, field)
-			case "albums":
-				return ec.fieldContext_User_albums(ctx, field)
-			case "cassettes":
-				return ec.fieldContext_User_cassettes(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
+			return ec.childFields_User(ctx, field)
 		},
 	}
 	return fc, nil
@@ -5236,18 +5234,21 @@ func (ec *executionContext) _Query_user(ctx context.Context, field graphql.Colle
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_user,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_user(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().User(ctx, fc.Args["id"].(string))
+			return ec.Resolvers.Query().User(ctx, fc.Args["id"].(string))
 		},
 		nil,
-		ec.marshalOUser2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUser,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.User) graphql.Marshaler {
+			return ec.marshalOUser2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUser(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_user(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5255,23 +5256,7 @@ func (ec *executionContext) fieldContext_Query_user(ctx context.Context, field g
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_User_id(ctx, field)
-			case "email":
-				return ec.fieldContext_User_email(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_User_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_User_updatedAt(ctx, field)
-			case "movies":
-				return ec.fieldContext_User_movies(ctx, field)
-			case "albums":
-				return ec.fieldContext_User_albums(ctx, field)
-			case "cassettes":
-				return ec.fieldContext_User_cassettes(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
+			return ec.childFields_User(ctx, field)
 		},
 	}
 	defer func() {
@@ -5293,18 +5278,21 @@ func (ec *executionContext) _Query_userMovies(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_userMovies,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_userMovies(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().UserMovies(ctx, fc.Args["userId"].(string))
+			return ec.Resolvers.Query().UserMovies(ctx, fc.Args["userId"].(string))
 		},
 		nil,
-		ec.marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Movie) graphql.Marshaler {
+			return ec.marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_userMovies(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5312,25 +5300,7 @@ func (ec *executionContext) fieldContext_Query_userMovies(ctx context.Context, f
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Movie_id(ctx, field)
-			case "title":
-				return ec.fieldContext_Movie_title(ctx, field)
-			case "director":
-				return ec.fieldContext_Movie_director(ctx, field)
-			case "year":
-				return ec.fieldContext_Movie_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_Movie_genre(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Movie_coverUrl(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Movie_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Movie_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Movie", field.Name)
+			return ec.childFields_Movie(ctx, field)
 		},
 	}
 	defer func() {
@@ -5352,18 +5322,21 @@ func (ec *executionContext) _Query_userAlbums(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_userAlbums,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_userAlbums(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().UserAlbums(ctx, fc.Args["userId"].(string))
+			return ec.Resolvers.Query().UserAlbums(ctx, fc.Args["userId"].(string))
 		},
 		nil,
-		ec.marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Album) graphql.Marshaler {
+			return ec.marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_userAlbums(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5371,31 +5344,7 @@ func (ec *executionContext) fieldContext_Query_userAlbums(ctx context.Context, f
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Album_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Album_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Album_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Album_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Album_label(ctx, field)
-			case "color_variants":
-				return ec.fieldContext_Album_color_variants(ctx, field)
-			case "genres":
-				return ec.fieldContext_Album_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Album_coverUrl(ctx, field)
-			case "size":
-				return ec.fieldContext_Album_size(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Album_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Album_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Album", field.Name)
+			return ec.childFields_Album(ctx, field)
 		},
 	}
 	defer func() {
@@ -5417,18 +5366,21 @@ func (ec *executionContext) _Query_userCassettes(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_userCassettes,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_userCassettes(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().UserCassettes(ctx, fc.Args["userId"].(string))
+			return ec.Resolvers.Query().UserCassettes(ctx, fc.Args["userId"].(string))
 		},
 		nil,
-		ec.marshalNCassette2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Cassette) graphql.Marshaler {
+			return ec.marshalNCassette2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_userCassettes(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5436,29 +5388,7 @@ func (ec *executionContext) fieldContext_Query_userCassettes(ctx context.Context
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Cassette_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Cassette_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Cassette_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Cassette_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Cassette_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_Cassette_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Cassette_coverUrl(ctx, field)
-			case "tapeType":
-				return ec.fieldContext_Cassette_tapeType(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Cassette_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Cassette_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Cassette", field.Name)
+			return ec.childFields_Cassette(ctx, field)
 		},
 	}
 	defer func() {
@@ -5480,18 +5410,21 @@ func (ec *executionContext) _Query_userMoviesPaginated(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_userMoviesPaginated,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_userMoviesPaginated(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().UserMoviesPaginated(ctx, fc.Args["userId"].(string), fc.Args["pagination"].(*model.PaginationInput), fc.Args["sort"].(*model.SortInput), fc.Args["search"].(*string))
+			return ec.Resolvers.Query().UserMoviesPaginated(ctx, fc.Args["userId"].(string), fc.Args["pagination"].(*model.PaginationInput), fc.Args["sort"].(*model.SortInput), fc.Args["search"].(*string))
 		},
 		nil,
-		ec.marshalNMovieConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieConnection,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MovieConnection) graphql.Marshaler {
+			return ec.marshalNMovieConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieConnection(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_userMoviesPaginated(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5499,13 +5432,7 @@ func (ec *executionContext) fieldContext_Query_userMoviesPaginated(ctx context.C
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "items":
-				return ec.fieldContext_MovieConnection_items(ctx, field)
-			case "pageInfo":
-				return ec.fieldContext_MovieConnection_pageInfo(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type MovieConnection", field.Name)
+			return ec.childFields_MovieConnection(ctx, field)
 		},
 	}
 	defer func() {
@@ -5527,18 +5454,21 @@ func (ec *executionContext) _Query_userAlbumsPaginated(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_userAlbumsPaginated,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_userAlbumsPaginated(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().UserAlbumsPaginated(ctx, fc.Args["userId"].(string), fc.Args["pagination"].(*model.PaginationInput), fc.Args["sort"].(*model.SortInput), fc.Args["search"].(*string))
+			return ec.Resolvers.Query().UserAlbumsPaginated(ctx, fc.Args["userId"].(string), fc.Args["pagination"].(*model.PaginationInput), fc.Args["sort"].(*model.SortInput), fc.Args["search"].(*string))
 		},
 		nil,
-		ec.marshalNAlbumConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumConnection,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AlbumConnection) graphql.Marshaler {
+			return ec.marshalNAlbumConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumConnection(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_userAlbumsPaginated(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5546,13 +5476,7 @@ func (ec *executionContext) fieldContext_Query_userAlbumsPaginated(ctx context.C
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "items":
-				return ec.fieldContext_AlbumConnection_items(ctx, field)
-			case "pageInfo":
-				return ec.fieldContext_AlbumConnection_pageInfo(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type AlbumConnection", field.Name)
+			return ec.childFields_AlbumConnection(ctx, field)
 		},
 	}
 	defer func() {
@@ -5574,18 +5498,21 @@ func (ec *executionContext) _Query_userCassettesPaginated(ctx context.Context, f
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_userCassettesPaginated,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_userCassettesPaginated(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Query().UserCassettesPaginated(ctx, fc.Args["userId"].(string), fc.Args["pagination"].(*model.PaginationInput), fc.Args["sort"].(*model.SortInput), fc.Args["search"].(*string))
+			return ec.Resolvers.Query().UserCassettesPaginated(ctx, fc.Args["userId"].(string), fc.Args["pagination"].(*model.PaginationInput), fc.Args["sort"].(*model.SortInput), fc.Args["search"].(*string))
 		},
 		nil,
-		ec.marshalNCassetteConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteConnection,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.CassetteConnection) graphql.Marshaler {
+			return ec.marshalNCassetteConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteConnection(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_userCassettesPaginated(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5593,13 +5520,7 @@ func (ec *executionContext) fieldContext_Query_userCassettesPaginated(ctx contex
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "items":
-				return ec.fieldContext_CassetteConnection_items(ctx, field)
-			case "pageInfo":
-				return ec.fieldContext_CassetteConnection_pageInfo(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type CassetteConnection", field.Name)
+			return ec.childFields_CassetteConnection(ctx, field)
 		},
 	}
 	defer func() {
@@ -5621,17 +5542,20 @@ func (ec *executionContext) _Query_health(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_health,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_health(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Query().Health(ctx)
+			return ec.Resolvers.Query().Health(ctx)
 		},
 		nil,
-		ec.marshalNHealth2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐHealth,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Health) graphql.Marshaler {
+			return ec.marshalNHealth2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐHealth(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_health(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5639,15 +5563,7 @@ func (ec *executionContext) fieldContext_Query_health(_ context.Context, field g
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "status":
-				return ec.fieldContext_Health_status(ctx, field)
-			case "version":
-				return ec.fieldContext_Health_version(ctx, field)
-			case "uptime":
-				return ec.fieldContext_Health_uptime(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Health", field.Name)
+			return ec.childFields_Health(ctx, field)
 		},
 	}
 	return fc, nil
@@ -5658,17 +5574,20 @@ func (ec *executionContext) _Query_appVersionConfig(ctx context.Context, field g
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query_appVersionConfig,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_appVersionConfig(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Query().AppVersionConfig(ctx)
+			return ec.Resolvers.Query().AppVersionConfig(ctx)
 		},
 		nil,
-		ec.marshalNAppVersionConfig2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAppVersionConfig,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AppVersionConfig) graphql.Marshaler {
+			return ec.marshalNAppVersionConfig2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAppVersionConfig(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query_appVersionConfig(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5676,17 +5595,7 @@ func (ec *executionContext) fieldContext_Query_appVersionConfig(_ context.Contex
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "minimumIOSVersion":
-				return ec.fieldContext_AppVersionConfig_minimumIOSVersion(ctx, field)
-			case "updateMessage":
-				return ec.fieldContext_AppVersionConfig_updateMessage(ctx, field)
-			case "forceUpdate":
-				return ec.fieldContext_AppVersionConfig_forceUpdate(ctx, field)
-			case "storeURL":
-				return ec.fieldContext_AppVersionConfig_storeURL(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type AppVersionConfig", field.Name)
+			return ec.childFields_AppVersionConfig(ctx, field)
 		},
 	}
 	return fc, nil
@@ -5697,18 +5606,21 @@ func (ec *executionContext) _Query___type(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query___type,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query___type(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.introspectType(fc.Args["name"].(string))
+			return ec.IntrospectType(fc.Args["name"].(string))
 		},
 		nil,
-		ec.marshalO__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType,
+		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
+			return ec.marshalO__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query___type(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5716,31 +5628,7 @@ func (ec *executionContext) fieldContext_Query___type(ctx context.Context, field
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	defer func() {
@@ -5762,17 +5650,20 @@ func (ec *executionContext) _Query___schema(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Query___schema,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query___schema(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return ec.introspectSchema()
+			return ec.IntrospectSchema()
 		},
 		nil,
-		ec.marshalO__Schema2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐSchema,
+		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Schema) graphql.Marshaler {
+			return ec.marshalN__Schema2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐSchema(ctx, selections, v)
+		},
 		true,
-		false,
+		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
@@ -5780,21 +5671,7 @@ func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "description":
-				return ec.fieldContext___Schema_description(ctx, field)
-			case "types":
-				return ec.fieldContext___Schema_types(ctx, field)
-			case "queryType":
-				return ec.fieldContext___Schema_queryType(ctx, field)
-			case "mutationType":
-				return ec.fieldContext___Schema_mutationType(ctx, field)
-			case "subscriptionType":
-				return ec.fieldContext___Schema_subscriptionType(ctx, field)
-			case "directives":
-				return ec.fieldContext___Schema_directives(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Schema", field.Name)
+			return ec.childFields___Schema(ctx, field)
 		},
 	}
 	return fc, nil
@@ -5805,28 +5682,22 @@ func (ec *executionContext) _RequestLoginCodeResponse_success(ctx context.Contex
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_RequestLoginCodeResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestLoginCodeResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_RequestLoginCodeResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "RequestLoginCodeResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("RequestLoginCodeResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _RequestLoginCodeResponse_message(ctx context.Context, field graphql.CollectedField, obj *model.RequestLoginCodeResponse) (ret graphql.Marshaler) {
@@ -5834,28 +5705,22 @@ func (ec *executionContext) _RequestLoginCodeResponse_message(ctx context.Contex
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_RequestLoginCodeResponse_message,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestLoginCodeResponse_message(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Message, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_RequestLoginCodeResponse_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "RequestLoginCodeResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("RequestLoginCodeResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _RequestLoginCodeResponse_error(ctx context.Context, field graphql.CollectedField, obj *model.RequestLoginCodeResponse) (ret graphql.Marshaler) {
@@ -5863,28 +5728,22 @@ func (ec *executionContext) _RequestLoginCodeResponse_error(ctx context.Context,
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_RequestLoginCodeResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestLoginCodeResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_RequestLoginCodeResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "RequestLoginCodeResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("RequestLoginCodeResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _SaveAlbumResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.SaveAlbumResponse) (ret graphql.Marshaler) {
@@ -5892,28 +5751,22 @@ func (ec *executionContext) _SaveAlbumResponse_success(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveAlbumResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveAlbumResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveAlbumResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveAlbumResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveAlbumResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _SaveAlbumResponse_id(ctx context.Context, field graphql.CollectedField, obj *model.SaveAlbumResponse) (ret graphql.Marshaler) {
@@ -5921,28 +5774,22 @@ func (ec *executionContext) _SaveAlbumResponse_id(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveAlbumResponse_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveAlbumResponse_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveAlbumResponse_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveAlbumResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveAlbumResponse", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SaveAlbumResponse_album(ctx context.Context, field graphql.CollectedField, obj *model.SaveAlbumResponse) (ret graphql.Marshaler) {
@@ -5950,17 +5797,20 @@ func (ec *executionContext) _SaveAlbumResponse_album(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveAlbumResponse_album,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveAlbumResponse_album(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Album, nil
 		},
 		nil,
-		ec.marshalOSavedAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSavedAlbum,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SavedAlbum) graphql.Marshaler {
+			return ec.marshalOSavedAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSavedAlbum(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveAlbumResponse_album(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "SaveAlbumResponse",
@@ -5968,27 +5818,7 @@ func (ec *executionContext) fieldContext_SaveAlbumResponse_album(_ context.Conte
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_SavedAlbum_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_SavedAlbum_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_SavedAlbum_album(ctx, field)
-			case "year":
-				return ec.fieldContext_SavedAlbum_year(ctx, field)
-			case "label":
-				return ec.fieldContext_SavedAlbum_label(ctx, field)
-			case "color_variants":
-				return ec.fieldContext_SavedAlbum_color_variants(ctx, field)
-			case "genres":
-				return ec.fieldContext_SavedAlbum_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_SavedAlbum_coverUrl(ctx, field)
-			case "size":
-				return ec.fieldContext_SavedAlbum_size(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type SavedAlbum", field.Name)
+			return ec.childFields_SavedAlbum(ctx, field)
 		},
 	}
 	return fc, nil
@@ -5999,28 +5829,22 @@ func (ec *executionContext) _SaveAlbumResponse_error(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveAlbumResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveAlbumResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveAlbumResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveAlbumResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveAlbumResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _SaveCassetteResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.SaveCassetteResponse) (ret graphql.Marshaler) {
@@ -6028,28 +5852,22 @@ func (ec *executionContext) _SaveCassetteResponse_success(ctx context.Context, f
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveCassetteResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveCassetteResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveCassetteResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveCassetteResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveCassetteResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _SaveCassetteResponse_id(ctx context.Context, field graphql.CollectedField, obj *model.SaveCassetteResponse) (ret graphql.Marshaler) {
@@ -6057,28 +5875,22 @@ func (ec *executionContext) _SaveCassetteResponse_id(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveCassetteResponse_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveCassetteResponse_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveCassetteResponse_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveCassetteResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveCassetteResponse", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SaveCassetteResponse_cassette(ctx context.Context, field graphql.CollectedField, obj *model.SaveCassetteResponse) (ret graphql.Marshaler) {
@@ -6086,17 +5898,20 @@ func (ec *executionContext) _SaveCassetteResponse_cassette(ctx context.Context, 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveCassetteResponse_cassette,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveCassetteResponse_cassette(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Cassette, nil
 		},
 		nil,
-		ec.marshalOSavedCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSavedCassette,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SavedCassette) graphql.Marshaler {
+			return ec.marshalOSavedCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSavedCassette(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveCassetteResponse_cassette(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "SaveCassetteResponse",
@@ -6104,25 +5919,7 @@ func (ec *executionContext) fieldContext_SaveCassetteResponse_cassette(_ context
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_SavedCassette_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_SavedCassette_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_SavedCassette_album(ctx, field)
-			case "year":
-				return ec.fieldContext_SavedCassette_year(ctx, field)
-			case "label":
-				return ec.fieldContext_SavedCassette_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_SavedCassette_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_SavedCassette_coverUrl(ctx, field)
-			case "tapeType":
-				return ec.fieldContext_SavedCassette_tapeType(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type SavedCassette", field.Name)
+			return ec.childFields_SavedCassette(ctx, field)
 		},
 	}
 	return fc, nil
@@ -6133,28 +5930,22 @@ func (ec *executionContext) _SaveCassetteResponse_error(ctx context.Context, fie
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveCassetteResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveCassetteResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveCassetteResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveCassetteResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveCassetteResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _SaveMovieResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.SaveMovieResponse) (ret graphql.Marshaler) {
@@ -6162,28 +5953,22 @@ func (ec *executionContext) _SaveMovieResponse_success(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveMovieResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveMovieResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveMovieResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveMovieResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveMovieResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _SaveMovieResponse_id(ctx context.Context, field graphql.CollectedField, obj *model.SaveMovieResponse) (ret graphql.Marshaler) {
@@ -6191,28 +5976,22 @@ func (ec *executionContext) _SaveMovieResponse_id(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveMovieResponse_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveMovieResponse_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveMovieResponse_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveMovieResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveMovieResponse", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SaveMovieResponse_movie(ctx context.Context, field graphql.CollectedField, obj *model.SaveMovieResponse) (ret graphql.Marshaler) {
@@ -6220,17 +5999,20 @@ func (ec *executionContext) _SaveMovieResponse_movie(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveMovieResponse_movie,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveMovieResponse_movie(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Movie, nil
 		},
 		nil,
-		ec.marshalOSavedMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSavedMovie,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.SavedMovie) graphql.Marshaler {
+			return ec.marshalOSavedMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSavedMovie(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveMovieResponse_movie(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "SaveMovieResponse",
@@ -6238,21 +6020,7 @@ func (ec *executionContext) fieldContext_SaveMovieResponse_movie(_ context.Conte
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_SavedMovie_id(ctx, field)
-			case "title":
-				return ec.fieldContext_SavedMovie_title(ctx, field)
-			case "director":
-				return ec.fieldContext_SavedMovie_director(ctx, field)
-			case "year":
-				return ec.fieldContext_SavedMovie_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_SavedMovie_genre(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_SavedMovie_coverUrl(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type SavedMovie", field.Name)
+			return ec.childFields_SavedMovie(ctx, field)
 		},
 	}
 	return fc, nil
@@ -6263,28 +6031,22 @@ func (ec *executionContext) _SaveMovieResponse_error(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SaveMovieResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SaveMovieResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SaveMovieResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SaveMovieResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SaveMovieResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedAlbum_id(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6292,28 +6054,22 @@ func (ec *executionContext) _SavedAlbum_id(ctx context.Context, field graphql.Co
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalNInt2int,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SavedAlbum_artist(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6321,28 +6077,22 @@ func (ec *executionContext) _SavedAlbum_artist(ctx context.Context, field graphq
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_artist,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_artist(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Artist, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_artist(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedAlbum_album(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6350,28 +6100,22 @@ func (ec *executionContext) _SavedAlbum_album(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_album,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_album(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Album, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_album(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedAlbum_year(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6379,28 +6123,22 @@ func (ec *executionContext) _SavedAlbum_year(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_year,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_year(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Year, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SavedAlbum_label(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6408,28 +6146,22 @@ func (ec *executionContext) _SavedAlbum_label(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_label,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_label(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Label, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_label(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedAlbum_color_variants(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6437,28 +6169,22 @@ func (ec *executionContext) _SavedAlbum_color_variants(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_color_variants,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_color_variants(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ColorVariants, nil
 		},
 		nil,
-		ec.marshalOString2ᚕstringᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_color_variants(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedAlbum_genres(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6466,28 +6192,22 @@ func (ec *executionContext) _SavedAlbum_genres(ctx context.Context, field graphq
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_genres,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_genres(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Genres, nil
 		},
 		nil,
-		ec.marshalOString2ᚕstringᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_genres(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedAlbum_coverUrl(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6495,28 +6215,22 @@ func (ec *executionContext) _SavedAlbum_coverUrl(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_coverUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_coverUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CoverURL, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_coverUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedAlbum_size(ctx context.Context, field graphql.CollectedField, obj *model.SavedAlbum) (ret graphql.Marshaler) {
@@ -6524,28 +6238,22 @@ func (ec *executionContext) _SavedAlbum_size(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedAlbum_size,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedAlbum_size(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Size, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedAlbum_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedAlbum",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedAlbum", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SavedCassette_id(ctx context.Context, field graphql.CollectedField, obj *model.SavedCassette) (ret graphql.Marshaler) {
@@ -6553,28 +6261,22 @@ func (ec *executionContext) _SavedCassette_id(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedCassette_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedCassette_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalNInt2int,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedCassette_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedCassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedCassette", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SavedCassette_artist(ctx context.Context, field graphql.CollectedField, obj *model.SavedCassette) (ret graphql.Marshaler) {
@@ -6582,28 +6284,22 @@ func (ec *executionContext) _SavedCassette_artist(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedCassette_artist,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedCassette_artist(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Artist, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedCassette_artist(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedCassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedCassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedCassette_album(ctx context.Context, field graphql.CollectedField, obj *model.SavedCassette) (ret graphql.Marshaler) {
@@ -6611,28 +6307,22 @@ func (ec *executionContext) _SavedCassette_album(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedCassette_album,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedCassette_album(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Album, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedCassette_album(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedCassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedCassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedCassette_year(ctx context.Context, field graphql.CollectedField, obj *model.SavedCassette) (ret graphql.Marshaler) {
@@ -6640,28 +6330,22 @@ func (ec *executionContext) _SavedCassette_year(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedCassette_year,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedCassette_year(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Year, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedCassette_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedCassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedCassette", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SavedCassette_label(ctx context.Context, field graphql.CollectedField, obj *model.SavedCassette) (ret graphql.Marshaler) {
@@ -6669,28 +6353,22 @@ func (ec *executionContext) _SavedCassette_label(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedCassette_label,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedCassette_label(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Label, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedCassette_label(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedCassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedCassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedCassette_genres(ctx context.Context, field graphql.CollectedField, obj *model.SavedCassette) (ret graphql.Marshaler) {
@@ -6698,28 +6376,22 @@ func (ec *executionContext) _SavedCassette_genres(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedCassette_genres,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedCassette_genres(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Genres, nil
 		},
 		nil,
-		ec.marshalOString2ᚕstringᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedCassette_genres(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedCassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedCassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedCassette_coverUrl(ctx context.Context, field graphql.CollectedField, obj *model.SavedCassette) (ret graphql.Marshaler) {
@@ -6727,28 +6399,22 @@ func (ec *executionContext) _SavedCassette_coverUrl(ctx context.Context, field g
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedCassette_coverUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedCassette_coverUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CoverURL, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedCassette_coverUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedCassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedCassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedCassette_tapeType(ctx context.Context, field graphql.CollectedField, obj *model.SavedCassette) (ret graphql.Marshaler) {
@@ -6756,28 +6422,22 @@ func (ec *executionContext) _SavedCassette_tapeType(ctx context.Context, field g
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedCassette_tapeType,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedCassette_tapeType(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.TapeType, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedCassette_tapeType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedCassette",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedCassette", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedMovie_id(ctx context.Context, field graphql.CollectedField, obj *model.SavedMovie) (ret graphql.Marshaler) {
@@ -6785,28 +6445,22 @@ func (ec *executionContext) _SavedMovie_id(ctx context.Context, field graphql.Co
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedMovie_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedMovie_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalNInt2int,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedMovie_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedMovie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedMovie", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SavedMovie_title(ctx context.Context, field graphql.CollectedField, obj *model.SavedMovie) (ret graphql.Marshaler) {
@@ -6814,28 +6468,22 @@ func (ec *executionContext) _SavedMovie_title(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedMovie_title,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedMovie_title(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Title, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedMovie_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedMovie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedMovie", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedMovie_director(ctx context.Context, field graphql.CollectedField, obj *model.SavedMovie) (ret graphql.Marshaler) {
@@ -6843,28 +6491,22 @@ func (ec *executionContext) _SavedMovie_director(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedMovie_director,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedMovie_director(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Director, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedMovie_director(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedMovie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedMovie", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedMovie_year(ctx context.Context, field graphql.CollectedField, obj *model.SavedMovie) (ret graphql.Marshaler) {
@@ -6872,28 +6514,22 @@ func (ec *executionContext) _SavedMovie_year(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedMovie_year,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedMovie_year(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Year, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedMovie_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedMovie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedMovie", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SavedMovie_genre(ctx context.Context, field graphql.CollectedField, obj *model.SavedMovie) (ret graphql.Marshaler) {
@@ -6901,28 +6537,22 @@ func (ec *executionContext) _SavedMovie_genre(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedMovie_genre,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedMovie_genre(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Genre, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedMovie_genre(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedMovie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedMovie", field, false, false, "String")
 }
 
 func (ec *executionContext) _SavedMovie_coverUrl(ctx context.Context, field graphql.CollectedField, obj *model.SavedMovie) (ret graphql.Marshaler) {
@@ -6930,28 +6560,22 @@ func (ec *executionContext) _SavedMovie_coverUrl(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_SavedMovie_coverUrl,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SavedMovie_coverUrl(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CoverURL, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_SavedMovie_coverUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "SavedMovie",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("SavedMovie", field, false, false, "String")
 }
 
 func (ec *executionContext) _TrackData_title(ctx context.Context, field graphql.CollectedField, obj *model.TrackData) (ret graphql.Marshaler) {
@@ -6959,28 +6583,22 @@ func (ec *executionContext) _TrackData_title(ctx context.Context, field graphql.
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_TrackData_title,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrackData_title(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Title, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_TrackData_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "TrackData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("TrackData", field, false, false, "String")
 }
 
 func (ec *executionContext) _TrackData_trackNumber(ctx context.Context, field graphql.CollectedField, obj *model.TrackData) (ret graphql.Marshaler) {
@@ -6988,28 +6606,22 @@ func (ec *executionContext) _TrackData_trackNumber(ctx context.Context, field gr
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_TrackData_trackNumber,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrackData_trackNumber(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.TrackNumber, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_TrackData_trackNumber(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "TrackData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("TrackData", field, false, false, "Int")
 }
 
 func (ec *executionContext) _TrackData_durationSeconds(ctx context.Context, field graphql.CollectedField, obj *model.TrackData) (ret graphql.Marshaler) {
@@ -7017,28 +6629,22 @@ func (ec *executionContext) _TrackData_durationSeconds(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_TrackData_durationSeconds,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrackData_durationSeconds(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.DurationSeconds, nil
 		},
 		nil,
-		ec.marshalOInt2ᚖint,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_TrackData_durationSeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "TrackData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("TrackData", field, false, false, "Int")
 }
 
 func (ec *executionContext) _UpdateAlbumResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.UpdateAlbumResponse) (ret graphql.Marshaler) {
@@ -7046,28 +6652,22 @@ func (ec *executionContext) _UpdateAlbumResponse_success(ctx context.Context, fi
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateAlbumResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateAlbumResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateAlbumResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "UpdateAlbumResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("UpdateAlbumResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _UpdateAlbumResponse_album(ctx context.Context, field graphql.CollectedField, obj *model.UpdateAlbumResponse) (ret graphql.Marshaler) {
@@ -7075,17 +6675,20 @@ func (ec *executionContext) _UpdateAlbumResponse_album(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateAlbumResponse_album,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateAlbumResponse_album(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Album, nil
 		},
 		nil,
-		ec.marshalOAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbum,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Album) graphql.Marshaler {
+			return ec.marshalOAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbum(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateAlbumResponse_album(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "UpdateAlbumResponse",
@@ -7093,31 +6696,7 @@ func (ec *executionContext) fieldContext_UpdateAlbumResponse_album(_ context.Con
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Album_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Album_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Album_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Album_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Album_label(ctx, field)
-			case "color_variants":
-				return ec.fieldContext_Album_color_variants(ctx, field)
-			case "genres":
-				return ec.fieldContext_Album_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Album_coverUrl(ctx, field)
-			case "size":
-				return ec.fieldContext_Album_size(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Album_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Album_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Album", field.Name)
+			return ec.childFields_Album(ctx, field)
 		},
 	}
 	return fc, nil
@@ -7128,28 +6707,22 @@ func (ec *executionContext) _UpdateAlbumResponse_error(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateAlbumResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateAlbumResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateAlbumResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "UpdateAlbumResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("UpdateAlbumResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _UpdateCassetteResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.UpdateCassetteResponse) (ret graphql.Marshaler) {
@@ -7157,28 +6730,22 @@ func (ec *executionContext) _UpdateCassetteResponse_success(ctx context.Context,
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateCassetteResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateCassetteResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateCassetteResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "UpdateCassetteResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("UpdateCassetteResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _UpdateCassetteResponse_cassette(ctx context.Context, field graphql.CollectedField, obj *model.UpdateCassetteResponse) (ret graphql.Marshaler) {
@@ -7186,17 +6753,20 @@ func (ec *executionContext) _UpdateCassetteResponse_cassette(ctx context.Context
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateCassetteResponse_cassette,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateCassetteResponse_cassette(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Cassette, nil
 		},
 		nil,
-		ec.marshalOCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassette,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Cassette) graphql.Marshaler {
+			return ec.marshalOCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassette(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateCassetteResponse_cassette(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "UpdateCassetteResponse",
@@ -7204,29 +6774,7 @@ func (ec *executionContext) fieldContext_UpdateCassetteResponse_cassette(_ conte
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Cassette_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Cassette_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Cassette_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Cassette_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Cassette_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_Cassette_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Cassette_coverUrl(ctx, field)
-			case "tapeType":
-				return ec.fieldContext_Cassette_tapeType(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Cassette_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Cassette_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Cassette", field.Name)
+			return ec.childFields_Cassette(ctx, field)
 		},
 	}
 	return fc, nil
@@ -7237,28 +6785,22 @@ func (ec *executionContext) _UpdateCassetteResponse_error(ctx context.Context, f
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateCassetteResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateCassetteResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateCassetteResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "UpdateCassetteResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("UpdateCassetteResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _UpdateMovieResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.UpdateMovieResponse) (ret graphql.Marshaler) {
@@ -7266,28 +6808,22 @@ func (ec *executionContext) _UpdateMovieResponse_success(ctx context.Context, fi
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateMovieResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateMovieResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateMovieResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "UpdateMovieResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("UpdateMovieResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _UpdateMovieResponse_movie(ctx context.Context, field graphql.CollectedField, obj *model.UpdateMovieResponse) (ret graphql.Marshaler) {
@@ -7295,17 +6831,20 @@ func (ec *executionContext) _UpdateMovieResponse_movie(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateMovieResponse_movie,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateMovieResponse_movie(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Movie, nil
 		},
 		nil,
-		ec.marshalOMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovie,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Movie) graphql.Marshaler {
+			return ec.marshalOMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovie(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateMovieResponse_movie(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "UpdateMovieResponse",
@@ -7313,25 +6852,7 @@ func (ec *executionContext) fieldContext_UpdateMovieResponse_movie(_ context.Con
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Movie_id(ctx, field)
-			case "title":
-				return ec.fieldContext_Movie_title(ctx, field)
-			case "director":
-				return ec.fieldContext_Movie_director(ctx, field)
-			case "year":
-				return ec.fieldContext_Movie_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_Movie_genre(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Movie_coverUrl(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Movie_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Movie_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Movie", field.Name)
+			return ec.childFields_Movie(ctx, field)
 		},
 	}
 	return fc, nil
@@ -7342,28 +6863,22 @@ func (ec *executionContext) _UpdateMovieResponse_error(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_UpdateMovieResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UpdateMovieResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_UpdateMovieResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "UpdateMovieResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("UpdateMovieResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _User_id(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -7371,28 +6886,22 @@ func (ec *executionContext) _User_id(ctx context.Context, field graphql.Collecte
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_User_id,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_id(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.ID, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_User_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "User",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("User", field, false, false, "String")
 }
 
 func (ec *executionContext) _User_email(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -7400,28 +6909,22 @@ func (ec *executionContext) _User_email(ctx context.Context, field graphql.Colle
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_User_email,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_email(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Email, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_User_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "User",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("User", field, false, false, "String")
 }
 
 func (ec *executionContext) _User_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -7429,28 +6932,22 @@ func (ec *executionContext) _User_createdAt(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_User_createdAt,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_createdAt(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.CreatedAt, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_User_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "User",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("User", field, false, false, "String")
 }
 
 func (ec *executionContext) _User_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -7458,28 +6955,22 @@ func (ec *executionContext) _User_updatedAt(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_User_updatedAt,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_updatedAt(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.UpdatedAt, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_User_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "User",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("User", field, false, false, "String")
 }
 
 func (ec *executionContext) _User_movies(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -7487,17 +6978,20 @@ func (ec *executionContext) _User_movies(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_User_movies,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_movies(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Movies, nil
 		},
 		nil,
-		ec.marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Movie) graphql.Marshaler {
+			return ec.marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_User_movies(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "User",
@@ -7505,25 +6999,7 @@ func (ec *executionContext) fieldContext_User_movies(_ context.Context, field gr
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Movie_id(ctx, field)
-			case "title":
-				return ec.fieldContext_Movie_title(ctx, field)
-			case "director":
-				return ec.fieldContext_Movie_director(ctx, field)
-			case "year":
-				return ec.fieldContext_Movie_year(ctx, field)
-			case "genre":
-				return ec.fieldContext_Movie_genre(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Movie_coverUrl(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Movie_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Movie_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Movie", field.Name)
+			return ec.childFields_Movie(ctx, field)
 		},
 	}
 	return fc, nil
@@ -7534,17 +7010,20 @@ func (ec *executionContext) _User_albums(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_User_albums,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_albums(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Albums, nil
 		},
 		nil,
-		ec.marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Album) graphql.Marshaler {
+			return ec.marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_User_albums(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "User",
@@ -7552,31 +7031,7 @@ func (ec *executionContext) fieldContext_User_albums(_ context.Context, field gr
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Album_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Album_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Album_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Album_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Album_label(ctx, field)
-			case "color_variants":
-				return ec.fieldContext_Album_color_variants(ctx, field)
-			case "genres":
-				return ec.fieldContext_Album_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Album_coverUrl(ctx, field)
-			case "size":
-				return ec.fieldContext_Album_size(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Album_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Album_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Album", field.Name)
+			return ec.childFields_Album(ctx, field)
 		},
 	}
 	return fc, nil
@@ -7587,17 +7042,20 @@ func (ec *executionContext) _User_cassettes(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_User_cassettes,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_User_cassettes(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Cassettes, nil
 		},
 		nil,
-		ec.marshalNCassette2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Cassette) graphql.Marshaler {
+			return ec.marshalNCassette2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_User_cassettes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "User",
@@ -7605,29 +7063,7 @@ func (ec *executionContext) fieldContext_User_cassettes(_ context.Context, field
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_Cassette_id(ctx, field)
-			case "artist":
-				return ec.fieldContext_Cassette_artist(ctx, field)
-			case "album":
-				return ec.fieldContext_Cassette_album(ctx, field)
-			case "year":
-				return ec.fieldContext_Cassette_year(ctx, field)
-			case "label":
-				return ec.fieldContext_Cassette_label(ctx, field)
-			case "genres":
-				return ec.fieldContext_Cassette_genres(ctx, field)
-			case "coverUrl":
-				return ec.fieldContext_Cassette_coverUrl(ctx, field)
-			case "tapeType":
-				return ec.fieldContext_Cassette_tapeType(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_Cassette_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_Cassette_updatedAt(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type Cassette", field.Name)
+			return ec.childFields_Cassette(ctx, field)
 		},
 	}
 	return fc, nil
@@ -7638,28 +7074,22 @@ func (ec *executionContext) _VerifyLoginCodeResponse_success(ctx context.Context
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_VerifyLoginCodeResponse_success,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VerifyLoginCodeResponse_success(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Success, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext_VerifyLoginCodeResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "VerifyLoginCodeResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("VerifyLoginCodeResponse", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _VerifyLoginCodeResponse_token(ctx context.Context, field graphql.CollectedField, obj *model.VerifyLoginCodeResponse) (ret graphql.Marshaler) {
@@ -7667,28 +7097,22 @@ func (ec *executionContext) _VerifyLoginCodeResponse_token(ctx context.Context, 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_VerifyLoginCodeResponse_token,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VerifyLoginCodeResponse_token(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Token, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_VerifyLoginCodeResponse_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "VerifyLoginCodeResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("VerifyLoginCodeResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _VerifyLoginCodeResponse_user(ctx context.Context, field graphql.CollectedField, obj *model.VerifyLoginCodeResponse) (ret graphql.Marshaler) {
@@ -7696,17 +7120,20 @@ func (ec *executionContext) _VerifyLoginCodeResponse_user(ctx context.Context, f
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_VerifyLoginCodeResponse_user,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VerifyLoginCodeResponse_user(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.User, nil
 		},
 		nil,
-		ec.marshalOUser2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUser,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.User) graphql.Marshaler {
+			return ec.marshalOUser2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUser(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_VerifyLoginCodeResponse_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "VerifyLoginCodeResponse",
@@ -7714,23 +7141,7 @@ func (ec *executionContext) fieldContext_VerifyLoginCodeResponse_user(_ context.
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_User_id(ctx, field)
-			case "email":
-				return ec.fieldContext_User_email(ctx, field)
-			case "createdAt":
-				return ec.fieldContext_User_createdAt(ctx, field)
-			case "updatedAt":
-				return ec.fieldContext_User_updatedAt(ctx, field)
-			case "movies":
-				return ec.fieldContext_User_movies(ctx, field)
-			case "albums":
-				return ec.fieldContext_User_albums(ctx, field)
-			case "cassettes":
-				return ec.fieldContext_User_cassettes(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
+			return ec.childFields_User(ctx, field)
 		},
 	}
 	return fc, nil
@@ -7741,28 +7152,22 @@ func (ec *executionContext) _VerifyLoginCodeResponse_error(ctx context.Context, 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_VerifyLoginCodeResponse_error,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VerifyLoginCodeResponse_error(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Error, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext_VerifyLoginCodeResponse_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "VerifyLoginCodeResponse",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("VerifyLoginCodeResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -7770,28 +7175,22 @@ func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Directive_name,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Directive_name(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Name, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Directive_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Directive",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Directive", field, false, false, "String")
 }
 
 func (ec *executionContext) ___Directive_description(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -7799,28 +7198,22 @@ func (ec *executionContext) ___Directive_description(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Directive_description,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Directive_description(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Description(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Directive_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Directive",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Directive", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Directive_isRepeatable(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -7828,28 +7221,22 @@ func (ec *executionContext) ___Directive_isRepeatable(ctx context.Context, field
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Directive_isRepeatable,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Directive_isRepeatable(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.IsRepeatable, nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Directive_isRepeatable(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Directive",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Directive", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) ___Directive_locations(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -7857,28 +7244,22 @@ func (ec *executionContext) ___Directive_locations(ctx context.Context, field gr
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Directive_locations,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Directive_locations(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Locations, nil
 		},
 		nil,
-		ec.marshalN__DirectiveLocation2ᚕstringᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalN__DirectiveLocation2ᚕstringᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Directive_locations(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Directive",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type __DirectiveLocation does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Directive", field, false, false, "__DirectiveLocation")
 }
 
 func (ec *executionContext) ___Directive_args(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -7886,39 +7267,29 @@ func (ec *executionContext) ___Directive_args(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Directive_args,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Directive_args(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return obj.Args, nil
+			fc := graphql.GetFieldContext(ctx)
+			return obj.VisibleArgs(fc.Args["includeDeprecated"].(bool)), nil
 		},
 		nil,
-		ec.marshalN__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.InputValue) graphql.Marshaler {
+			return ec.marshalN__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Directive_args(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Directive",
 		Field:      field,
-		IsMethod:   false,
+		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "name":
-				return ec.fieldContext___InputValue_name(ctx, field)
-			case "description":
-				return ec.fieldContext___InputValue_description(ctx, field)
-			case "type":
-				return ec.fieldContext___InputValue_type(ctx, field)
-			case "defaultValue":
-				return ec.fieldContext___InputValue_defaultValue(ctx, field)
-			case "isDeprecated":
-				return ec.fieldContext___InputValue_isDeprecated(ctx, field)
-			case "deprecationReason":
-				return ec.fieldContext___InputValue_deprecationReason(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __InputValue", field.Name)
+			return ec.childFields___InputValue(ctx, field)
 		},
 	}
 	defer func() {
@@ -7940,28 +7311,22 @@ func (ec *executionContext) ___EnumValue_name(ctx context.Context, field graphql
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___EnumValue_name,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___EnumValue_name(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Name, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___EnumValue_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__EnumValue",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__EnumValue", field, false, false, "String")
 }
 
 func (ec *executionContext) ___EnumValue_description(ctx context.Context, field graphql.CollectedField, obj *introspection.EnumValue) (ret graphql.Marshaler) {
@@ -7969,28 +7334,22 @@ func (ec *executionContext) ___EnumValue_description(ctx context.Context, field 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___EnumValue_description,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___EnumValue_description(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Description(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___EnumValue_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__EnumValue",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, "String")
 }
 
 func (ec *executionContext) ___EnumValue_isDeprecated(ctx context.Context, field graphql.CollectedField, obj *introspection.EnumValue) (ret graphql.Marshaler) {
@@ -7998,28 +7357,22 @@ func (ec *executionContext) ___EnumValue_isDeprecated(ctx context.Context, field
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___EnumValue_isDeprecated,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___EnumValue_isDeprecated(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.IsDeprecated(), nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___EnumValue_isDeprecated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__EnumValue",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, "Boolean")
 }
 
 func (ec *executionContext) ___EnumValue_deprecationReason(ctx context.Context, field graphql.CollectedField, obj *introspection.EnumValue) (ret graphql.Marshaler) {
@@ -8027,28 +7380,22 @@ func (ec *executionContext) ___EnumValue_deprecationReason(ctx context.Context, 
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___EnumValue_deprecationReason,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___EnumValue_deprecationReason(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.DeprecationReason(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___EnumValue_deprecationReason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__EnumValue",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Field_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Field) (ret graphql.Marshaler) {
@@ -8056,28 +7403,22 @@ func (ec *executionContext) ___Field_name(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Field_name,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Field_name(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Name, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Field_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Field",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Field", field, false, false, "String")
 }
 
 func (ec *executionContext) ___Field_description(ctx context.Context, field graphql.CollectedField, obj *introspection.Field) (ret graphql.Marshaler) {
@@ -8085,28 +7426,22 @@ func (ec *executionContext) ___Field_description(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Field_description,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Field_description(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Description(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Field_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Field",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Field", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Field_args(ctx context.Context, field graphql.CollectedField, obj *introspection.Field) (ret graphql.Marshaler) {
@@ -8114,39 +7449,29 @@ func (ec *executionContext) ___Field_args(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Field_args,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Field_args(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return obj.Args, nil
+			fc := graphql.GetFieldContext(ctx)
+			return obj.VisibleArgs(fc.Args["includeDeprecated"].(bool)), nil
 		},
 		nil,
-		ec.marshalN__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.InputValue) graphql.Marshaler {
+			return ec.marshalN__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Field_args(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Field",
 		Field:      field,
-		IsMethod:   false,
+		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "name":
-				return ec.fieldContext___InputValue_name(ctx, field)
-			case "description":
-				return ec.fieldContext___InputValue_description(ctx, field)
-			case "type":
-				return ec.fieldContext___InputValue_type(ctx, field)
-			case "defaultValue":
-				return ec.fieldContext___InputValue_defaultValue(ctx, field)
-			case "isDeprecated":
-				return ec.fieldContext___InputValue_isDeprecated(ctx, field)
-			case "deprecationReason":
-				return ec.fieldContext___InputValue_deprecationReason(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __InputValue", field.Name)
+			return ec.childFields___InputValue(ctx, field)
 		},
 	}
 	defer func() {
@@ -8168,17 +7493,20 @@ func (ec *executionContext) ___Field_type(ctx context.Context, field graphql.Col
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Field_type,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Field_type(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Type, nil
 		},
 		nil,
-		ec.marshalN__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType,
+		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
+			return ec.marshalN__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Field_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Field",
@@ -8186,31 +7514,7 @@ func (ec *executionContext) fieldContext___Field_type(_ context.Context, field g
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -8221,28 +7525,22 @@ func (ec *executionContext) ___Field_isDeprecated(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Field_isDeprecated,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Field_isDeprecated(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.IsDeprecated(), nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Field_isDeprecated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Field",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Field", field, true, false, "Boolean")
 }
 
 func (ec *executionContext) ___Field_deprecationReason(ctx context.Context, field graphql.CollectedField, obj *introspection.Field) (ret graphql.Marshaler) {
@@ -8250,28 +7548,22 @@ func (ec *executionContext) ___Field_deprecationReason(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Field_deprecationReason,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Field_deprecationReason(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.DeprecationReason(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Field_deprecationReason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Field",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Field", field, true, false, "String")
 }
 
 func (ec *executionContext) ___InputValue_name(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -8279,28 +7571,22 @@ func (ec *executionContext) ___InputValue_name(ctx context.Context, field graphq
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___InputValue_name,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___InputValue_name(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Name, nil
 		},
 		nil,
-		ec.marshalNString2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___InputValue_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__InputValue",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__InputValue", field, false, false, "String")
 }
 
 func (ec *executionContext) ___InputValue_description(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -8308,28 +7594,22 @@ func (ec *executionContext) ___InputValue_description(ctx context.Context, field
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___InputValue_description,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___InputValue_description(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Description(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___InputValue_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__InputValue",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__InputValue", field, true, false, "String")
 }
 
 func (ec *executionContext) ___InputValue_type(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -8337,17 +7617,20 @@ func (ec *executionContext) ___InputValue_type(ctx context.Context, field graphq
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___InputValue_type,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___InputValue_type(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Type, nil
 		},
 		nil,
-		ec.marshalN__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType,
+		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
+			return ec.marshalN__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___InputValue_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__InputValue",
@@ -8355,31 +7638,7 @@ func (ec *executionContext) fieldContext___InputValue_type(_ context.Context, fi
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -8390,28 +7649,22 @@ func (ec *executionContext) ___InputValue_defaultValue(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___InputValue_defaultValue,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___InputValue_defaultValue(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.DefaultValue, nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___InputValue_defaultValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__InputValue",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__InputValue", field, false, false, "String")
 }
 
 func (ec *executionContext) ___InputValue_isDeprecated(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -8419,28 +7672,22 @@ func (ec *executionContext) ___InputValue_isDeprecated(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___InputValue_isDeprecated,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___InputValue_isDeprecated(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.IsDeprecated(), nil
 		},
 		nil,
-		ec.marshalNBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___InputValue_isDeprecated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__InputValue",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__InputValue", field, true, false, "Boolean")
 }
 
 func (ec *executionContext) ___InputValue_deprecationReason(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -8448,28 +7695,22 @@ func (ec *executionContext) ___InputValue_deprecationReason(ctx context.Context,
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___InputValue_deprecationReason,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___InputValue_deprecationReason(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.DeprecationReason(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___InputValue_deprecationReason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__InputValue",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__InputValue", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Schema_description(ctx context.Context, field graphql.CollectedField, obj *introspection.Schema) (ret graphql.Marshaler) {
@@ -8477,28 +7718,22 @@ func (ec *executionContext) ___Schema_description(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Schema_description,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Schema_description(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Description(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Schema_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Schema",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Schema", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Schema_types(ctx context.Context, field graphql.CollectedField, obj *introspection.Schema) (ret graphql.Marshaler) {
@@ -8506,17 +7741,20 @@ func (ec *executionContext) ___Schema_types(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Schema_types,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Schema_types(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Types(), nil
 		},
 		nil,
-		ec.marshalN__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.Type) graphql.Marshaler {
+			return ec.marshalN__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Schema_types(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Schema",
@@ -8524,31 +7762,7 @@ func (ec *executionContext) fieldContext___Schema_types(_ context.Context, field
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -8559,17 +7773,20 @@ func (ec *executionContext) ___Schema_queryType(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Schema_queryType,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Schema_queryType(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.QueryType(), nil
 		},
 		nil,
-		ec.marshalN__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType,
+		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
+			return ec.marshalN__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Schema_queryType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Schema",
@@ -8577,31 +7794,7 @@ func (ec *executionContext) fieldContext___Schema_queryType(_ context.Context, f
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -8612,17 +7805,20 @@ func (ec *executionContext) ___Schema_mutationType(ctx context.Context, field gr
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Schema_mutationType,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Schema_mutationType(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.MutationType(), nil
 		},
 		nil,
-		ec.marshalO__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType,
+		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
+			return ec.marshalO__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Schema_mutationType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Schema",
@@ -8630,31 +7826,7 @@ func (ec *executionContext) fieldContext___Schema_mutationType(_ context.Context
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -8665,17 +7837,20 @@ func (ec *executionContext) ___Schema_subscriptionType(ctx context.Context, fiel
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Schema_subscriptionType,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Schema_subscriptionType(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.SubscriptionType(), nil
 		},
 		nil,
-		ec.marshalO__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType,
+		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
+			return ec.marshalO__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Schema_subscriptionType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Schema",
@@ -8683,31 +7858,7 @@ func (ec *executionContext) fieldContext___Schema_subscriptionType(_ context.Con
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -8718,17 +7869,20 @@ func (ec *executionContext) ___Schema_directives(ctx context.Context, field grap
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Schema_directives,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Schema_directives(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Directives(), nil
 		},
 		nil,
-		ec.marshalN__Directive2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirectiveᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.Directive) graphql.Marshaler {
+			return ec.marshalN__Directive2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirectiveᚄ(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Schema_directives(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Schema",
@@ -8736,19 +7890,7 @@ func (ec *executionContext) fieldContext___Schema_directives(_ context.Context, 
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "name":
-				return ec.fieldContext___Directive_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Directive_description(ctx, field)
-			case "isRepeatable":
-				return ec.fieldContext___Directive_isRepeatable(ctx, field)
-			case "locations":
-				return ec.fieldContext___Directive_locations(ctx, field)
-			case "args":
-				return ec.fieldContext___Directive_args(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Directive", field.Name)
+			return ec.childFields___Directive(ctx, field)
 		},
 	}
 	return fc, nil
@@ -8759,28 +7901,22 @@ func (ec *executionContext) ___Type_kind(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_kind,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_kind(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Kind(), nil
 		},
 		nil,
-		ec.marshalN__TypeKind2string,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalN__TypeKind2string(ctx, selections, v)
+		},
 		true,
 		true,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Type",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type __TypeKind does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "__TypeKind")
 }
 
 func (ec *executionContext) ___Type_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Type) (ret graphql.Marshaler) {
@@ -8788,28 +7924,22 @@ func (ec *executionContext) ___Type_name(ctx context.Context, field graphql.Coll
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_name,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_name(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Name(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Type",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Type_description(ctx context.Context, field graphql.CollectedField, obj *introspection.Type) (ret graphql.Marshaler) {
@@ -8817,28 +7947,22 @@ func (ec *executionContext) ___Type_description(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_description,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_description(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Description(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Type",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Type_specifiedByURL(ctx context.Context, field graphql.CollectedField, obj *introspection.Type) (ret graphql.Marshaler) {
@@ -8846,28 +7970,22 @@ func (ec *executionContext) ___Type_specifiedByURL(ctx context.Context, field gr
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_specifiedByURL,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_specifiedByURL(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.SpecifiedByURL(), nil
 		},
 		nil,
-		ec.marshalOString2ᚖstring,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_specifiedByURL(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Type",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Type_fields(ctx context.Context, field graphql.CollectedField, obj *introspection.Type) (ret graphql.Marshaler) {
@@ -8875,18 +7993,21 @@ func (ec *executionContext) ___Type_fields(ctx context.Context, field graphql.Co
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_fields,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_fields(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
 			return obj.Fields(fc.Args["includeDeprecated"].(bool)), nil
 		},
 		nil,
-		ec.marshalO__Field2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐFieldᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.Field) graphql.Marshaler {
+			return ec.marshalO__Field2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐFieldᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_fields(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Type",
@@ -8894,21 +8015,7 @@ func (ec *executionContext) fieldContext___Type_fields(ctx context.Context, fiel
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "name":
-				return ec.fieldContext___Field_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Field_description(ctx, field)
-			case "args":
-				return ec.fieldContext___Field_args(ctx, field)
-			case "type":
-				return ec.fieldContext___Field_type(ctx, field)
-			case "isDeprecated":
-				return ec.fieldContext___Field_isDeprecated(ctx, field)
-			case "deprecationReason":
-				return ec.fieldContext___Field_deprecationReason(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Field", field.Name)
+			return ec.childFields___Field(ctx, field)
 		},
 	}
 	defer func() {
@@ -8930,17 +8037,20 @@ func (ec *executionContext) ___Type_interfaces(ctx context.Context, field graphq
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_interfaces,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_interfaces(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.Interfaces(), nil
 		},
 		nil,
-		ec.marshalO__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.Type) graphql.Marshaler {
+			return ec.marshalO__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_interfaces(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Type",
@@ -8948,31 +8058,7 @@ func (ec *executionContext) fieldContext___Type_interfaces(_ context.Context, fi
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -8983,17 +8069,20 @@ func (ec *executionContext) ___Type_possibleTypes(ctx context.Context, field gra
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_possibleTypes,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_possibleTypes(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.PossibleTypes(), nil
 		},
 		nil,
-		ec.marshalO__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.Type) graphql.Marshaler {
+			return ec.marshalO__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_possibleTypes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Type",
@@ -9001,31 +8090,7 @@ func (ec *executionContext) fieldContext___Type_possibleTypes(_ context.Context,
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -9036,18 +8101,21 @@ func (ec *executionContext) ___Type_enumValues(ctx context.Context, field graphq
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_enumValues,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_enumValues(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
 			return obj.EnumValues(fc.Args["includeDeprecated"].(bool)), nil
 		},
 		nil,
-		ec.marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValueᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.EnumValue) graphql.Marshaler {
+			return ec.marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValueᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_enumValues(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Type",
@@ -9055,17 +8123,7 @@ func (ec *executionContext) fieldContext___Type_enumValues(ctx context.Context, 
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "name":
-				return ec.fieldContext___EnumValue_name(ctx, field)
-			case "description":
-				return ec.fieldContext___EnumValue_description(ctx, field)
-			case "isDeprecated":
-				return ec.fieldContext___EnumValue_isDeprecated(ctx, field)
-			case "deprecationReason":
-				return ec.fieldContext___EnumValue_deprecationReason(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __EnumValue", field.Name)
+			return ec.childFields___EnumValue(ctx, field)
 		},
 	}
 	defer func() {
@@ -9087,40 +8145,41 @@ func (ec *executionContext) ___Type_inputFields(ctx context.Context, field graph
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_inputFields,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_inputFields(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
-			return obj.InputFields(), nil
+			fc := graphql.GetFieldContext(ctx)
+			return obj.VisibleInputFields(fc.Args["includeDeprecated"].(bool)), nil
 		},
 		nil,
-		ec.marshalO__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ,
+		func(ctx context.Context, selections ast.SelectionSet, v []introspection.InputValue) graphql.Marshaler {
+			return ec.marshalO__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
-func (ec *executionContext) fieldContext___Type_inputFields(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext___Type_inputFields(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Type",
 		Field:      field,
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "name":
-				return ec.fieldContext___InputValue_name(ctx, field)
-			case "description":
-				return ec.fieldContext___InputValue_description(ctx, field)
-			case "type":
-				return ec.fieldContext___InputValue_type(ctx, field)
-			case "defaultValue":
-				return ec.fieldContext___InputValue_defaultValue(ctx, field)
-			case "isDeprecated":
-				return ec.fieldContext___InputValue_isDeprecated(ctx, field)
-			case "deprecationReason":
-				return ec.fieldContext___InputValue_deprecationReason(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __InputValue", field.Name)
+			return ec.childFields___InputValue(ctx, field)
 		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field___Type_inputFields_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -9130,17 +8189,20 @@ func (ec *executionContext) ___Type_ofType(ctx context.Context, field graphql.Co
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_ofType,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_ofType(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.OfType(), nil
 		},
 		nil,
-		ec.marshalO__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType,
+		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
+			return ec.marshalO__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_ofType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Type",
@@ -9148,31 +8210,7 @@ func (ec *executionContext) fieldContext___Type_ofType(_ context.Context, field 
 		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "kind":
-				return ec.fieldContext___Type_kind(ctx, field)
-			case "name":
-				return ec.fieldContext___Type_name(ctx, field)
-			case "description":
-				return ec.fieldContext___Type_description(ctx, field)
-			case "specifiedByURL":
-				return ec.fieldContext___Type_specifiedByURL(ctx, field)
-			case "fields":
-				return ec.fieldContext___Type_fields(ctx, field)
-			case "interfaces":
-				return ec.fieldContext___Type_interfaces(ctx, field)
-			case "possibleTypes":
-				return ec.fieldContext___Type_possibleTypes(ctx, field)
-			case "enumValues":
-				return ec.fieldContext___Type_enumValues(ctx, field)
-			case "inputFields":
-				return ec.fieldContext___Type_inputFields(ctx, field)
-			case "ofType":
-				return ec.fieldContext___Type_ofType(ctx, field)
-			case "isOneOf":
-				return ec.fieldContext___Type_isOneOf(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type __Type", field.Name)
+			return ec.childFields___Type(ctx, field)
 		},
 	}
 	return fc, nil
@@ -9183,28 +8221,22 @@ func (ec *executionContext) ___Type_isOneOf(ctx context.Context, field graphql.C
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext___Type_isOneOf,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext___Type_isOneOf(ctx, field)
+		},
 		func(ctx context.Context) (any, error) {
 			return obj.IsOneOf(), nil
 		},
 		nil,
-		ec.marshalOBoolean2bool,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalOBoolean2bool(ctx, selections, v)
+		},
 		true,
 		false,
 	)
 }
-
 func (ec *executionContext) fieldContext___Type_isOneOf(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "__Type",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "Boolean")
 }
 
 // endregion **************************** field.gotpl *****************************
@@ -9213,6 +8245,10 @@ func (ec *executionContext) fieldContext___Type_isOneOf(_ context.Context, field
 
 func (ec *executionContext) unmarshalInputPaginationInput(ctx context.Context, obj any) (model.PaginationInput, error) {
 	var it model.PaginationInput
+	if obj == nil {
+		return it, nil
+	}
+
 	asMap := map[string]any{}
 	for k, v := range obj.(map[string]any) {
 		asMap[k] = v
@@ -9248,12 +8284,27 @@ func (ec *executionContext) unmarshalInputPaginationInput(ctx context.Context, o
 			it.Offset = data
 		}
 	}
-
 	return it, nil
+}
+
+// UnmarshalPaginationInput unmarshals raw into the PaginationInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalPaginationInput(ctx context.Context, raw any) (model.PaginationInput, error) {
+	var out model.PaginationInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "PaginationInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputSaveAlbumInput(ctx context.Context, obj any) (model.SaveAlbumInput, error) {
 	var it model.SaveAlbumInput
+	if obj == nil {
+		return it, nil
+	}
+
 	asMap := map[string]any{}
 	for k, v := range obj.(map[string]any) {
 		asMap[k] = v
@@ -9324,12 +8375,27 @@ func (ec *executionContext) unmarshalInputSaveAlbumInput(ctx context.Context, ob
 			it.Size = data
 		}
 	}
-
 	return it, nil
+}
+
+// UnmarshalSaveAlbumInput unmarshals raw into the SaveAlbumInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalSaveAlbumInput(ctx context.Context, raw any) (model.SaveAlbumInput, error) {
+	var out model.SaveAlbumInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "SaveAlbumInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputSaveCassetteInput(ctx context.Context, obj any) (model.SaveCassetteInput, error) {
 	var it model.SaveCassetteInput
+	if obj == nil {
+		return it, nil
+	}
+
 	asMap := map[string]any{}
 	for k, v := range obj.(map[string]any) {
 		asMap[k] = v
@@ -9393,12 +8459,27 @@ func (ec *executionContext) unmarshalInputSaveCassetteInput(ctx context.Context,
 			it.TapeType = data
 		}
 	}
-
 	return it, nil
+}
+
+// UnmarshalSaveCassetteInput unmarshals raw into the SaveCassetteInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalSaveCassetteInput(ctx context.Context, raw any) (model.SaveCassetteInput, error) {
+	var out model.SaveCassetteInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "SaveCassetteInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputSaveMovieInput(ctx context.Context, obj any) (model.SaveMovieInput, error) {
 	var it model.SaveMovieInput
+	if obj == nil {
+		return it, nil
+	}
+
 	asMap := map[string]any{}
 	for k, v := range obj.(map[string]any) {
 		asMap[k] = v
@@ -9448,12 +8529,27 @@ func (ec *executionContext) unmarshalInputSaveMovieInput(ctx context.Context, ob
 			it.CoverURL = data
 		}
 	}
-
 	return it, nil
+}
+
+// UnmarshalSaveMovieInput unmarshals raw into the SaveMovieInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalSaveMovieInput(ctx context.Context, raw any) (model.SaveMovieInput, error) {
+	var out model.SaveMovieInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "SaveMovieInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputSortInput(ctx context.Context, obj any) (model.SortInput, error) {
 	var it model.SortInput
+	if obj == nil {
+		return it, nil
+	}
+
 	asMap := map[string]any{}
 	for k, v := range obj.(map[string]any) {
 		asMap[k] = v
@@ -9486,12 +8582,27 @@ func (ec *executionContext) unmarshalInputSortInput(ctx context.Context, obj any
 			it.Order = data
 		}
 	}
-
 	return it, nil
+}
+
+// UnmarshalSortInput unmarshals raw into the SortInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalSortInput(ctx context.Context, raw any) (model.SortInput, error) {
+	var out model.SortInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "SortInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputUpdateAlbumInput(ctx context.Context, obj any) (model.UpdateAlbumInput, error) {
 	var it model.UpdateAlbumInput
+	if obj == nil {
+		return it, nil
+	}
+
 	asMap := map[string]any{}
 	for k, v := range obj.(map[string]any) {
 		asMap[k] = v
@@ -9562,12 +8673,27 @@ func (ec *executionContext) unmarshalInputUpdateAlbumInput(ctx context.Context, 
 			it.Size = data
 		}
 	}
-
 	return it, nil
+}
+
+// UnmarshalUpdateAlbumInput unmarshals raw into the UpdateAlbumInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalUpdateAlbumInput(ctx context.Context, raw any) (model.UpdateAlbumInput, error) {
+	var out model.UpdateAlbumInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "UpdateAlbumInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputUpdateCassetteInput(ctx context.Context, obj any) (model.UpdateCassetteInput, error) {
 	var it model.UpdateCassetteInput
+	if obj == nil {
+		return it, nil
+	}
+
 	asMap := map[string]any{}
 	for k, v := range obj.(map[string]any) {
 		asMap[k] = v
@@ -9631,12 +8757,27 @@ func (ec *executionContext) unmarshalInputUpdateCassetteInput(ctx context.Contex
 			it.TapeType = data
 		}
 	}
-
 	return it, nil
+}
+
+// UnmarshalUpdateCassetteInput unmarshals raw into the UpdateCassetteInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalUpdateCassetteInput(ctx context.Context, raw any) (model.UpdateCassetteInput, error) {
+	var out model.UpdateCassetteInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "UpdateCassetteInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputUpdateMovieInput(ctx context.Context, obj any) (model.UpdateMovieInput, error) {
 	var it model.UpdateMovieInput
+	if obj == nil {
+		return it, nil
+	}
+
 	asMap := map[string]any{}
 	for k, v := range obj.(map[string]any) {
 		asMap[k] = v
@@ -9686,8 +8827,19 @@ func (ec *executionContext) unmarshalInputUpdateMovieInput(ctx context.Context, 
 			it.CoverURL = data
 		}
 	}
-
 	return it, nil
+}
+
+// UnmarshalUpdateMovieInput unmarshals raw into the UpdateMovieInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalUpdateMovieInput(ctx context.Context, raw any) (model.UpdateMovieInput, error) {
+	var out model.UpdateMovieInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "UpdateMovieInput", raw, &out)
+	return out, err
 }
 
 // endregion **************************** input.gotpl *****************************
@@ -9704,7 +8856,7 @@ func (ec *executionContext) _Album(ctx context.Context, sel ast.SelectionSet, ob
 	fields := graphql.CollectFields(ec.OperationContext, sel, albumImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -9726,20 +8878,44 @@ func (ec *executionContext) _Album(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "year":
 			out.Values[i] = ec._Album_year(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "label":
 			out.Values[i] = ec._Album_label(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "color_variants":
 			out.Values[i] = ec._Album_color_variants(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "genres":
 			out.Values[i] = ec._Album_genres(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "coverUrl":
 			out.Values[i] = ec._Album_coverUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "size":
 			out.Values[i] = ec._Album_size(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "createdAt":
 			out.Values[i] = ec._Album_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "updatedAt":
 			out.Values[i] = ec._Album_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -9749,15 +8925,9 @@ func (ec *executionContext) _Album(ctx context.Context, sel ast.SelectionSet, ob
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -9769,7 +8939,7 @@ func (ec *executionContext) _AlbumConnection(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, albumConnectionImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -9793,15 +8963,9 @@ func (ec *executionContext) _AlbumConnection(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -9813,25 +8977,46 @@ func (ec *executionContext) _AlbumData(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, albumDataImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("AlbumData")
 		case "artist":
 			out.Values[i] = ec._AlbumData_artist(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "album":
 			out.Values[i] = ec._AlbumData_album(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "year":
 			out.Values[i] = ec._AlbumData_year(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "label":
 			out.Values[i] = ec._AlbumData_label(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "genres":
 			out.Values[i] = ec._AlbumData_genres(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "coverUrl":
 			out.Values[i] = ec._AlbumData_coverUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "tracks":
 			out.Values[i] = ec._AlbumData_tracks(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "source":
 			out.Values[i] = ec._AlbumData_source(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -9846,15 +9031,9 @@ func (ec *executionContext) _AlbumData(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -9866,7 +9045,7 @@ func (ec *executionContext) _AppVersionConfig(ctx context.Context, sel ast.Selec
 	fields := graphql.CollectFields(ec.OperationContext, sel, appVersionConfigImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -9900,15 +9079,9 @@ func (ec *executionContext) _AppVersionConfig(ctx context.Context, sel ast.Selec
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -9920,7 +9093,7 @@ func (ec *executionContext) _Cassette(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, cassetteImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -9942,18 +9115,39 @@ func (ec *executionContext) _Cassette(ctx context.Context, sel ast.SelectionSet,
 			}
 		case "year":
 			out.Values[i] = ec._Cassette_year(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "label":
 			out.Values[i] = ec._Cassette_label(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "genres":
 			out.Values[i] = ec._Cassette_genres(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "coverUrl":
 			out.Values[i] = ec._Cassette_coverUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "tapeType":
 			out.Values[i] = ec._Cassette_tapeType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "createdAt":
 			out.Values[i] = ec._Cassette_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "updatedAt":
 			out.Values[i] = ec._Cassette_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -9963,15 +9157,9 @@ func (ec *executionContext) _Cassette(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -9983,7 +9171,7 @@ func (ec *executionContext) _CassetteConnection(ctx context.Context, sel ast.Sel
 	fields := graphql.CollectFields(ec.OperationContext, sel, cassetteConnectionImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10007,15 +9195,9 @@ func (ec *executionContext) _CassetteConnection(ctx context.Context, sel ast.Sel
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10027,7 +9209,7 @@ func (ec *executionContext) _DeleteResponse(ctx context.Context, sel ast.Selecti
 	fields := graphql.CollectFields(ec.OperationContext, sel, deleteResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10039,6 +9221,9 @@ func (ec *executionContext) _DeleteResponse(ctx context.Context, sel ast.Selecti
 			}
 		case "error":
 			out.Values[i] = ec._DeleteResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -10048,15 +9233,9 @@ func (ec *executionContext) _DeleteResponse(ctx context.Context, sel ast.Selecti
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10068,7 +9247,7 @@ func (ec *executionContext) _Health(ctx context.Context, sel ast.SelectionSet, o
 	fields := graphql.CollectFields(ec.OperationContext, sel, healthImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10097,15 +9276,9 @@ func (ec *executionContext) _Health(ctx context.Context, sel ast.SelectionSet, o
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10117,7 +9290,7 @@ func (ec *executionContext) _ImageUploadURL(ctx context.Context, sel ast.Selecti
 	fields := graphql.CollectFields(ec.OperationContext, sel, imageUploadURLImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10141,15 +9314,9 @@ func (ec *executionContext) _ImageUploadURL(ctx context.Context, sel ast.Selecti
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10161,7 +9328,7 @@ func (ec *executionContext) _Movie(ctx context.Context, sel ast.SelectionSet, ob
 	fields := graphql.CollectFields(ec.OperationContext, sel, movieImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10178,16 +9345,34 @@ func (ec *executionContext) _Movie(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "director":
 			out.Values[i] = ec._Movie_director(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "year":
 			out.Values[i] = ec._Movie_year(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "genre":
 			out.Values[i] = ec._Movie_genre(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "coverUrl":
 			out.Values[i] = ec._Movie_coverUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "createdAt":
 			out.Values[i] = ec._Movie_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "updatedAt":
 			out.Values[i] = ec._Movie_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -10197,15 +9382,9 @@ func (ec *executionContext) _Movie(ctx context.Context, sel ast.SelectionSet, ob
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10217,7 +9396,7 @@ func (ec *executionContext) _MovieConnection(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, movieConnectionImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10241,15 +9420,9 @@ func (ec *executionContext) _MovieConnection(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10261,7 +9434,7 @@ func (ec *executionContext) _MovieData(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, movieDataImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10273,14 +9446,29 @@ func (ec *executionContext) _MovieData(ctx context.Context, sel ast.SelectionSet
 			}
 		case "director":
 			out.Values[i] = ec._MovieData_director(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "year":
 			out.Values[i] = ec._MovieData_year(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "genre":
 			out.Values[i] = ec._MovieData_genre(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "posterUrl":
 			out.Values[i] = ec._MovieData_posterUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "plot":
 			out.Values[i] = ec._MovieData_plot(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "source":
 			out.Values[i] = ec._MovieData_source(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -10295,15 +9483,9 @@ func (ec *executionContext) _MovieData(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10318,7 +9500,7 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 	})
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		innerCtx := graphql.WithRootFieldContext(ctx, &graphql.RootFieldContext{
 			Object: field.Name,
@@ -10421,15 +9603,9 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10441,7 +9617,7 @@ func (ec *executionContext) _PageInfo(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, pageInfoImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10465,15 +9641,9 @@ func (ec *executionContext) _PageInfo(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10488,7 +9658,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 	})
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		innerCtx := graphql.WithRootFieldContext(ctx, &graphql.RootFieldContext{
 			Object: field.Name,
@@ -10499,442 +9669,145 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Query")
 		case "movieByTitle":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_movieByTitle(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_movieByTitle(ctx, field)
+				})
 		case "movieByBarcode":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_movieByBarcode(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_movieByBarcode(ctx, field)
+				})
 		case "movie":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_movie(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_movie(ctx, field)
+				})
 		case "albumByArtistAndTitle":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_albumByArtistAndTitle(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_albumByArtistAndTitle(ctx, field)
+				})
 		case "albumByBarcode":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_albumByBarcode(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_albumByBarcode(ctx, field)
+				})
 		case "album":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_album(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_album(ctx, field)
+				})
 		case "cassetteByArtistAndTitle":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_cassetteByArtistAndTitle(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_cassetteByArtistAndTitle(ctx, field)
+				})
 		case "cassetteByBarcode":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_cassetteByBarcode(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_cassetteByBarcode(ctx, field)
+				})
 		case "cassette":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_cassette(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_cassette(ctx, field)
+				})
 		case "movies":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_movies(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_movies(ctx, field)
+				})
 		case "albums":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_albums(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_albums(ctx, field)
+				})
 		case "me":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_me(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_me(ctx, field)
+				})
 		case "user":
-			field := field
-
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_user(ctx, field)
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_user(ctx, field)
+				})
 		case "userMovies":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_userMovies(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_userMovies(ctx, field)
+				})
 		case "userAlbums":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_userAlbums(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_userAlbums(ctx, field)
+				})
 		case "userCassettes":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_userCassettes(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_userCassettes(ctx, field)
+				})
 		case "userMoviesPaginated":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_userMoviesPaginated(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_userMoviesPaginated(ctx, field)
+				})
 		case "userAlbumsPaginated":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_userAlbumsPaginated(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_userAlbumsPaginated(ctx, field)
+				})
 		case "userCassettesPaginated":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_userCassettesPaginated(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_userCassettesPaginated(ctx, field)
+				})
 		case "health":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_health(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_health(ctx, field)
+				})
 		case "appVersionConfig":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_appVersionConfig(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_appVersionConfig(ctx, field)
+				})
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
 			})
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
 		case "__schema":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___schema(ctx, field)
 			})
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -10944,15 +9817,9 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -10964,7 +9831,7 @@ func (ec *executionContext) _RequestLoginCodeResponse(ctx context.Context, sel a
 	fields := graphql.CollectFields(ec.OperationContext, sel, requestLoginCodeResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -10981,6 +9848,9 @@ func (ec *executionContext) _RequestLoginCodeResponse(ctx context.Context, sel a
 			}
 		case "error":
 			out.Values[i] = ec._RequestLoginCodeResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -10990,15 +9860,9 @@ func (ec *executionContext) _RequestLoginCodeResponse(ctx context.Context, sel a
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11010,7 +9874,7 @@ func (ec *executionContext) _SaveAlbumResponse(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, saveAlbumResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11022,10 +9886,19 @@ func (ec *executionContext) _SaveAlbumResponse(ctx context.Context, sel ast.Sele
 			}
 		case "id":
 			out.Values[i] = ec._SaveAlbumResponse_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "album":
 			out.Values[i] = ec._SaveAlbumResponse_album(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "error":
 			out.Values[i] = ec._SaveAlbumResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11035,15 +9908,9 @@ func (ec *executionContext) _SaveAlbumResponse(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11055,7 +9922,7 @@ func (ec *executionContext) _SaveCassetteResponse(ctx context.Context, sel ast.S
 	fields := graphql.CollectFields(ec.OperationContext, sel, saveCassetteResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11067,10 +9934,19 @@ func (ec *executionContext) _SaveCassetteResponse(ctx context.Context, sel ast.S
 			}
 		case "id":
 			out.Values[i] = ec._SaveCassetteResponse_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "cassette":
 			out.Values[i] = ec._SaveCassetteResponse_cassette(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "error":
 			out.Values[i] = ec._SaveCassetteResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11080,15 +9956,9 @@ func (ec *executionContext) _SaveCassetteResponse(ctx context.Context, sel ast.S
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11100,7 +9970,7 @@ func (ec *executionContext) _SaveMovieResponse(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, saveMovieResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11112,10 +9982,19 @@ func (ec *executionContext) _SaveMovieResponse(ctx context.Context, sel ast.Sele
 			}
 		case "id":
 			out.Values[i] = ec._SaveMovieResponse_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "movie":
 			out.Values[i] = ec._SaveMovieResponse_movie(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "error":
 			out.Values[i] = ec._SaveMovieResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11125,15 +10004,9 @@ func (ec *executionContext) _SaveMovieResponse(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11145,7 +10018,7 @@ func (ec *executionContext) _SavedAlbum(ctx context.Context, sel ast.SelectionSe
 	fields := graphql.CollectFields(ec.OperationContext, sel, savedAlbumImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11167,16 +10040,34 @@ func (ec *executionContext) _SavedAlbum(ctx context.Context, sel ast.SelectionSe
 			}
 		case "year":
 			out.Values[i] = ec._SavedAlbum_year(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "label":
 			out.Values[i] = ec._SavedAlbum_label(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "color_variants":
 			out.Values[i] = ec._SavedAlbum_color_variants(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "genres":
 			out.Values[i] = ec._SavedAlbum_genres(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "coverUrl":
 			out.Values[i] = ec._SavedAlbum_coverUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "size":
 			out.Values[i] = ec._SavedAlbum_size(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11186,15 +10077,9 @@ func (ec *executionContext) _SavedAlbum(ctx context.Context, sel ast.SelectionSe
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11206,7 +10091,7 @@ func (ec *executionContext) _SavedCassette(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, savedCassetteImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11228,14 +10113,29 @@ func (ec *executionContext) _SavedCassette(ctx context.Context, sel ast.Selectio
 			}
 		case "year":
 			out.Values[i] = ec._SavedCassette_year(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "label":
 			out.Values[i] = ec._SavedCassette_label(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "genres":
 			out.Values[i] = ec._SavedCassette_genres(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "coverUrl":
 			out.Values[i] = ec._SavedCassette_coverUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "tapeType":
 			out.Values[i] = ec._SavedCassette_tapeType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11245,15 +10145,9 @@ func (ec *executionContext) _SavedCassette(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11265,7 +10159,7 @@ func (ec *executionContext) _SavedMovie(ctx context.Context, sel ast.SelectionSe
 	fields := graphql.CollectFields(ec.OperationContext, sel, savedMovieImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11282,12 +10176,24 @@ func (ec *executionContext) _SavedMovie(ctx context.Context, sel ast.SelectionSe
 			}
 		case "director":
 			out.Values[i] = ec._SavedMovie_director(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "year":
 			out.Values[i] = ec._SavedMovie_year(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "genre":
 			out.Values[i] = ec._SavedMovie_genre(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "coverUrl":
 			out.Values[i] = ec._SavedMovie_coverUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11297,15 +10203,9 @@ func (ec *executionContext) _SavedMovie(ctx context.Context, sel ast.SelectionSe
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11317,7 +10217,7 @@ func (ec *executionContext) _TrackData(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, trackDataImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11329,8 +10229,14 @@ func (ec *executionContext) _TrackData(ctx context.Context, sel ast.SelectionSet
 			}
 		case "trackNumber":
 			out.Values[i] = ec._TrackData_trackNumber(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "durationSeconds":
 			out.Values[i] = ec._TrackData_durationSeconds(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11340,15 +10246,9 @@ func (ec *executionContext) _TrackData(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11360,7 +10260,7 @@ func (ec *executionContext) _UpdateAlbumResponse(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, updateAlbumResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11372,8 +10272,14 @@ func (ec *executionContext) _UpdateAlbumResponse(ctx context.Context, sel ast.Se
 			}
 		case "album":
 			out.Values[i] = ec._UpdateAlbumResponse_album(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "error":
 			out.Values[i] = ec._UpdateAlbumResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11383,15 +10289,9 @@ func (ec *executionContext) _UpdateAlbumResponse(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11403,7 +10303,7 @@ func (ec *executionContext) _UpdateCassetteResponse(ctx context.Context, sel ast
 	fields := graphql.CollectFields(ec.OperationContext, sel, updateCassetteResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11415,8 +10315,14 @@ func (ec *executionContext) _UpdateCassetteResponse(ctx context.Context, sel ast
 			}
 		case "cassette":
 			out.Values[i] = ec._UpdateCassetteResponse_cassette(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "error":
 			out.Values[i] = ec._UpdateCassetteResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11426,15 +10332,9 @@ func (ec *executionContext) _UpdateCassetteResponse(ctx context.Context, sel ast
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11446,7 +10346,7 @@ func (ec *executionContext) _UpdateMovieResponse(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, updateMovieResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11458,8 +10358,14 @@ func (ec *executionContext) _UpdateMovieResponse(ctx context.Context, sel ast.Se
 			}
 		case "movie":
 			out.Values[i] = ec._UpdateMovieResponse_movie(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "error":
 			out.Values[i] = ec._UpdateMovieResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11469,15 +10375,9 @@ func (ec *executionContext) _UpdateMovieResponse(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11489,7 +10389,7 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 	fields := graphql.CollectFields(ec.OperationContext, sel, userImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11538,15 +10438,9 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11558,7 +10452,7 @@ func (ec *executionContext) _VerifyLoginCodeResponse(ctx context.Context, sel as
 	fields := graphql.CollectFields(ec.OperationContext, sel, verifyLoginCodeResponseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11570,10 +10464,19 @@ func (ec *executionContext) _VerifyLoginCodeResponse(ctx context.Context, sel as
 			}
 		case "token":
 			out.Values[i] = ec._VerifyLoginCodeResponse_token(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "user":
 			out.Values[i] = ec._VerifyLoginCodeResponse_user(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "error":
 			out.Values[i] = ec._VerifyLoginCodeResponse_error(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11583,15 +10486,9 @@ func (ec *executionContext) _VerifyLoginCodeResponse(ctx context.Context, sel as
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11603,7 +10500,7 @@ func (ec *executionContext) ___Directive(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, __DirectiveImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11615,6 +10512,9 @@ func (ec *executionContext) ___Directive(ctx context.Context, sel ast.SelectionS
 			}
 		case "description":
 			out.Values[i] = ec.___Directive_description(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "isRepeatable":
 			out.Values[i] = ec.___Directive_isRepeatable(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -11639,15 +10539,9 @@ func (ec *executionContext) ___Directive(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11659,7 +10553,7 @@ func (ec *executionContext) ___EnumValue(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, __EnumValueImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11671,6 +10565,9 @@ func (ec *executionContext) ___EnumValue(ctx context.Context, sel ast.SelectionS
 			}
 		case "description":
 			out.Values[i] = ec.___EnumValue_description(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "isDeprecated":
 			out.Values[i] = ec.___EnumValue_isDeprecated(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -11678,6 +10575,9 @@ func (ec *executionContext) ___EnumValue(ctx context.Context, sel ast.SelectionS
 			}
 		case "deprecationReason":
 			out.Values[i] = ec.___EnumValue_deprecationReason(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11687,15 +10587,9 @@ func (ec *executionContext) ___EnumValue(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11707,7 +10601,7 @@ func (ec *executionContext) ___Field(ctx context.Context, sel ast.SelectionSet, 
 	fields := graphql.CollectFields(ec.OperationContext, sel, __FieldImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11719,6 +10613,9 @@ func (ec *executionContext) ___Field(ctx context.Context, sel ast.SelectionSet, 
 			}
 		case "description":
 			out.Values[i] = ec.___Field_description(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "args":
 			out.Values[i] = ec.___Field_args(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -11736,6 +10633,9 @@ func (ec *executionContext) ___Field(ctx context.Context, sel ast.SelectionSet, 
 			}
 		case "deprecationReason":
 			out.Values[i] = ec.___Field_deprecationReason(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11745,15 +10645,9 @@ func (ec *executionContext) ___Field(ctx context.Context, sel ast.SelectionSet, 
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11765,7 +10659,7 @@ func (ec *executionContext) ___InputValue(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, __InputValueImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11777,6 +10671,9 @@ func (ec *executionContext) ___InputValue(ctx context.Context, sel ast.Selection
 			}
 		case "description":
 			out.Values[i] = ec.___InputValue_description(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "type":
 			out.Values[i] = ec.___InputValue_type(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -11784,6 +10681,9 @@ func (ec *executionContext) ___InputValue(ctx context.Context, sel ast.Selection
 			}
 		case "defaultValue":
 			out.Values[i] = ec.___InputValue_defaultValue(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "isDeprecated":
 			out.Values[i] = ec.___InputValue_isDeprecated(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -11791,6 +10691,9 @@ func (ec *executionContext) ___InputValue(ctx context.Context, sel ast.Selection
 			}
 		case "deprecationReason":
 			out.Values[i] = ec.___InputValue_deprecationReason(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11800,15 +10703,9 @@ func (ec *executionContext) ___InputValue(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11820,13 +10717,16 @@ func (ec *executionContext) ___Schema(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, __SchemaImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("__Schema")
 		case "description":
 			out.Values[i] = ec.___Schema_description(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "types":
 			out.Values[i] = ec.___Schema_types(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -11839,8 +10739,14 @@ func (ec *executionContext) ___Schema(ctx context.Context, sel ast.SelectionSet,
 			}
 		case "mutationType":
 			out.Values[i] = ec.___Schema_mutationType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "subscriptionType":
 			out.Values[i] = ec.___Schema_subscriptionType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "directives":
 			out.Values[i] = ec.___Schema_directives(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -11855,15 +10761,9 @@ func (ec *executionContext) ___Schema(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11875,7 +10775,7 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 	fields := graphql.CollectFields(ec.OperationContext, sel, __TypeImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -11887,24 +10787,54 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 			}
 		case "name":
 			out.Values[i] = ec.___Type_name(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "description":
 			out.Values[i] = ec.___Type_description(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "specifiedByURL":
 			out.Values[i] = ec.___Type_specifiedByURL(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "fields":
 			out.Values[i] = ec.___Type_fields(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "interfaces":
 			out.Values[i] = ec.___Type_interfaces(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "possibleTypes":
 			out.Values[i] = ec.___Type_possibleTypes(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "enumValues":
 			out.Values[i] = ec.___Type_enumValues(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "inputFields":
 			out.Values[i] = ec.___Type_inputFields(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "ofType":
 			out.Values[i] = ec.___Type_ofType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "isOneOf":
 			out.Values[i] = ec.___Type_isOneOf(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -11914,15 +10844,9 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
-
-	for label, dfs := range deferred {
-		ec.processDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
 
 	return out
@@ -11933,39 +10857,11 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 // region    ***************************** type.gotpl *****************************
 
 func (ec *executionContext) marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Album) graphql.Marshaler {
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalNAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbum(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbum(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -11978,37 +10874,23 @@ func (ec *executionContext) marshalNAlbum2ᚕᚖmediaclosetᚋapiᚋinternalᚋg
 
 func (ec *executionContext) marshalNAlbum2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbum(ctx context.Context, sel ast.SelectionSet, v *model.Album) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Album!")
 		return graphql.Null
 	}
 	return ec._Album(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNAlbumConnection2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumConnection(ctx context.Context, sel ast.SelectionSet, v model.AlbumConnection) graphql.Marshaler {
-	return ec._AlbumConnection(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNAlbumConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAlbumConnection(ctx context.Context, sel ast.SelectionSet, v *model.AlbumConnection) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "AlbumConnection!")
 		return graphql.Null
 	}
 	return ec._AlbumConnection(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNAppVersionConfig2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAppVersionConfig(ctx context.Context, sel ast.SelectionSet, v model.AppVersionConfig) graphql.Marshaler {
-	return ec._AppVersionConfig(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNAppVersionConfig2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐAppVersionConfig(ctx context.Context, sel ast.SelectionSet, v *model.AppVersionConfig) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "AppVersionConfig!")
 		return graphql.Null
 	}
 	return ec._AppVersionConfig(ctx, sel, v)
@@ -12023,47 +10905,17 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	_ = sel
 	res := graphql.MarshalBoolean(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "Boolean!")
 	}
 	return res
 }
 
 func (ec *executionContext) marshalNCassette2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Cassette) graphql.Marshaler {
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalNCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassette(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassette(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -12076,65 +10928,39 @@ func (ec *executionContext) marshalNCassette2ᚕᚖmediaclosetᚋapiᚋinternal�
 
 func (ec *executionContext) marshalNCassette2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassette(ctx context.Context, sel ast.SelectionSet, v *model.Cassette) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Cassette!")
 		return graphql.Null
 	}
 	return ec._Cassette(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNCassetteConnection2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteConnection(ctx context.Context, sel ast.SelectionSet, v model.CassetteConnection) graphql.Marshaler {
-	return ec._CassetteConnection(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNCassetteConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐCassetteConnection(ctx context.Context, sel ast.SelectionSet, v *model.CassetteConnection) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "CassetteConnection!")
 		return graphql.Null
 	}
 	return ec._CassetteConnection(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNDeleteResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐDeleteResponse(ctx context.Context, sel ast.SelectionSet, v model.DeleteResponse) graphql.Marshaler {
-	return ec._DeleteResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNDeleteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐDeleteResponse(ctx context.Context, sel ast.SelectionSet, v *model.DeleteResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "DeleteResponse!")
 		return graphql.Null
 	}
 	return ec._DeleteResponse(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNHealth2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐHealth(ctx context.Context, sel ast.SelectionSet, v model.Health) graphql.Marshaler {
-	return ec._Health(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNHealth2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐHealth(ctx context.Context, sel ast.SelectionSet, v *model.Health) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Health!")
 		return graphql.Null
 	}
 	return ec._Health(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNImageUploadURL2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐImageUploadURL(ctx context.Context, sel ast.SelectionSet, v model.ImageUploadURL) graphql.Marshaler {
-	return ec._ImageUploadURL(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNImageUploadURL2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐImageUploadURL(ctx context.Context, sel ast.SelectionSet, v *model.ImageUploadURL) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ImageUploadURL!")
 		return graphql.Null
 	}
 	return ec._ImageUploadURL(ctx, sel, v)
@@ -12149,47 +10975,17 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	_ = sel
 	res := graphql.MarshalInt(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "Int!")
 	}
 	return res
 }
 
 func (ec *executionContext) marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Movie) graphql.Marshaler {
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalNMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovie(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovie(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -12202,23 +10998,15 @@ func (ec *executionContext) marshalNMovie2ᚕᚖmediaclosetᚋapiᚋinternalᚋg
 
 func (ec *executionContext) marshalNMovie2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovie(ctx context.Context, sel ast.SelectionSet, v *model.Movie) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Movie!")
 		return graphql.Null
 	}
 	return ec._Movie(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNMovieConnection2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieConnection(ctx context.Context, sel ast.SelectionSet, v model.MovieConnection) graphql.Marshaler {
-	return ec._MovieConnection(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNMovieConnection2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐMovieConnection(ctx context.Context, sel ast.SelectionSet, v *model.MovieConnection) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "MovieConnection!")
 		return graphql.Null
 	}
 	return ec._MovieConnection(ctx, sel, v)
@@ -12226,23 +11014,15 @@ func (ec *executionContext) marshalNMovieConnection2ᚖmediaclosetᚋapiᚋinter
 
 func (ec *executionContext) marshalNPageInfo2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐPageInfo(ctx context.Context, sel ast.SelectionSet, v *model.PageInfo) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "PageInfo!")
 		return graphql.Null
 	}
 	return ec._PageInfo(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNRequestLoginCodeResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐRequestLoginCodeResponse(ctx context.Context, sel ast.SelectionSet, v model.RequestLoginCodeResponse) graphql.Marshaler {
-	return ec._RequestLoginCodeResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNRequestLoginCodeResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐRequestLoginCodeResponse(ctx context.Context, sel ast.SelectionSet, v *model.RequestLoginCodeResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "RequestLoginCodeResponse!")
 		return graphql.Null
 	}
 	return ec._RequestLoginCodeResponse(ctx, sel, v)
@@ -12253,15 +11033,9 @@ func (ec *executionContext) unmarshalNSaveAlbumInput2mediaclosetᚋapiᚋinterna
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNSaveAlbumResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveAlbumResponse(ctx context.Context, sel ast.SelectionSet, v model.SaveAlbumResponse) graphql.Marshaler {
-	return ec._SaveAlbumResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNSaveAlbumResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveAlbumResponse(ctx context.Context, sel ast.SelectionSet, v *model.SaveAlbumResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "SaveAlbumResponse!")
 		return graphql.Null
 	}
 	return ec._SaveAlbumResponse(ctx, sel, v)
@@ -12272,15 +11046,9 @@ func (ec *executionContext) unmarshalNSaveCassetteInput2mediaclosetᚋapiᚋinte
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNSaveCassetteResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveCassetteResponse(ctx context.Context, sel ast.SelectionSet, v model.SaveCassetteResponse) graphql.Marshaler {
-	return ec._SaveCassetteResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNSaveCassetteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveCassetteResponse(ctx context.Context, sel ast.SelectionSet, v *model.SaveCassetteResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "SaveCassetteResponse!")
 		return graphql.Null
 	}
 	return ec._SaveCassetteResponse(ctx, sel, v)
@@ -12291,15 +11059,9 @@ func (ec *executionContext) unmarshalNSaveMovieInput2mediaclosetᚋapiᚋinterna
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNSaveMovieResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveMovieResponse(ctx context.Context, sel ast.SelectionSet, v model.SaveMovieResponse) graphql.Marshaler {
-	return ec._SaveMovieResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNSaveMovieResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐSaveMovieResponse(ctx context.Context, sel ast.SelectionSet, v *model.SaveMovieResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "SaveMovieResponse!")
 		return graphql.Null
 	}
 	return ec._SaveMovieResponse(ctx, sel, v)
@@ -12334,18 +11096,14 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 	_ = sel
 	res := graphql.MarshalString(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "String!")
 	}
 	return res
 }
 
 func (ec *executionContext) marshalNTrackData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐTrackData(ctx context.Context, sel ast.SelectionSet, v *model.TrackData) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "TrackData!")
 		return graphql.Null
 	}
 	return ec._TrackData(ctx, sel, v)
@@ -12356,15 +11114,9 @@ func (ec *executionContext) unmarshalNUpdateAlbumInput2mediaclosetᚋapiᚋinter
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNUpdateAlbumResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateAlbumResponse(ctx context.Context, sel ast.SelectionSet, v model.UpdateAlbumResponse) graphql.Marshaler {
-	return ec._UpdateAlbumResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNUpdateAlbumResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateAlbumResponse(ctx context.Context, sel ast.SelectionSet, v *model.UpdateAlbumResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "UpdateAlbumResponse!")
 		return graphql.Null
 	}
 	return ec._UpdateAlbumResponse(ctx, sel, v)
@@ -12375,15 +11127,9 @@ func (ec *executionContext) unmarshalNUpdateCassetteInput2mediaclosetᚋapiᚋin
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNUpdateCassetteResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateCassetteResponse(ctx context.Context, sel ast.SelectionSet, v model.UpdateCassetteResponse) graphql.Marshaler {
-	return ec._UpdateCassetteResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNUpdateCassetteResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateCassetteResponse(ctx context.Context, sel ast.SelectionSet, v *model.UpdateCassetteResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "UpdateCassetteResponse!")
 		return graphql.Null
 	}
 	return ec._UpdateCassetteResponse(ctx, sel, v)
@@ -12394,29 +11140,17 @@ func (ec *executionContext) unmarshalNUpdateMovieInput2mediaclosetᚋapiᚋinter
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNUpdateMovieResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateMovieResponse(ctx context.Context, sel ast.SelectionSet, v model.UpdateMovieResponse) graphql.Marshaler {
-	return ec._UpdateMovieResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNUpdateMovieResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐUpdateMovieResponse(ctx context.Context, sel ast.SelectionSet, v *model.UpdateMovieResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "UpdateMovieResponse!")
 		return graphql.Null
 	}
 	return ec._UpdateMovieResponse(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNVerifyLoginCodeResponse2mediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐVerifyLoginCodeResponse(ctx context.Context, sel ast.SelectionSet, v model.VerifyLoginCodeResponse) graphql.Marshaler {
-	return ec._VerifyLoginCodeResponse(ctx, sel, &v)
-}
-
 func (ec *executionContext) marshalNVerifyLoginCodeResponse2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐVerifyLoginCodeResponse(ctx context.Context, sel ast.SelectionSet, v *model.VerifyLoginCodeResponse) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "VerifyLoginCodeResponse!")
 		return graphql.Null
 	}
 	return ec._VerifyLoginCodeResponse(ctx, sel, v)
@@ -12427,39 +11161,11 @@ func (ec *executionContext) marshalN__Directive2githubᚗcomᚋ99designsᚋgqlge
 }
 
 func (ec *executionContext) marshalN__Directive2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirectiveᚄ(ctx context.Context, sel ast.SelectionSet, v []introspection.Directive) graphql.Marshaler {
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalN__Directive2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirective(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalN__Directive2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirective(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -12479,16 +11185,13 @@ func (ec *executionContext) marshalN__DirectiveLocation2string(ctx context.Conte
 	_ = sel
 	res := graphql.MarshalString(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "__DirectiveLocation!")
 	}
 	return res
 }
 
 func (ec *executionContext) unmarshalN__DirectiveLocation2ᚕstringᚄ(ctx context.Context, v any) ([]string, error) {
-	var vSlice []any
-	vSlice = graphql.CoerceList(v)
+	vSlice := graphql.CoerceList(v)
 	var err error
 	res := make([]string, len(vSlice))
 	for i := range vSlice {
@@ -12502,39 +11205,11 @@ func (ec *executionContext) unmarshalN__DirectiveLocation2ᚕstringᚄ(ctx conte
 }
 
 func (ec *executionContext) marshalN__DirectiveLocation2ᚕstringᚄ(ctx context.Context, sel ast.SelectionSet, v []string) graphql.Marshaler {
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalN__DirectiveLocation2string(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalN__DirectiveLocation2string(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -12558,39 +11233,11 @@ func (ec *executionContext) marshalN__InputValue2githubᚗcomᚋ99designsᚋgqlg
 }
 
 func (ec *executionContext) marshalN__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ(ctx context.Context, sel ast.SelectionSet, v []introspection.InputValue) graphql.Marshaler {
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalN__InputValue2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValue(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalN__InputValue2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValue(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -12601,44 +11248,24 @@ func (ec *executionContext) marshalN__InputValue2ᚕgithubᚗcomᚋ99designsᚋg
 	return ret
 }
 
+func (ec *executionContext) marshalN__Schema2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐSchema(ctx context.Context, sel ast.SelectionSet, v *introspection.Schema) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "__Schema!")
+		return graphql.Null
+	}
+	return ec.___Schema(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalN__Type2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx context.Context, sel ast.SelectionSet, v introspection.Type) graphql.Marshaler {
 	return ec.___Type(ctx, sel, &v)
 }
 
 func (ec *executionContext) marshalN__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ(ctx context.Context, sel ast.SelectionSet, v []introspection.Type) graphql.Marshaler {
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalN__Type2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalN__Type2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -12651,9 +11278,7 @@ func (ec *executionContext) marshalN__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgen�
 
 func (ec *executionContext) marshalN__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx context.Context, sel ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "__Type!")
 		return graphql.Null
 	}
 	return ec.___Type(ctx, sel, v)
@@ -12668,9 +11293,7 @@ func (ec *executionContext) marshalN__TypeKind2string(ctx context.Context, sel a
 	_ = sel
 	res := graphql.MarshalString(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "__TypeKind!")
 	}
 	return res
 }
@@ -12799,8 +11422,7 @@ func (ec *executionContext) unmarshalOString2ᚕstringᚄ(ctx context.Context, v
 	if v == nil {
 		return nil, nil
 	}
-	var vSlice []any
-	vSlice = graphql.CoerceList(v)
+	vSlice := graphql.CoerceList(v)
 	var err error
 	res := make([]string, len(vSlice))
 	for i := range vSlice {
@@ -12853,39 +11475,11 @@ func (ec *executionContext) marshalOTrackData2ᚕᚖmediaclosetᚋapiᚋinternal
 	if v == nil {
 		return graphql.Null
 	}
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalNTrackData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐTrackData(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNTrackData2ᚖmediaclosetᚋapiᚋinternalᚋgraphᚋmodelᚐTrackData(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -12907,39 +11501,11 @@ func (ec *executionContext) marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgq
 	if v == nil {
 		return graphql.Null
 	}
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalN__EnumValue2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValue(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalN__EnumValue2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValue(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -12954,39 +11520,11 @@ func (ec *executionContext) marshalO__Field2ᚕgithubᚗcomᚋ99designsᚋgqlgen
 	if v == nil {
 		return graphql.Null
 	}
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalN__Field2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐField(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalN__Field2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐField(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -13001,39 +11539,11 @@ func (ec *executionContext) marshalO__InputValue2ᚕgithubᚗcomᚋ99designsᚋg
 	if v == nil {
 		return graphql.Null
 	}
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalN__InputValue2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValue(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalN__InputValue2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValue(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
@@ -13044,50 +11554,15 @@ func (ec *executionContext) marshalO__InputValue2ᚕgithubᚗcomᚋ99designsᚋg
 	return ret
 }
 
-func (ec *executionContext) marshalO__Schema2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐSchema(ctx context.Context, sel ast.SelectionSet, v *introspection.Schema) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	return ec.___Schema(ctx, sel, v)
-}
-
 func (ec *executionContext) marshalO__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ(ctx context.Context, sel ast.SelectionSet, v []introspection.Type) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
-	ret := make(graphql.Array, len(v))
-	var wg sync.WaitGroup
-	isLen1 := len(v) == 1
-	if !isLen1 {
-		wg.Add(len(v))
-	}
-	for i := range v {
-		i := i
-		fc := &graphql.FieldContext{
-			Index:  &i,
-			Result: &v[i],
-		}
-		ctx := graphql.WithFieldContext(ctx, fc)
-		f := func(i int) {
-			defer func() {
-				if r := recover(); r != nil {
-					ec.Error(ctx, ec.Recover(ctx, r))
-					ret = nil
-				}
-			}()
-			if !isLen1 {
-				defer wg.Done()
-			}
-			ret[i] = ec.marshalN__Type2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, sel, v[i])
-		}
-		if isLen1 {
-			f(i)
-		} else {
-			go f(i)
-		}
-
-	}
-	wg.Wait()
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalN__Type2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx, sel, v[i])
+	})
 
 	for _, e := range ret {
 		if e == graphql.Null {
