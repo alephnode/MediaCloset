@@ -47,7 +47,6 @@ final class RecordsVM: ObservableObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-        searchDebounceTask?.cancel()
     }
 
     // MARK: - Public Methods

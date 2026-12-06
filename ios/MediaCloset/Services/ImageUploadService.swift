@@ -24,7 +24,7 @@ enum ImageUploadError: LocalizedError {
 }
 
 /// Compresses, uploads images to S3 via presigned URLs, and returns the public URL.
-final class ImageUploadService {
+final class ImageUploadService: Sendable {
     static let shared = ImageUploadService()
     private init() {}
 

@@ -23,7 +23,7 @@ enum GraphQLError: Error {
 }
 
 @available(*, deprecated, message: "Use MediaClosetAPIClient instead. Direct Hasura access has been removed.")
-final class GraphQLHTTPClient {
+final class GraphQLHTTPClient: Sendable {
     static let shared = GraphQLHTTPClient()
 
     var endpointURL: URL? {

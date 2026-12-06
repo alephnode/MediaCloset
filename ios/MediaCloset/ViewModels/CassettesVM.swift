@@ -44,7 +44,6 @@ final class CassettesVM: ObservableObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-        searchDebounceTask?.cancel()
     }
 
     // MARK: - Public Methods

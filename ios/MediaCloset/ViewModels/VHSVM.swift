@@ -47,7 +47,6 @@ final class VHSVM: ObservableObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-        searchDebounceTask?.cancel()
     }
 
     // MARK: - Public Methods

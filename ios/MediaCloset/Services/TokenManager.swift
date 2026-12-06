@@ -10,8 +10,9 @@ import os
 import Security
 
 /// Generic-password storage keyed by account name. `KeychainTokenStore` is the real
-/// implementation; tests supply an in-memory one.
-protocol TokenStore {
+/// implementation; tests supply an in-memory one. Stores are shared across threads,
+/// so they must be `Sendable` (the Keychain is thread-safe).
+protocol TokenStore: Sendable {
     /// Adds an item. Returns the Keychain status (`errSecSuccess` on success).
     func add(_ data: Data, account: String) -> OSStatus
     /// Returns the stored data, or nil if there is none.
@@ -61,7 +62,7 @@ struct KeychainTokenStore: TokenStore {
 }
 
 /// Manages secure storage and retrieval of JWT tokens using iOS Keychain
-final class TokenManager {
+final class TokenManager: Sendable {
     static let shared = TokenManager()
 
     private let tokenKey = "jwt_token"

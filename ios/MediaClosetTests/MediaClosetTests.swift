@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import Security
 import SwiftUI
 import Testing
@@ -337,21 +338,41 @@ struct SecretsManagerTests {
 // MARK: - Token storage
 
 /// In-memory stand-in for the Keychain that reports the same statuses.
+/// `TokenStore` is `Sendable`, so the state sits behind a lock.
 final class InMemoryTokenStore: TokenStore {
-    var items: [String: Data] = [:]
-    var addStatus: OSStatus = errSecSuccess
-
-    func add(_ data: Data, account: String) -> OSStatus {
-        guard addStatus == errSecSuccess else { return addStatus }
-        guard items[account] == nil else { return errSecDuplicateItem }
-        items[account] = data
-        return errSecSuccess
+    private struct State {
+        var items: [String: Data] = [:]
+        var addStatus: OSStatus = errSecSuccess
     }
 
-    func data(account: String) -> Data? { items[account] }
+    private let state = OSAllocatedUnfairLock(initialState: State())
+
+    var items: [String: Data] {
+        state.withLock { $0.items }
+    }
+
+    var addStatus: OSStatus {
+        get { state.withLock { $0.addStatus } }
+        set { state.withLock { $0.addStatus = newValue } }
+    }
+
+    func add(_ data: Data, account: String) -> OSStatus {
+        state.withLock { state in
+            guard state.addStatus == errSecSuccess else { return state.addStatus }
+            guard state.items[account] == nil else { return errSecDuplicateItem }
+            state.items[account] = data
+            return errSecSuccess
+        }
+    }
+
+    func data(account: String) -> Data? {
+        state.withLock { $0.items[account] }
+    }
 
     func delete(account: String) -> OSStatus {
-        items.removeValue(forKey: account) == nil ? errSecItemNotFound : errSecSuccess
+        state.withLock { state in
+            state.items.removeValue(forKey: account) == nil ? errSecItemNotFound : errSecSuccess
+        }
     }
 }
 

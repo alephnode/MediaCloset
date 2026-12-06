@@ -102,7 +102,7 @@ enum MediaClosetAPIError: LocalizedError {
 }
 
 /// Client for the MediaCloset Go GraphQL API
-final class MediaClosetAPIClient {
+final class MediaClosetAPIClient: Sendable {
     static let shared = MediaClosetAPIClient()
     private let secretsManager = SecretsManager.shared
 
