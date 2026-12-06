@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -12,25 +13,50 @@ import (
 )
 
 // fakeHasura is an in-memory stand-in for the Hasura login_codes and users
-// tables, served over httptest.
+// tables, served over httptest. It applies the same filters as the real
+// VerifyLoginCode query (matching code, not expired, not used), using now as
+// the clock so expiry can be tested without sleeping.
 type fakeHasura struct {
 	mu          sync.Mutex
-	codes       map[string]map[string]bool // email -> code -> used
-	latest      map[string]string          // email -> most recently stored code
+	codes       map[string]map[string]*fakeLoginCode // email -> code -> row
+	latest      map[string]string                    // email -> most recently stored code
+	users       map[string]string                    // email -> user ID
 	invalidated int
 	ops         map[string]int
+	queries     map[string]string // operation -> last query text
+	fail        map[string]bool   // operations that return a GraphQL error
+	nullCreate  bool              // CreateUser returns null instead of a row
+	now         func() time.Time
+}
+
+type fakeLoginCode struct {
+	used      bool
+	expiresAt time.Time
 }
 
 func newFakeHasura(t *testing.T) (*fakeHasura, *HasuraClient) {
 	t.Helper()
 	f := &fakeHasura{
-		codes:  make(map[string]map[string]bool),
-		latest: make(map[string]string),
-		ops:    make(map[string]int),
+		codes:   make(map[string]map[string]*fakeLoginCode),
+		latest:  make(map[string]string),
+		users:   make(map[string]string),
+		ops:     make(map[string]int),
+		queries: make(map[string]string),
+		fail:    make(map[string]bool),
+		now:     time.Now,
 	}
 	server := httptest.NewServer(http.HandlerFunc(f.handle))
 	t.Cleanup(server.Close)
 	return f, NewHasuraClient(server.URL, "")
+}
+
+func fakeUserRow(id, email string) map[string]interface{} {
+	return map[string]interface{}{
+		"id":         id,
+		"email":      email,
+		"created_at": "2024-01-02T03:04:05Z",
+		"updated_at": "2024-06-07T08:09:10Z",
+	}
 }
 
 func (f *fakeHasura) handle(w http.ResponseWriter, r *http.Request) {
@@ -43,37 +69,71 @@ func (f *fakeHasura) handle(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.ops[req.OperationName]++
+	f.queries[req.OperationName] = req.Query
+
+	w.Header().Set("Content-Type", "application/json")
+	if f.fail[req.OperationName] {
+		_ = json.NewEncoder(w).Encode(GraphQLResponse{
+			Errors: []map[string]interface{}{{"message": "simulated failure"}},
+		})
+		return
+	}
 
 	email, _ := req.Variables["email"].(string)
 	code, _ := req.Variables["code"].(string)
-	user := map[string]interface{}{"id": "user-1", "email": email}
 
 	var data map[string]interface{}
 	switch req.OperationName {
 	case "GetUserByEmail":
-		data = map[string]interface{}{"users": []interface{}{user}}
-	case "StoreLoginCode":
-		if f.codes[email] == nil {
-			f.codes[email] = make(map[string]bool)
+		rows := []interface{}{}
+		if id, ok := f.users[email]; ok {
+			rows = append(rows, fakeUserRow(id, email))
 		}
-		f.codes[email][code] = false
+		data = map[string]interface{}{"users": rows}
+	case "GetUserByID":
+		id, _ := req.Variables["id"].(string)
+		var row interface{}
+		for e, uid := range f.users {
+			if uid == id {
+				row = fakeUserRow(uid, e)
+			}
+		}
+		data = map[string]interface{}{"users_by_pk": row}
+	case "CreateUser":
+		if f.nullCreate {
+			data = map[string]interface{}{"insert_users_one": nil}
+			break
+		}
+		id := fmt.Sprintf("user-%d", len(f.users)+1)
+		f.users[email] = id
+		data = map[string]interface{}{"insert_users_one": fakeUserRow(id, email)}
+	case "StoreLoginCode":
+		expiresAt, err := time.Parse(time.RFC3339, fmt.Sprint(req.Variables["expires_at"]))
+		if err != nil {
+			http.Error(w, "bad expires_at: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		if f.codes[email] == nil {
+			f.codes[email] = make(map[string]*fakeLoginCode)
+		}
+		f.codes[email][code] = &fakeLoginCode{expiresAt: expiresAt}
 		f.latest[email] = code
 		data = map[string]interface{}{"insert_login_codes_one": map[string]interface{}{"id": "code-id"}}
 	case "VerifyLoginCode":
-		var rows []interface{}
-		if used, ok := f.codes[email][code]; ok && !used {
+		rows := []interface{}{}
+		if c, ok := f.codes[email][code]; ok && !c.used && c.expiresAt.After(f.now()) {
 			rows = append(rows, map[string]interface{}{"id": "code-id"})
 		}
 		data = map[string]interface{}{"login_codes": rows}
 	case "MarkCodeAsUsed":
-		if _, ok := f.codes[email][code]; ok {
-			f.codes[email][code] = true
+		if c, ok := f.codes[email][code]; ok {
+			c.used = true
 		}
 		data = map[string]interface{}{"update_login_codes": map[string]interface{}{"affected_rows": 1}}
 	case "InvalidateLoginCodes":
 		f.invalidated++
-		for c := range f.codes[email] {
-			f.codes[email][c] = true
+		for _, c := range f.codes[email] {
+			c.used = true
 		}
 		data = map[string]interface{}{"update_login_codes": map[string]interface{}{"affected_rows": 1}}
 	default:
@@ -81,7 +141,6 @@ func (f *fakeHasura) handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(GraphQLResponse{Data: data})
 }
 
@@ -95,6 +154,41 @@ func (f *fakeHasura) opCount(op string) int {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.ops[op]
+}
+
+func (f *fakeHasura) setFail(op string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.fail[op] = true
+}
+
+func (f *fakeHasura) setNow(now func() time.Time) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.now = now
+}
+
+func (f *fakeHasura) addUser(email, id string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.users[email] = id
+}
+
+func (f *fakeHasura) lastQuery(op string) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.queries[op]
+}
+
+// storedCode returns a copy of the stored login code row, if any.
+func (f *fakeHasura) storedCode(email, code string) (fakeLoginCode, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	c, ok := f.codes[email][code]
+	if !ok {
+		return fakeLoginCode{}, false
+	}
+	return *c, true
 }
 
 func newTestAuthService(t *testing.T) (*AuthService, *fakeHasura) {
